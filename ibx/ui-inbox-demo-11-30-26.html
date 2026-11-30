@@ -46,10 +46,10 @@
 <div class="alert-zone" id="alert-zone"></div>
 <div class="page">
   <h1>ui-inbox：可完全自訂的收件匣</h1>
-  <p class="lead-note">清單先顯示既有項目，鈴鐺搖晃、未讀數加一，新項目從頂端滑入並亮起；點開項目在右側閱讀窗格顯示內文。介面文字、資料夾、欄位、頭像、側欄與閱讀窗格寬度都能自訂，可以當郵件、單字表、學習報告使用。信裡可以放 ui-btn、mini-table、ui-chart，以及 extras 的寶箱等動畫。每個範例的「畫面」與「程式碼」由同一段原始碼產生。範例 3 到 5 用到 extras 的元件，需要連網。完整說明見 <a href="README.md">README</a>。</p>
+  <p class="lead-note">清單先顯示既有項目，鈴鐺搖晃、未讀數加一，新項目從頂端滑入並亮起；點開項目在右側閱讀窗格顯示內文。介面文字、資料夾、欄位、頭像、側欄與閱讀窗格寬度都能自訂，可以當郵件、單字表、學習報告使用。信裡可以放 ui-btn、mini-table、ui-chart，以及 extras 的寶箱等動畫（這一頁沒有載入 extras，寫法見 README）。每個範例的「畫面」與「程式碼」由同一段原始碼產生。完整說明見 <a href="README.md">README</a>。</p>
 
   <section class="demo" data-demo>
-    <h2>修訂三 範例 8：側欄看得見時，寄出後寄件備份變粗體</h2>
+    <h2>修訂三 範例 6：側欄看得見時，寄出後寄件備份變粗體</h2>
     <p class="desc">沒有隱藏側欄時，按下按鈕寄出信件，左側的「寄件備份」改成粗體，收件匣其他地方不動。自訂資料夾時，在要當寄件備份的 <code>&lt;inbox-folder&gt;</code> 寫 <code>sent</code>。</p>
     <div class="pair">
       <div><p class="pair-label">畫面</p><div class="stage"></div></div>
@@ -74,7 +74,7 @@
   </section>
 
   <section class="demo" data-demo>
-    <h2>修訂二 範例 7：隱藏左側資料夾區，把信寄到頁面上的 div、卡片與 template</h2>
+    <h2>修訂二 範例 5：隱藏左側資料夾區，把信寄到頁面上的 div、卡片與 template</h2>
     <p class="desc"><code>hide-sidebar</code> 拿掉左側的撰寫按鈕與資料夾區。每封信用 <code>send-to</code> 指定目標，按下方的 ui-btn（<code>inbox-send</code>）每次寄出下一封，內文整段搬過去，收件匣畫面不動，信裡改成顯示 <code>sent-text</code>。第一封寄到一般的 div；第二封寄到 <code>&lt;card-item&gt;</code>，<code>send-mode="append"</code> 接在原內容後面；第三封寄到卡片裡的 div；第四封寄到 <code>&lt;template&gt;</code> 裡的 div，寄出之後按「複製 template」才看得到。</p>
     <div class="pair">
       <div><p class="pair-label">畫面</p><div class="stage"></div></div>
@@ -116,7 +116,7 @@
   </section>
 
   <section class="demo" data-demo>
-    <h2>修訂一 範例 6：點窗格外面關閉，沒有內文的項目不打開</h2>
+    <h2>修訂一 範例 4：點窗格外面關閉，沒有內文的項目不打開</h2>
     <p class="desc">加上 <code>close-outside</code> 後，打開閱讀窗格再點清單空白處、側欄、上方列或這個元件外面，窗格就會關上；點清單上的其他項目仍是換信。「系統通知」與「課表已更新」兩項標籤之間是空的，點了只會標為已讀，不打開窗格。想照樣打開並顯示 <code>empty-text</code>，請加 <code>open-empty</code>。</p>
     <div class="pair">
       <div><p class="pair-label">畫面</p><div class="stage"></div></div>
@@ -230,64 +230,6 @@
     </script>
   </section>
 
-  <section class="demo" data-demo>
-    <h2>範例 4：點附件，用 link-when 打開寶箱與重播交織圖</h2>
-    <p class="desc"><code>&lt;inbox-attach&gt;</code> 寫在內文裡，放在哪裡就顯示在哪裡。有 <code>key</code> 的附件可以點，點了會打勾，並發出 <code>ui-inbox:attach</code> 事件；link-when 用 <code>detail-match="key:…"</code> 分辨是哪一個附件。這裡一個附件打開收件匣外面的寶箱，另一個重播信裡的交織圖。沒有 <code>key</code> 的附件只是裝飾。點過附件之後，收件匣就不能重來。</p>
-    <div class="pair">
-      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
-      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
-    </div>
-    <script type="text/plain" class="demo-src">
-<ui-inbox id="ex-attach" open-item reader-width="wide" app-name="Reward Mail"
-          folder-name="獎勵" toast-label="新獎勵" hint="點擊收信">
-  <inbox-item from="系統通知" subject="本週任務已完成" time="週二">五項任務全部完成。</inbox-item>
-  <inbox-item new from="王老師" subject="本週獎勵與小禮物">
-    <p>恭喜完成本週全部練習！點下面的附件打開獎勵。</p>
-    <inbox-attach key="chest" icon="bi-gift">本週獎勵.box</inbox-attach>
-    <inbox-attach key="weave" icon="bi-grid-3x3">紀念圖.svg</inbox-attach>
-    <inbox-attach>講義.pdf</inbox-attach>
-    <div style="margin:18px 0 0 0">
-      <rect-weave id="ex-weave" width="360" height="198" count="8" color="key,playful" seed="7"></rect-weave>
-    </div>
-  </inbox-item>
-</ui-inbox>
-<div class="center">
-  <treasure-chest id="ex-chest" hidden trigger="none" size="260">
-    <chest-prize>Band 7.0 達成！</chest-prize>
-  </treasure-chest>
-</div>
-<link-when source="#ex-attach" event="ui-inbox:attach" detail-match="key:chest"
-           target="#ex-chest" do="play" enter="pop"></link-when>
-<link-when source="#ex-attach" event="ui-inbox:attach" detail-match="key:weave"
-           target="#ex-weave" do="replay" enter="none"></link-when>
-    </script>
-  </section>
-
-  <section class="demo" data-demo>
-    <h2>範例 5：沒有側欄，點附件在信裡播放片頭動畫</h2>
-    <p class="desc"><code>sidebar="none"</code> 不顯示側欄，<code>reader-width="full"</code> 讓片頭有足夠的寬度。ui-opener 寫 <code>autoplay="false"</code>，等點附件後由 link-when 的 <code>do="restart"</code> 從頭播放。信件內文載入時只搬一次到閱讀窗格，之後切換信件也不會打斷動畫。</p>
-    <div class="pair">
-      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
-      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
-    </div>
-    <script type="text/plain" class="demo-src">
-<ui-inbox id="ex-opener-box" sidebar="none" reader-width="full" open-item
-          app-name="Course Hub" app-icon="bi-collection-play" toast-label="新課程" hint="點擊收信">
-  <inbox-item from="課程中心" subject="Lesson 2 複習重點" time="上週" avatar-icon="bi-journal-text">
-    <p>複習 Part 1 常見題型。</p>
-  </inbox-item>
-  <inbox-item new from="課程中心" subject="Lesson 3 已開放" avatar-icon="bi-play-circle" color="playful">
-    <p>點附件播放這一課的片頭。</p>
-    <inbox-attach key="opener" icon="bi-film">Lesson 3 片頭.mov</inbox-attach>
-    <div style="margin:18px 0 0 0">
-      <ui-opener id="ex-opener" lesson="Lesson 3" subtitle="Describe a place" autoplay="false"></ui-opener>
-    </div>
-  </inbox-item>
-</ui-inbox>
-<link-when source="#ex-opener-box" event="ui-inbox:attach" detail-match="key:opener"
-           target="#ex-opener" do="restart" enter="none"></link-when>
-    </script>
-  </section>
 </div>
 
 <script>
@@ -331,9 +273,6 @@ document.addEventListener('ui-inbox:delivered', e => note('#' + e.target.id + ' 
 <script src="../charts/ui-charts.js"></script>
 <script src="../lw/link-when.js"></script>
 <script src="../layout/ui-cards.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/studyadvice/extras@main/chest/treasure-chest.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/studyadvice/extras@main/chest/ui-opener.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/studyadvice/extras@main/rw/rect-weave.js"></script>
 <script src="ui-inbox.js"></script>
 </body>
 </html>

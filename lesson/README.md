@@ -96,7 +96,7 @@
 
 - 需要 `numeric-list.js`（產生的 `ui-list`），有寫 `sh-heading` 時需要 `sthd/sticky-head.js`。
 - 三個檔案的載入順序不拘。
-- 錄影前可用 [component-check](https://github.com/studyadvice/extras/tree/main/helpers) 書籤檢查是否都有載入。
+- 錄影前可用 extras 的 component-check 書籤（在 extras 的 helpers 資料夾）檢查是否都有載入。
 
 ## 授權
 

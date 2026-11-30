@@ -2,14 +2,14 @@
 
 `<ui-inbox>` 是可完全自訂的收件匣介面與收信動畫：清單先顯示既有項目，鈴鐺搖晃、未讀數加一，新項目從頂端滑入並亮起；點開項目在右側閱讀窗格顯示內文。介面文字、側欄資料夾、欄位、頭像、側欄與閱讀窗格寬度都能自訂，可以當郵件、單字表、學習報告、回饋清單使用。
 
-信裡可以放 `ui-btn`、`mini-table`、`ui-chart`，以及 [studyadvice/extras](https://github.com/studyadvice/extras) 的 `treasure-chest`、`ui-opener` 等動畫。元件外的 `ui-btn` 可以把待命的項目送進來，也可以把一封信的內容寄到頁面上的 div、`<ui-cards>` 的卡片或 `<template>` 裡；有 `key` 的附件可以點，交給 `link-when` 決定要做什麼。
+信裡可以放 `ui-btn`、`mini-table`、`ui-chart`，以及 extras 的 `treasure-chest`、`ui-opener` 等動畫。元件外的 `ui-btn` 可以把待命的項目送進來，也可以把一封信的內容寄到頁面上的 div、`<ui-cards>` 的卡片或 `<template>` 裡；有 `key` 的附件可以點，交給 `link-when` 決定要做什麼。
 
 單一檔案，CSS 由 JS 自動注入，不使用 Shadow DOM。顏色一律實色，不使用透明度。畫面是自創的通用介面，不模仿任何真實產品。
 
 | 檔案 | 標籤 | 用途 |
 | --- | --- | --- |
 | `ui-inbox.js` | `<ui-inbox>`、`<inbox-item>`、`<inbox-folder>`、`<inbox-attach>` | 收件匣介面與收信動畫。 |
-| `ui-inbox-demo-11-30-26.html` | | 範例七則：隱藏資料夾區並寄信到 div、卡片與 template；點窗格外面關閉；單字表、學習報告與圖表、外部送信、附件開寶箱、信裡播放片頭。 |
+| `ui-inbox-demo-11-30-26.html` | | 範例六則：側欄看得見時寄件備份變粗體；隱藏資料夾區並寄信到 div、卡片與 template；點窗格外面關閉；單字表、學習報告與圖表、外部送信。放 extras 動畫的寫法見下方說明，範例頁沒有載入 extras。 |
 
 ## 目錄
 
