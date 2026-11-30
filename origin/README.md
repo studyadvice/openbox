@@ -30,8 +30,8 @@
   </mini-table>
 </table-origin>
 
-<script src="https://cdn.jsdelivr.net/gh/studyadvice/open@main/mini/mini-table.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/studyadvice/open@main/origin/table-origin.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/mini/mini-table.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/origin/table-origin.js"></script>
 ```
 
 - 需要載入 `mini/mini-table.js`，兩支檔案的載入順序不拘。

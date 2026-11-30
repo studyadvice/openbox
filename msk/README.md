@@ -31,7 +31,7 @@
 ```html
 <p>I wake up early <ui-mask color="pink">to avoid the traffic</ui-mask>.</p>
 
-<script src="https://cdn.jsdelivr.net/gh/studyadvice/open@main/msk/ui-mask.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/msk/ui-mask.js"></script>
 ```
 
 ## 屬性

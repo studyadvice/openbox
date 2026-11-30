@@ -37,7 +37,7 @@
   <post-item author="Examiner" examiner>Name the sport instead of repeating "exercise".</post-item>
 </ui-post>
 
-<script src="https://cdn.jsdelivr.net/gh/studyadvice/open@main/post/ui-post.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/post/ui-post.js"></script>
 ```
 
 ## 播放流程

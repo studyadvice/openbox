@@ -37,7 +37,7 @@
   </sub-group>
 </ui-subtitle>
 
-<script src="https://cdn.jsdelivr.net/gh/studyadvice/open@main/sub/ui-subtitle.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/sub/ui-subtitle.js"></script>
 ```
 
 按 Ctrl+Alt+數字鍵盤 5，字幕一句一句出現在視窗下方中央，字級預設 1rem。

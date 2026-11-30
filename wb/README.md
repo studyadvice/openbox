@@ -30,7 +30,7 @@
   <wb-do cell="F2" value="=AVERAGE(B2:D2)"></wb-do>
 </ui-workbook>
 
-<script src="https://cdn.jsdelivr.net/gh/studyadvice/open@main/wb/ui-workbook.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/wb/ui-workbook.js"></script>
 ```
 
 ## 工作表 wb-sheet

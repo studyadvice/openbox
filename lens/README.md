@@ -30,7 +30,7 @@
              extra-info="<b>boost</b> 比 increase 更口語。">boosts</lens-word> productivity.</p>
 </lens-read>
 
-<script src="https://cdn.jsdelivr.net/gh/studyadvice/open@main/lens/lens-read.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/lens/lens-read.js"></script>
 ```
 
 ## 操作方式

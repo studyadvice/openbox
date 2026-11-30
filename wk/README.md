@@ -24,7 +24,7 @@
   <wk-event day="週五" start="9:00" end="12:00" title="全真模考" new></wk-event>
 </ui-week>
 
-<script src="https://cdn.jsdelivr.net/gh/studyadvice/open@main/wk/ui-week.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/wk/ui-week.js"></script>
 ```
 
 ## 行程 wk-event

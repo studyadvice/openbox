@@ -30,7 +30,7 @@
   <drag-card>popular with</drag-card>
 </ui-drag-ans>
 
-<script src="https://cdn.jsdelivr.net/gh/studyadvice/open@main/drag/ui-drag-ans.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/drag/ui-drag-ans.js"></script>
 ```
 
 ## 作答方式

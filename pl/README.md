@@ -39,7 +39,7 @@
   </pl-track>
 </ui-playlist>
 
-<script src="https://cdn.jsdelivr.net/gh/studyadvice/open@main/pl/ui-playlist.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/pl/ui-playlist.js"></script>
 ```
 
 畫面先以 `canvas-width`（預設 1200）× `canvas-height`（預設 620）排版，再依可用寬度等比縮放。

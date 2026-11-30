@@ -32,7 +32,7 @@
 ```html
 <tetris-quiz question="I go _____ every day." answer="jogging"></tetris-quiz>
 
-<script src="https://cdn.jsdelivr.net/gh/studyadvice/open@main/tetris/tetris-quiz.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/tetris/tetris-quiz.js"></script>
 ```
 
 ## 運作方式
@@ -120,7 +120,7 @@
 與 `maze-quiz` 相同。外部面板用 `<tetris-quiz-panel>` 的 `extra-class`，內建題目區用 `<tetris-quiz>` 的 `panel-class`。類別以空白分隔，加在棕色題目框 `.tq-panel` 上，Bootstrap 與 `bp-styles.css` 的類別都能用，不需要 `!important`。
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/studyadvice/open@main/bp-styles.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/bp-styles.css">
 
 <tetris-quiz-panel for="t1" extra-class="p-3 bp-lnh-5"></tetris-quiz-panel>
 <tetris-quiz panel-class="p-3 bp-lnh-5" question="I go _____ every day." answer="jogging"></tetris-quiz>

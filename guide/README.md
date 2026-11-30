@@ -31,7 +31,7 @@
   </guide-mark>
 </ui-guide>
 
-<script src="https://cdn.jsdelivr.net/gh/studyadvice/open/guide/ui-guide.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studyadvice/openbox/guide/ui-guide.js"></script>
 ```
 
 ## 屬性

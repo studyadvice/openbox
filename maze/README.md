@@ -31,7 +31,7 @@
 ```html
 <maze-quiz question="I go _____ every day." answer="jogging"></maze-quiz>
 
-<script src="https://cdn.jsdelivr.net/gh/studyadvice/open@main/maze/maze-quiz.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/maze/maze-quiz.js"></script>
 ```
 
 ## 運作方式
@@ -108,7 +108,7 @@
 ## 題目區額外類別 extra-class、panel-class
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/studyadvice/open@main/bp-styles.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/bp-styles.css">
 
 <!-- 外部面板 -->
 <maze-quiz-panel for="m1" extra-class="p-3 bp-lnh-5"></maze-quiz-panel>

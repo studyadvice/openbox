@@ -29,7 +29,7 @@
   <dv-do preview="#essay"></dv-do>
 </ui-drive>
 
-<script src="https://cdn.jsdelivr.net/gh/studyadvice/open@main/dv/ui-drive.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/dv/ui-drive.js"></script>
 ```
 
 ## 資料夾 dv-folder

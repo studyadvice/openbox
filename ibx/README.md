@@ -34,7 +34,7 @@
   <inbox-item new from="成績中心" subject="你的成績已公布">恭喜！口說 7.0，寫作 6.5。</inbox-item>
 </ui-inbox>
 
-<script src="https://cdn.jsdelivr.net/gh/studyadvice/open@main/ibx/ui-inbox.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/ibx/ui-inbox.js"></script>
 ```
 
 畫面先以 `canvas-width`（預設 960）× 560 排版，再依可用寬度等比縮放，放進較窄的欄位也不會跑版。
@@ -129,7 +129,7 @@
 <ui-btn inbox="box">每按一次送下一封</ui-btn>
 ```
 
-需要載入 open 根目錄的 `ui-plus.js`。`ui-btn` 的三個屬性：
+需要載入 openbox 根目錄的 `ui-plus.js`。`ui-btn` 的三個屬性：
 
 | 屬性 | 說明 |
 | --- | --- |

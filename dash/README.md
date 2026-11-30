@@ -32,7 +32,7 @@
   <dash-cell area="main" card><ui-table>…</ui-table></dash-cell>
 </ui-dashboard>
 
-<script src="https://cdn.jsdelivr.net/gh/studyadvice/open@main/dash/ui-dashboard.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/dash/ui-dashboard.js"></script>
 ```
 
 ## 版面字串式
