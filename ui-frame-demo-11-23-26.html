@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-frame 範例</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  body{background:#0C0D0C;color:#C6C7BD;font-size:1rem;line-height:1.7;font-family:"微軟正黑體","Noto Sans TC",system-ui,sans-serif;margin:0}
+  .page{max-width:1680px;margin:0 auto;padding:32px 40px 80px 40px}
+  h1{color:#DBEDD8;font-size:2rem;margin:0 0 8px 0}
+  h2{color:#B484E8;font-size:1.25rem;margin:40px 0 12px 0}
+  p{margin:0 0 12px 0}
+  code{color:#FF91D7}
+  .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  pre{background:#2D2D2D;color:#DBEDD8;border:1px solid #86877F;border-radius:8px;padding:16px;font-size:.8rem;margin:0;white-space:pre-wrap}
+  .lead{color:#86877F}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>ui-frame</h1>
+<p class="lead">共用外框元件。可以直接寫 <code>&lt;ui-frame&gt;</code>，也可以在支援的元件裡，於 <code>&lt;template&gt;</code> 寫上 <code>frame</code> 等屬性，元件複製內容時會自動加上外框。外框顏色預設跟著所在位置的文字色。</p>
+
+<h2>1. 直接使用：六種外框</h2>
+<div class="cmp">
+  <div class="grid3">
+    <ui-frame frame="map"><b>map</b><br>地圖框</ui-frame>
+    <ui-frame frame="hatch" frame-color="yellow"><b>hatch</b><br>45 度斜線</ui-frame>
+    <ui-frame frame="cross" frame-color="blue"><b>cross</b><br>交叉斜線</ui-frame>
+    <ui-frame frame="dots" frame-color="green"><b>dots</b><br>圓點</ui-frame>
+    <ui-frame frame="checker" frame-color="violet"><b>checker</b><br>棋盤格</ui-frame>
+    <ui-frame frame="icons" frame-color="pink" frame-color-2="red"><b>icons</b><br>預設實心愛心，雙色交替</ui-frame>
+  </div>
+  <pre>&lt;ui-frame frame="map"&gt;地圖框&lt;/ui-frame&gt;
+&lt;ui-frame frame="hatch" frame-color="yellow"&gt;45 度斜線&lt;/ui-frame&gt;
+&lt;ui-frame frame="cross" frame-color="blue"&gt;交叉斜線&lt;/ui-frame&gt;
+&lt;ui-frame frame="dots" frame-color="green"&gt;圓點&lt;/ui-frame&gt;
+&lt;ui-frame frame="checker" frame-color="violet"&gt;棋盤格&lt;/ui-frame&gt;
+&lt;ui-frame frame="icons" frame-color="pink"
+          frame-color-2="red"&gt;愛心雙色&lt;/ui-frame&gt;</pre>
+</div>
+
+<h2>2. ui-btn（ui-plus.js）：按鈕展開的 template 加上外框</h2>
+<p>template 的 <code>class</code>、<code>style</code> 照舊帶到輸出區塊，外框包在裡面。</p>
+<div class="cmp">
+  <div>
+    <ui-btn icon="bi-eye" icon-active="bi-eye-slash" theme="key" variant="outline" target="tpl-btn" label-open="收起範文">看範文</ui-btn>
+    <template id="tpl-btn" frame="icons" frame-icon="star-fill" frame-color="yellow" style="margin:12px 0 0 0">
+      <p style="color:#E3D322">Basic: There is a park near my home.</p>
+      <p>Upgraded: There's a riverside park just a stone's throw from my place.</p>
+    </template>
+  </div>
+  <pre>&lt;ui-btn theme="key" variant="outline" target="tpl-btn"
+        label-open="收起範文"&gt;看範文&lt;/ui-btn&gt;
+
+&lt;template id="tpl-btn" frame="icons" frame-icon="star-fill"
+          frame-color="yellow"&gt;
+  &lt;p&gt;Basic: There is a park near my home.&lt;/p&gt;
+  &lt;p&gt;Upgraded: There's a riverside park …&lt;/p&gt;
+&lt;/template&gt;</pre>
+</div>
+
+<h2>3. ui-cards：細節內容區的 template</h2>
+<div class="cmp">
+  <div>
+    <ui-cards cols="3" panel="below" active-detail="d-map">
+      <card-item label="map"><card-detail source="d-map"></card-detail></card-item>
+      <card-item label="hatch"><card-detail source="d-hatch"></card-detail></card-item>
+      <card-item label="沒有外框"><card-detail source="d-plain"></card-detail></card-item>
+    </ui-cards>
+    <template id="d-map" frame="map" frame-color="shell" frame-padding="16"><p>地圖框，內距 16px。</p></template>
+    <template id="d-hatch" frame="hatch" frame-color="urgent" frame-width="8"><p>警示斜線，框寬 8px。</p></template>
+    <template id="d-plain"><p>沒寫 frame 的 template 照舊顯示。</p></template>
+  </div>
+  <pre>&lt;ui-cards cols="3" panel="below"&gt;
+  &lt;card-item label="map"&gt;&lt;card-detail source="d-map"&gt;&lt;/card-detail&gt;&lt;/card-item&gt;
+  &lt;card-item label="hatch"&gt;&lt;card-detail source="d-hatch"&gt;&lt;/card-detail&gt;&lt;/card-item&gt;
+  &lt;card-item label="沒有外框"&gt;&lt;card-detail source="d-plain"&gt;&lt;/card-detail&gt;&lt;/card-item&gt;
+&lt;/ui-cards&gt;
+
+&lt;template id="d-map" frame="map" frame-color="shell"
+          frame-padding="16"&gt;…&lt;/template&gt;
+&lt;template id="d-hatch" frame="hatch" frame-color="urgent"
+          frame-width="8"&gt;…&lt;/template&gt;
+&lt;template id="d-plain"&gt;…&lt;/template&gt;</pre>
+</div>
+
+<h2>4. ui-tabs：分頁內容的 template</h2>
+<div class="cmp">
+  <div>
+    <ui-tabs shape="browser">
+      <tab-item label="棋盤格" accent="violet" source="tab-a"></tab-item>
+      <tab-item label="圓點" accent="green" source="tab-b"></tab-item>
+    </ui-tabs>
+    <template id="tab-a" frame="checker" frame-color="violet" frame-color-2="bg-alternative"><p>分頁一的內容。</p></template>
+    <template id="tab-b" frame="dots" frame-color="green"><p>分頁二的內容。</p></template>
+  </div>
+  <pre>&lt;ui-tabs shape="browser"&gt;
+  &lt;tab-item label="棋盤格" source="tab-a"&gt;&lt;/tab-item&gt;
+  &lt;tab-item label="圓點" source="tab-b"&gt;&lt;/tab-item&gt;
+&lt;/ui-tabs&gt;
+
+&lt;template id="tab-a" frame="checker" frame-color="violet"
+          frame-color-2="bg-alternative"&gt;…&lt;/template&gt;
+&lt;template id="tab-b" frame="dots" frame-color="green"&gt;…&lt;/template&gt;</pre>
+</div>
+</div>
+<script src="ui-frame.js"></script>
+<script src="ui-plus.js"></script>
+<script src="ui-tabs.js"></script>
+<script src="layout/ui-cards.js"></script>
+</body>
+</html>

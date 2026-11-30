@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>table-origin 範例</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+<style>
+  :root {
+    --bg: #0C0D0C; --alt: #2D2D2D; --shell: #C6C7BD; --vanilla: #DBEDD8; --yellow: #E3D322; --blue: #5DBAE8;
+    --gray: #86877F; --line: #3B3C3A; --key: #51DBCF; --green: #71CD76; --violet: #B484E8;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { background: var(--bg); color: var(--shell); }
+  body { font-family: "微軟正黑體", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; font-size: 1rem; margin: 0; min-width: 1280px; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 38px 80px 38px; }
+  h1 { color: var(--vanilla); font-size: 2rem; font-weight: 700; margin: 0 0 8px 0; }
+  .lead-note { color: var(--gray); margin: 0 0 28px 0; line-height: 1.7; }
+  .lead-note code, .demo .desc code { color: var(--yellow); background: var(--bg); }
+  .lead-note a { color: var(--key); }
+  .demo { border: 1px solid var(--line); border-radius: 10px; padding: 22px; margin: 0 0 28px 0; background: #121312; }
+  .demo h2 { font-size: 1.35rem; color: var(--blue); margin: 0 0 6px 0; }
+  .demo .desc { font-size: 0.95rem; margin: 0 0 16px 0; line-height: 1.7; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: 22px; align-items: start; }
+  .pair-label { font-size: 0.8rem; color: var(--gray); letter-spacing: 0.05em; margin: 0 0 8px 0; }
+  pre.code { margin: 0; padding: 16px; border-radius: 8px; background: #1A1B1A; color: var(--vanilla);
+             font-size: 0.82rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; max-height: 760px; overflow: auto; }
+  pre.code code { color: var(--vanilla); background: #1A1B1A; }
+  .stage { border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+  .done-note { border: 1px solid var(--green); border-radius: 8px; padding: 12px 16px; color: var(--vanilla); }
+  .alert-zone { position: fixed; top: 16px; right: 16px; z-index: 2000; width: 360px; }
+  .alert-zone .alert { background: #1B1C1B; color: var(--vanilla); border: 1px solid var(--blue); font-size: 0.9rem; margin: 0 0 8px 0; }
+</style>
+</head>
+<body>
+<div class="alert-zone" id="alert-zone"></div>
+<div class="page">
+  <h1>table-origin：表格從文件、試算表或資料庫出場</h1>
+  <p class="lead-note">先在通用的文件、試算表或資料庫畫面裡演示表格怎麼產生，演完畫面淡出，再顯示真正的 <code>&lt;mini-table&gt;</code>。資料只寫一次，寫在 mini-table 裡。用 <code>from</code> 切換畫面：<code>doc</code>、<code>sheet</code>、<code>db</code>（也接受 <code>word</code>、<code>excel</code>、<code>access</code>）。點畫面開始播放。每個範例的「畫面」與「程式碼」由同一段原始碼產生。完整說明見 <a href="README.md">README</a>。</p>
+
+  <section class="demo" data-demo>
+    <h2>範例 1：從文件出場，標題打字，表格逐列長出</h2>
+    <p class="desc">預設的 <code>from="doc"</code>。<code>title</code> 是文件標題，<code>&lt;origin-text&gt;</code> 是段落，兩者都有打字效果；表格依 mini-table 的對齊畫在紙上。演完之後，真正的 mini-table 以它自己的 <code>pre-theme</code> 出現。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<table-origin title="口說模考成績" file-name="第三週成績.docx" replay>
+  <origin-text>以下為本週模考結果，請同學確認自己的分數。</origin-text>
+  <mini-table pre-theme="score" head="Name | Fluency | Lexical | Grammar">
+    Amy  | 7   | 6.5 | 7
+    Ben  | 6   | 6   | 5.5
+    Cara | 7.5 | 7   | 7
+  </mini-table>
+</table-origin>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 2：從試算表出場，作用中的儲存格逐格輸入</h2>
+    <p class="desc"><code>from="sheet"</code>（或 <code>excel</code>）。作用中的儲存格框從 A1 開始移動，名稱方塊與資料編輯列同步顯示；<code>&lt;origin-text&gt;</code> 寫在 A 欄，在資料編輯列打字。<code>title</code> 是下方的工作表分頁名稱。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<table-origin from="excel" title="字彙統計" file-name="語塊練習.xlsx" replay>
+  <origin-text>第三週語塊使用次數</origin-text>
+  <mini-table pre-theme="ledger" color="green" head="語塊 | 次數 | 正確率">
+    a stone's throw from | 12 | 92%
+    rain or shine        | 7  | 86%
+    off the beaten track | 5  | 78%
+  </mini-table>
+</table-origin>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 3：從資料庫出場，先演設計檢視</h2>
+    <p class="desc"><code>from="db"</code>（或 <code>access</code>）。左側物件清單點開資料表，記錄一筆一筆加入，導覽列的記錄數跟著增加。加上 <code>design-view</code> 時，先列出欄位名稱與資料類型（數字欄標「數字」，其他標「文字」），再切到資料工作表。演完用 <code>reveal-targets</code> 顯示下方的說明。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<table-origin from="db" design-view title="學生名單" file-name="班級資料.accdb"
+              reveal-targets="ex-db-note" replay>
+  <mini-table pre-theme="frame" color="violet" head="學號 | 姓名 | 目標分數">
+    S01 | Amy  | 7
+    S02 | Ben  | 6.5
+    S03 | Cara | 7.5
+  </mini-table>
+</table-origin>
+
+<div id="ex-db-note" class="done-note" hidden>資料表建好了，可以開始排練習順序。</div>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 4：演完把表格放進卡片</h2>
+    <p class="desc">寫 <code>target</code> 時，真正的表格搬到指定的元素或 <code>&lt;card-item&gt;</code>，演示畫面收起來。<code>target-mode="replace"</code> 先拿掉目標原本的內容，按「再看一次」時會放回去。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<table-origin from="sheet" title="本週" target="ex-card" target-mode="replace" replay>
+  <mini-table pre-theme="compact" head="Part | 分鐘">
+    Part 1 | 5
+    Part 2 | 3
+    Part 3 | 5
+  </mini-table>
+</table-origin>
+
+<ui-cards cols="2">
+  <card-item id="ex-card" label="練習時間" icon="clock"><p>表格會放進這張卡片。</p></card-item>
+  <card-item label="提醒"><p>每一段都要計時。</p></card-item>
+</ui-cards>
+    </script>
+  </section>
+</div>
+
+<script>
+/* 由同一段原始碼同時產生實例與程式碼，確保範例與程式碼一致 */
+(() => {
+  const dedent = s => {
+    const lines = s.replace(/^\n+|\s+$/g, '').split('\n');
+    const ind = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^\s*/)[0].length));
+    return lines.map(l => l.slice(ind)).join('\n');
+  };
+  document.querySelectorAll('[data-demo]').forEach(sec => {
+    const src = dedent(sec.querySelector('script.demo-src').textContent);
+    sec.querySelector('pre.code code').textContent = src;
+    sec.querySelector('.stage').insertAdjacentHTML('beforeend', src);
+  });
+})();
+
+/* 事件用 Bootstrap alert 提示 */
+const note = text => {
+  const zone = document.getElementById('alert-zone');
+  const box = document.createElement('div');
+  box.className = 'alert alert-dismissible fade show';
+  box.innerHTML = '<span></span><button type="button" class="btn-close btn-close-white"></button>';
+  box.firstChild.textContent = text;
+  box.querySelector('.btn-close').addEventListener('click', () => box.remove());
+  zone.appendChild(box);
+  setTimeout(() => box.remove(), 3500);
+};
+document.addEventListener('table-origin:done', e => note('表格出場完成（' + e.detail.from + '）' + (e.detail.target ? '，放進 #' + e.detail.target : '')));
+</script>
+<script src="../mini/mini-table.js"></script>
+<script src="../layout/ui-cards.js"></script>
+<script src="table-origin.js"></script>
+</body>
+</html>

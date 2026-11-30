@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-match 配合題範例</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css">
+<style>
+  :root { font-size: 16px; }
+  body { background: #0C0D0C; color: #C6C7BD; font-family: system-ui, "Noto Sans TC", sans-serif; font-size: 1rem; line-height: 1.7; min-width: 988px; }
+  .page { max-width: 1600px; margin: 0 auto; padding: 32px 36px 80px 36px; }
+  h1 { font-size: 1.8rem; color: #51DBCF; margin: 0 0 8px 0; }
+  .sub { color: #A3C4BC; margin: 0 0 20px 0; }
+  code { color: #FFA987; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 32px 0; }
+  .toc a { color: #DBEDD8; border: 1px solid #86877F; border-radius: 20px; padding: 3px 16px; font-size: 0.9rem; text-decoration: none; }
+  .toc a:hover { border-color: #51DBCF; color: #51DBCF; }
+  .part { margin: 0 0 50px 0; }
+  .part > h2 { font-size: 1.3rem; color: #E3D322; margin: 0 0 6px 0; padding: 0 0 8px 0; border-bottom: 1px solid #2D2D2D; }
+  .part > .lead { color: #86877F; font-size: 0.95rem; margin: 0 0 20px 0; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .stage { border: 1px solid #2D2D2D; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .code-box { border: 1px solid #2D2D2D; border-radius: 8px; padding: 16px; margin: 0; background: #0C0D0C; max-height: 560px; overflow: auto; }
+  .code-box code { font-size: 0.8rem; white-space: pre; color: #A3C4BC; font-family: ui-monospace, monospace; }
+  .ref { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  .ref th, .ref td { border-bottom: 1px solid #2D2D2D; padding: 8px 12px; text-align: left; vertical-align: top; }
+  .ref th { color: #51DBCF; }
+  #log { position: sticky; top: 0; z-index: 20; }
+  #log .alert { background: #51DBCF; color: #0C0D0C; border: none; font-size: 0.95rem; padding: 10px 16px; margin: 0 0 16px 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>ui-match 配合題</h1>
+  <p class="sub">左欄題目，右欄選項。點題目前面的空格，從下拉選單選選項代號；同一個代號只能選給一題，已被別題選走的代號會停用並標出是哪一題。題目可以直接寫在元件裡，也可以從 <a href="ui-bank-demo-11-27-26.html" style="color:#5DBAE8">ui-bank 共用題庫</a>抽題。</p>
+  <nav class="toc">
+    <a href="#basic">1. 基本用法</a>
+    <a href="#style">2. 代號樣式</a>
+    <a href="#codes">3. 自訂代號</a>
+    <a href="#extra">4. 多餘選項與顯示正解</a>
+    <a href="#notes">5. 解析與補充</a>
+    <a href="#bank">6. 從題庫抽題</a>
+    <a href="#ref">7. 屬性速查</a>
+  </nav>
+  <div id="log"></div>
+
+  <section class="part" id="basic">
+    <h2>1. 基本用法</h2>
+    <p class="lead">題目寫在元件裡的 <code>&lt;q-item&gt;</code>，寫法與題庫相同：<code>prompt</code> 是左欄題目，<code>answer</code> 是右欄的正確選項。右欄順序每次都會打亂。提交後顯示答對題數。</p>
+    <div class="grid2" data-demo>
+      <div class="stage"></div>
+      <pre class="code-box"><code></code></pre>
+      <script type="text/plain" class="demo-src">
+<ui-match>
+  <q-item prompt="mitigate" answer="減輕、緩和"></q-item>
+  <q-item prompt="resilient" answer="有韌性的"></q-item>
+  <q-item prompt="feasible" answer="可行的"></q-item>
+  <q-item prompt="inevitable" answer="不可避免的"></q-item>
+</ui-match>
+      </script>
+    </div>
+  </section>
+
+  <section class="part" id="style">
+    <h2>2. 代號樣式</h2>
+    <p class="lead"><code>option-style</code> 決定右欄選項的代號，下拉選單與空格裡顯示的也是同一種。</p>
+    <div class="grid2" data-demo>
+      <div class="stage"></div>
+      <pre class="code-box"><code></code></pre>
+      <script type="text/plain" class="demo-src">
+<ui-match option-style="digit" theme="blue">
+  <q-item prompt="look after" answer="照顧"></q-item>
+  <q-item prompt="put off" answer="延後"></q-item>
+  <q-item prompt="give up" answer="放棄"></q-item>
+</ui-match>
+
+<ui-match option-style="paren-digit" theme="key">
+  <q-item prompt="look after" answer="照顧"></q-item>
+  <q-item prompt="put off" answer="延後"></q-item>
+  <q-item prompt="give up" answer="放棄"></q-item>
+</ui-match>
+
+<ui-match option-style="circled" theme="violet">
+  <q-item prompt="look after" answer="照顧"></q-item>
+  <q-item prompt="put off" answer="延後"></q-item>
+  <q-item prompt="give up" answer="放棄"></q-item>
+</ui-match>
+
+<ui-match option-style="cjk" theme="playful">
+  <q-item prompt="look after" answer="照顧"></q-item>
+  <q-item prompt="put off" answer="延後"></q-item>
+  <q-item prompt="give up" answer="放棄"></q-item>
+</ui-match>
+      </script>
+    </div>
+  </section>
+
+  <section class="part" id="codes">
+    <h2>3. 自訂代號</h2>
+    <p class="lead"><code>option-codes</code> 用逗號列出任何代號，例如注音符號或全形括號。數量不夠時改用 <code>digit</code>，主控台會提示。</p>
+    <div class="grid2" data-demo>
+      <div class="stage"></div>
+      <pre class="code-box"><code></code></pre>
+      <script type="text/plain" class="demo-src">
+<ui-match option-codes="ㄅ,ㄆ,ㄇ,ㄈ" theme="salmon">
+  <q-item prompt="cause" answer="原因"></q-item>
+  <q-item prompt="effect" answer="結果"></q-item>
+  <q-item prompt="solution" answer="解決方法"></q-item>
+</ui-match>
+
+<ui-match option-codes="（1）,（2）,（3）" theme="calm">
+  <q-item prompt="firstly" answer="首先"></q-item>
+  <q-item prompt="moreover" answer="此外"></q-item>
+  <q-item prompt="therefore" answer="因此"></q-item>
+</ui-match>
+      </script>
+    </div>
+  </section>
+
+  <section class="part" id="extra">
+    <h2>4. 多餘選項與顯示正解</h2>
+    <p class="lead"><code>extra</code> 在右欄多放幾個用不到的選項，先用各題的 <code>wrong</code>，避免最後一題靠刪去法猜出來。<code>show-answer-on-wrong</code> 在提交後，答錯的題目旁顯示正確代號。</p>
+    <div class="grid2" data-demo>
+      <div class="stage"></div>
+      <pre class="code-box"><code></code></pre>
+      <script type="text/plain" class="demo-src">
+<ui-match extra="2" option-style="alpha" theme="yellow" show-answer-on-wrong>
+  <q-item prompt="rise" answer="上升" wrong="波動"></q-item>
+  <q-item prompt="decline" answer="下降" wrong="持平"></q-item>
+  <q-item prompt="peak" answer="達到最高點"></q-item>
+</ui-match>
+      </script>
+    </div>
+  </section>
+
+  <section class="part" id="notes">
+    <h2>5. 解析與補充</h2>
+    <p class="lead"><code>&lt;q-explain&gt;</code> 與 <code>&lt;extra-info&gt;</code> 顯示在左欄那題下方，<code>show</code> 可用 <code>after</code>（預設）、<code>wrong</code>、<code>always</code>。</p>
+    <div class="grid2" data-demo>
+      <div class="stage"></div>
+      <pre class="code-box"><code></code></pre>
+      <script type="text/plain" class="demo-src">
+<ui-match option-style="alpha-lower" theme="key">
+  <q-item prompt="affect" answer="影響（動詞）">
+    <q-explain>affect 是動詞，effect 通常是名詞。</q-explain>
+  </q-item>
+  <q-item prompt="effect" answer="影響、效果（名詞）">
+    <extra-info show="always">提示：看詞性。</extra-info>
+  </q-item>
+  <q-item prompt="principal" answer="校長；主要的">
+    <q-explain show="wrong">principle 才是「原則」。</q-explain>
+  </q-item>
+</ui-match>
+      </script>
+    </div>
+  </section>
+
+  <section class="part" id="bank">
+    <h2>6. 從題庫抽題</h2>
+    <p class="lead">加上 <code>bank</code> 就從 <code>&lt;q-bank&gt;</code> 抽題，可以搭配 <code>bank-tags</code>、<code>bank-level</code>、<code>bank-pick</code>、<code>bank-group</code>、<code>random</code>、<code>reshuffle-on-reset</code>。抽題時會自動避開答案相同的題目，配對才不會模稜兩可；右欄的多餘選項先借題庫裡其他題目的答案。</p>
+    <div class="grid2" data-demo>
+      <div class="stage"></div>
+      <pre class="code-box"><code></code></pre>
+      <script type="text/plain" class="demo-src">
+<q-bank id="words">
+  <q-item tags="adj" prompt="substantial" answer="大量的、可觀的"></q-item>
+  <q-item tags="adj" prompt="ambiguous" answer="模稜兩可的"></q-item>
+  <q-item tags="adj" prompt="prevalent" answer="普遍的"></q-item>
+  <q-item tags="adj" prompt="considerable" answer="大量的、可觀的"></q-item>
+  <q-item tags="adj" prompt="crucial" answer="關鍵的"></q-item>
+  <q-item tags="adj" prompt="feasible" answer="可行的"></q-item>
+  <q-item tags="verb" prompt="deteriorate" answer="惡化"></q-item>
+  <q-item tags="verb" prompt="enhance" answer="提升"></q-item>
+</q-bank>
+
+<ui-match bank="words" bank-tags="adj" bank-pick="3" extra="2"
+          option-style="paren-alpha" random reshuffle-on-reset></ui-match>
+      </script>
+    </div>
+  </section>
+
+  <section class="part" id="ref">
+    <h2>7. 屬性速查</h2>
+    <table class="ref">
+      <thead><tr><th style="width:22%">屬性</th><th style="width:18%">預設</th><th>說明</th></tr></thead>
+      <tbody>
+        <tr><td><code>option-style</code></td><td><code>alpha</code></td><td><code>alpha</code> A, B, C；<code>alpha-lower</code> a, b, c；<code>digit</code> 1, 2, 3；<code>paren-digit</code> (1), (2), (3)；<code>paren-alpha</code> (A), (B), (C)；<code>circled</code> ①, ②, ③；<code>cjk</code> 甲, 乙, 丙。</td></tr>
+        <tr><td><code>option-codes</code></td><td>無</td><td>逗號分隔的自訂代號，優先於 <code>option-style</code>。</td></tr>
+        <tr><td><code>extra</code></td><td><code>0</code></td><td>右欄多放幾個用不到的選項。</td></tr>
+        <tr><td><code>show-answer-on-wrong</code></td><td>無</td><td>提交後，答錯的題目旁顯示正確代號。</td></tr>
+        <tr><td><code>theme</code></td><td><code>shell</code></td><td>主色，色票名稱或色碼。</td></tr>
+        <tr><td><code>font-size</code></td><td><code>1.1rem</code></td><td>字級，數字視為 rem。</td></tr>
+        <tr><td><code>random</code></td><td>無</td><td>左欄題目順序打亂。右欄一律打亂。</td></tr>
+        <tr><td><code>reshuffle-on-reset</code></td><td>無</td><td>按「重做」時重新出題（題庫模式會重新抽題）。</td></tr>
+        <tr><td><code>bank</code>、<code>bank-tags</code>、<code>bank-level</code>、<code>bank-pick</code>、<code>bank-group</code></td><td>無</td><td>從題庫抽題，見 ui-bank 範例頁。</td></tr>
+        <tr><td><code>label-*</code></td><td>內建中文</td><td><code>label-left</code>、<code>label-right</code>、<code>label-submit</code>、<code>label-reset</code>、<code>label-clear</code>、<code>label-used</code>、<code>label-unanswered</code>、<code>label-score</code>（<code>{score}</code>、<code>{total}</code> 會代入數字）、<code>label-correct-answer-prefix</code>、<code>label-explain</code>、<code>label-extra</code>。</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<script>
+(() => {
+  const dedent = s => {
+    const lines = s.replace(/^\n+|\s+$/g, '').split('\n');
+    const ind = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^\s*/)[0].length));
+    return lines.map(l => l.slice(ind)).join('\n');
+  };
+  document.querySelectorAll('[data-demo]').forEach(sec => {
+    const src = dedent(sec.querySelector('script.demo-src').textContent);
+    sec.querySelector('.code-box code').textContent = src;
+    sec.querySelector('.stage').insertAdjacentHTML('beforeend', src);
+  });
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js"></script>
+<script src="ui-bank.js"></script>
+<script src="ui-match.js"></script>
+<script>
+(() => {
+  const log = msg => {
+    document.getElementById('log').innerHTML = '<div class="alert alert-dismissible fade show" role="alert">' + msg +
+      '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="關閉"></button></div>';
+  };
+  document.addEventListener('match-submit', e => log('提交：答對 ' + e.detail.score + ' / ' + e.detail.total + ' 題' + (e.detail.allCorrect ? '，全對！' : '')));
+})();
+</script>
+</body>
+</html>

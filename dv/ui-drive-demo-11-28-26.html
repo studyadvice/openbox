@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-drive 範例</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+<style>
+  :root {
+    --bg: #0C0D0C; --alt: #2D2D2D; --shell: #C6C7BD; --vanilla: #DBEDD8; --yellow: #E3D322; --blue: #5DBAE8;
+    --gray: #86877F; --line: #3B3C3A; --key: #51DBCF; --green: #71CD76; --violet: #B484E8;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { background: var(--bg); color: var(--shell); }
+  body { font-family: "微軟正黑體", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; font-size: 1rem; margin: 0; min-width: 1280px; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 38px 80px 38px; }
+  h1 { color: var(--vanilla); font-size: 2rem; font-weight: 700; margin: 0 0 8px 0; }
+  .lead-note { color: var(--gray); margin: 0 0 28px 0; line-height: 1.7; }
+  .lead-note code, .demo .desc code { color: var(--yellow); background: var(--bg); }
+  .lead-note a { color: var(--key); }
+  .demo { border: 1px solid var(--line); border-radius: 10px; padding: 22px; margin: 0 0 28px 0; background: #121312; }
+  .demo h2 { font-size: 1.35rem; color: var(--blue); margin: 0 0 6px 0; }
+  .demo .desc { font-size: 0.95rem; margin: 0 0 16px 0; line-height: 1.7; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: 22px; align-items: start; }
+  .pair-label { font-size: 0.8rem; color: var(--gray); letter-spacing: 0.05em; margin: 0 0 8px 0; }
+  pre.code { margin: 0; padding: 16px; border-radius: 8px; background: #1A1B1A; color: var(--vanilla);
+             font-size: 0.82rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; max-height: 780px; overflow: auto; }
+  pre.code code { color: var(--vanilla); background: #1A1B1A; }
+  .stage { border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+  .stage .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .stage .row-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .stage .row-btns button { background: var(--bg); border: 1px solid var(--key); color: var(--key); border-radius: 6px; padding: 6px 16px; font-size: 0.9rem; cursor: pointer; font-family: inherit; }
+  .stage .row-btns button:hover { background: var(--key); color: var(--bg); }
+  .btns { display: flex; gap: 8px; margin: 0 0 12px 0; }
+  .btns button { background: var(--bg); border: 1px solid var(--key); color: var(--key); border-radius: 6px; padding: 5px 16px; font-size: 0.9rem; cursor: pointer; font-family: inherit; }
+  .btns button:hover { background: var(--key); color: var(--bg); }
+  .alert-zone { position: fixed; top: 16px; right: 16px; z-index: 2000; width: 360px; }
+  .alert-zone .alert { background: #1B1C1B; color: var(--vanilla); border: 1px solid var(--blue); font-size: 0.9rem; margin: 0 0 8px 0; }
+</style>
+</head>
+<body>
+<div class="alert-zone" id="alert-zone"></div>
+<div class="page">
+  <h1>ui-drive：雲端硬碟</h1>
+  <p class="lead-note">左側是導覽與資料夾樹，中間是麵包屑與檔案清單（清單或格狀），點檔案在右側預覽。資料夾與檔案用巢狀標籤描述，檔案標籤之間的內容就是預覽內容。播放時依 <code>&lt;dv-do&gt;</code> 腳本開資料夾、選檔案、預覽、上傳、加星號。每個範例的「畫面」與「程式碼」由同一段原始碼產生。完整說明見 <a href="README.md">README</a>。</p>
+
+  <section class="demo" data-demo>
+    <h2>範例 1：課程資料夾，播放腳本</h2>
+    <p class="desc"><code>theme="school"</code>。<code>&lt;dv-do&gt;</code> 一行一個動作：<code>open</code> 開資料夾（寫名稱路徑或 <code>#id</code>）、<code>select</code> 選檔案、<code>star</code> 加星號、<code>upload</code> 上傳 <code>new</code> 的檔案（出現上傳視窗與進度條）、<code>preview</code> 打開預覽。<code>storage-used</code>、<code>storage-total</code> 顯示儲存空間。</p>
+    <div class="btns"><button type="button" data-replay="#ex-course">重新播放</button></div>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-drive id="ex-course" theme="school" storage-used="6.3 GB" storage-total="15 GB" replay>
+  <dv-folder name="Week 3" color="indigo" open>
+    <dv-folder name="Reading">
+      <dv-file name="Passage 1.pdf" size="1.2 MB" modified="Nov 23" owner="Ms Lin"></dv-file>
+    </dv-folder>
+    <dv-file name="Task 2 prompt.docx" size="38 KB" modified="Nov 25" owner="Ms Lin">
+      <p><b>Some people think that museums should be free.</b> To what extent do you agree or disagree?</p>
+    </dv-file>
+    <dv-file name="Band scores.xlsx" size="16 KB" modified="Nov 26" owner="Ms Lin"></dv-file>
+    <dv-file name="My essay.docx" id="essay" new size="22 KB" modified="Today">
+      <p>Museums play an important role in preserving culture...</p>
+    </dv-file>
+  </dv-folder>
+  <dv-folder name="Listening" color="violet">
+    <dv-file name="Section 1.mp3" size="3.1 MB" modified="Nov 20"></dv-file>
+  </dv-folder>
+  <dv-file name="Course outline.pdf" size="250 KB" modified="Nov 2" star></dv-file>
+  <dv-do open="Week 3"></dv-do>
+  <dv-do select="Task 2 prompt.docx" star="Task 2 prompt.docx"></dv-do>
+  <dv-do upload="#essay"></dv-do>
+  <dv-do preview="#essay"></dv-do>
+</ui-drive>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 2：格狀檢視，自由瀏覽</h2>
+    <p class="desc">沒有 <code>&lt;dv-do&gt;</code> 也沒有 <code>new</code> 時不需要播放，可以直接點資料夾樹、麵包屑、檔案。<code>view="grid"</code> 用格狀檢視，右上角可以切換。<code>start</code> 指定一開始打開的資料夾。<code>type</code> 沒寫時依副檔名判斷。預覽內容可以放任何 HTML。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-drive theme="studio" view="grid" start="Brand/Logos" user="Mia" storage-used="41" storage-total="100">
+  <dv-folder name="Brand" color="pink">
+    <dv-folder name="Logos">
+      <dv-file name="logo-dark.svg" size="12 KB" modified="Oct 30"></dv-file>
+      <dv-file name="logo-light.svg" size="12 KB" modified="Oct 30"></dv-file>
+      <dv-file name="Usage guide.pdf" size="2.3 MB" modified="Nov 1">
+        <p>保持標誌四周留白至少等於字母 O 的高度。</p>
+      </dv-file>
+    </dv-folder>
+    <dv-file name="Palette.xlsx" size="9 KB" modified="Nov 3">
+      <table class="table table-dark table-sm"><tr><th>Name</th><th>Hex</th></tr><tr><td>Key</td><td>#51DBCF</td></tr><tr><td>Salmon</td><td>#FFC88A</td></tr></table>
+    </dv-file>
+  </dv-folder>
+  <dv-folder name="Footage" color="urgent">
+    <dv-file name="Intro.mp4" size="88 MB" modified="Nov 12"></dv-file>
+    <dv-file name="Voice-over.wav" size="9.6 MB" modified="Nov 12"></dv-file>
+  </dv-folder>
+  <dv-file name="Brief.docx" size="31 KB" modified="Nov 8"></dv-file>
+  <dv-file name="References.url" modified="Nov 9"></dv-file>
+</ui-drive>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 3：由外部上傳檔案</h2>
+    <p class="desc"><code>hold</code> 的檔案先待命，不在清單上。呼叫 <code>upload()</code> 上傳下一個，或 <code>upload('id')</code> 指定；link-when 的 <code>do="upload"</code> 也可以。上傳時會先打開檔案所在的資料夾。上傳過檔案之後，雲端硬碟不能重來。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-drive id="ex-up" theme="office" start="Reports" hide-tree canvas-height="560">
+  <dv-folder name="Reports" color="blue">
+    <dv-file name="Q2 summary.pptx" size="5.8 MB" modified="Jul 3" owner="Ken"></dv-file>
+    <dv-file name="Q3 summary.pptx" size="6.1 MB" modified="Oct 2" owner="Ken"></dv-file>
+    <dv-file name="Q3 figures.xlsx" hold id="fig" size="83 KB" modified="Today"></dv-file>
+    <dv-file name="Notes.txt" hold id="notes" size="2 KB" modified="Today"></dv-file>
+  </dv-folder>
+</ui-drive>
+<div class="row-btns">
+  <button type="button" onclick="document.getElementById('ex-up').upload()">上傳下一個檔案</button>
+</div>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 4：五種主題</h2>
+    <p class="desc"><code>theme</code> 有 <code>default</code>、<code>school</code>、<code>office</code>、<code>studio</code>、<code>archive</code>。<code>hide-side</code> 拿掉左側欄，<code>show-owner="false"</code> 拿掉擁有者欄。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<div class="gallery">
+  <ui-drive theme="default" hide-side show-owner="false" canvas-height="500" canvas-width="960">
+    <dv-folder name="講義"></dv-folder>
+    <dv-file name="第一課.pdf" size="1.2 MB" modified="Nov 2"></dv-file>
+    <dv-file name="單字表.xlsx" size="38 KB" modified="Nov 5"></dv-file>
+  </ui-drive>
+  <ui-drive theme="school" hide-side show-owner="false" canvas-height="500" canvas-width="960">
+    <dv-folder name="Homework"></dv-folder>
+    <dv-file name="Essay.docx" size="1.2 MB" modified="Nov 2"></dv-file>
+    <dv-file name="Scores.xlsx" size="38 KB" modified="Nov 5"></dv-file>
+  </ui-drive>
+  <ui-drive theme="office" hide-side show-owner="false" canvas-height="500" canvas-width="960">
+    <dv-folder name="Clients"></dv-folder>
+    <dv-file name="Proposal.pptx" size="1.2 MB" modified="Nov 2"></dv-file>
+    <dv-file name="Budget.xlsx" size="38 KB" modified="Nov 5"></dv-file>
+  </ui-drive>
+  <ui-drive theme="studio" hide-side show-owner="false" canvas-height="500" canvas-width="960">
+    <dv-folder name="Shots"></dv-folder>
+    <dv-file name="Cover.png" size="1.2 MB" modified="Nov 2"></dv-file>
+    <dv-file name="Music.mp3" size="38 KB" modified="Nov 5"></dv-file>
+  </ui-drive>
+  <ui-drive theme="archive" hide-side show-owner="false" canvas-height="500" canvas-width="960">
+    <dv-folder name="2019"></dv-folder>
+    <dv-file name="Backup.zip" size="1.2 MB" modified="Nov 2"></dv-file>
+    <dv-file name="Readme.txt" size="38 KB" modified="Nov 5"></dv-file>
+  </ui-drive>
+</div>
+    </script>
+  </section>
+</div>
+
+<script>
+/* 由同一段原始碼同時產生實例與程式碼，確保範例與程式碼一致 */
+(() => {
+  const dedent = s => {
+    const lines = s.replace(/^\n+|\s+$/g, '').split('\n');
+    const ind = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^\s*/)[0].length));
+    return lines.map(l => l.slice(ind)).join('\n');
+  };
+  document.querySelectorAll('[data-demo]').forEach(sec => {
+    const src = dedent(sec.querySelector('script.demo-src').textContent);
+    sec.querySelector('pre.code code').textContent = src;
+    sec.querySelector('.stage').insertAdjacentHTML('beforeend', src);
+  });
+})();
+
+/* 範例上方的按鈕 */
+document.addEventListener('click', e => {
+  const r = e.target.closest('[data-replay]'), z = e.target.closest('[data-reset]');
+  if (r) { const el = document.querySelector(r.dataset.replay); if (el.reset() !== false) el.play(); }
+  if (z) document.querySelector(z.dataset.reset).reset();
+});
+
+/* 事件用 Bootstrap alert 提示 */
+const note = text => {
+  const zone = document.getElementById('alert-zone');
+  const box = document.createElement('div');
+  box.className = 'alert alert-dismissible fade show';
+  box.innerHTML = '<span></span><button type="button" class="btn-close btn-close-white"></button>';
+  box.firstChild.textContent = text;
+  box.querySelector('.btn-close').addEventListener('click', () => box.remove());
+  zone.appendChild(box);
+  setTimeout(() => box.remove(), 3500);
+};
+document.addEventListener('ui-drive:upload', e => note('#' + (e.target.id || 'ui-drive') + ' 上傳了 ' + e.detail.name));
+</script>
+<script src="ui-drive.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v-title 範例</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #0C0D0C; color: #C6C7BD; font-family: system-ui, "Noto Sans TC", sans-serif; font-size: 1rem; line-height: 1.7; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 38px 120px 38px; }
+  h1 { color: #5DBAE8; font-size: 1.8rem; margin: 0 0 8px 0; }
+  .lead { color: #86877F; margin: 0 0 32px 0; }
+  .sec { margin: 0 0 38px 0; }
+  .sec h2 { color: #E3D322; font-size: 1.3rem; margin: 0 0 6px 0; border-bottom: 1px solid #2D2D2D; padding: 0 0 8px 0; }
+  .desc { color: #86877F; font-size: 0.95rem; margin: 0 0 16px 0; }
+  .cmp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .stage { background: #2D2D2D; border-radius: 8px; padding: 28px; min-width: 0; display: flex; gap: 28px; align-items: flex-start; }
+  .stage.blank { border: 1px dashed #EF6661; }
+  .poster { display: flex; gap: 20px; align-items: flex-start; }
+  .poster p { margin: 0; max-width: 360px; }
+  pre { background: #2D2D2D; color: #DBEDD8; border-radius: 8px; padding: 16px; margin: 0; font-size: 0.8rem; line-height: 1.6; white-space: pre-wrap; }
+  code { color: #FF91D7; }
+  table.attrs { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  table.attrs th, table.attrs td { border: 1px solid #2D2D2D; padding: 8px 12px; text-align: left; vertical-align: top; }
+  table.attrs th { background: #2D2D2D; color: #DBEDD8; }
+  table.attrs td:first-child { color: #51DBCF; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>v-title</h1>
+  <p class="lead">直排標題標籤，用在字數不多、要吸引注意的標題。可以放在任何地方：卡片內文、表格儲存格、投影片或一般段落。它只負責把文字轉成直排，不調整外層版面。違反規則時標題不顯示，主控台會印出紅字錯誤。</p>
+
+  <section class="sec" data-demo>
+    <h2>1. 基本用法</h2>
+    <p class="desc"><code>max</code> 是最多幾個字，省略時不限字數。兩三位數字會縮在一格裡橫擺，例如「28」。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<v-title max="5">重點提醒</v-title>
+<v-title max="5" color="yellow" size="2.2">倒數28天</v-title>
+<v-title color="pink" spacing="0.38">必背</v-title>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <h2>2. 搭配橫排內容</h2>
+    <p class="desc">外層用 flex 把直排標題和內文排在一起，就是海報式的直書標題。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<div class="poster">
+  <v-title max="5" color="key" size="2">先說結論</v-title>
+  <p>回答問題時，第一句就直接給答案，接著用兩個理由支撐，最後舉一個具體例子。</p>
+</div>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <h2>3. 違反規則：標題不顯示</h2>
+    <p class="desc">第一個標題超過 <code>max</code>，第二個有連續 3 個以上英文字母，所以兩個都是空白。打開主控台可以看到紅字錯誤。</p>
+    <div class="cmp">
+      <div class="stage blank"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<v-title max="3">超過字數的標題</v-title>
+<v-title>Part 2</v-title>
+    </script>
+  </section>
+
+  <section class="sec">
+    <h2>屬性與規則</h2>
+    <table class="attrs">
+      <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+      <tr><td>max</td><td>不限</td><td>最多幾個字，必須是正整數。</td></tr>
+      <tr><td>size</td><td>1.6rem</td><td>字級，純數字視為 rem。</td></tr>
+      <tr><td>color</td><td>跟著外層文字色</td><td>色票名稱或色碼。</td></tr>
+      <tr><td>spacing</td><td>0.18em</td><td>字距，純數字視為 em。</td></tr>
+      <tr><td>weight</td><td>700</td><td>字重。</td></tr>
+    </table>
+    <p class="desc" style="margin-top:16px">字數：每個中文字與全形標點算 1 個字；連續 1 到 3 位數字算 1 個字；空白不算。下列情況標題不顯示：<code>max</code> 不是正整數、字數超過 <code>max</code>、連續 4 位以上數字、連續 3 個以上英文字母、沒有文字、裡面放了 <code>&lt;mark-fx&gt;</code>、<code>&lt;note-fx&gt;</code>、<code>&lt;ui-trans&gt;</code>、<code>&lt;ui-flash&gt;</code>、<code>&lt;lens-word&gt;</code>、<code>&lt;text-fx&gt;</code>。</p>
+  </section>
+</div>
+<script src="v-title.js"></script>
+<script>
+  document.querySelectorAll('section[data-demo]').forEach(function (sec) {
+    var src = sec.querySelector('script.demo-src').textContent.replace(/^\n+/, '').replace(/\s+$/, '');
+    sec.querySelector('pre').textContent = src;
+    sec.querySelector('.stage').innerHTML = src;
+  });
+</script>
+</body>
+</html>

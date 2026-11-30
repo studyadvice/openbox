@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-reaction 測試頁</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  body { background: #0C0D0C; color: #C6C7BD; font-family: system-ui, "Noto Sans TC", sans-serif; font-size: 1rem; line-height: 1.7; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 38px 120px 38px; }
+  h1 { color: #5DBAE8; font-size: 1.8rem; margin: 0 0 8px 0; }
+  .lead-note { color: #86877F; margin: 0 0 18px 0; }
+  .links { display: flex; gap: 10px; margin: 0 0 32px 0; }
+  .links a { color: #0C0D0C; background: #51DBCF; border-radius: 6px; padding: 5px 16px; text-decoration: none; font-weight: 700; }
+  .layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; align-items: start; }
+  .sec { margin: 0 0 38px 0; }
+  .sec h2 { color: #E3D322; font-size: 1.3rem; margin: 0 0 6px 0; border-bottom: 1px solid #2D2D2D; padding: 0 0 8px 0; }
+  .desc { color: #86877F; font-size: 0.95rem; margin: 0 0 12px 0; }
+  .lesson { background: #161716; border: 1px solid #2D2D2D; border-radius: 8px; padding: 18px 28px; margin: 0 0 16px 0; }
+  .lesson p { margin: 0; color: #DBEDD8; }
+  pre { background: #2D2D2D; color: #DBEDD8; border-radius: 8px; padding: 16px; margin: 12px 0 0 0; font-size: 0.8rem; line-height: 1.6; white-space: pre-wrap; }
+  code { color: #FF91D7; }
+  .stage.blank { border: 1px dashed #EF6661; border-radius: 8px; padding: 12px 18px; min-height: 88px; }
+  .side { position: sticky; top: 18px; }
+  .side h3 { color: #B484E8; font-size: 1.1rem; margin: 0 0 8px 0; }
+  #log { max-height: 620px; overflow: auto; }
+  #log .alert { margin: 0 0 8px 0; padding: 8px 12px; font-size: 0.85rem; }
+  table.attrs { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  table.attrs th, table.attrs td { border: 1px solid #2D2D2D; padding: 8px 12px; text-align: left; vertical-align: top; }
+  table.attrs th { background: #2D2D2D; color: #DBEDD8; }
+  table.attrs td:first-child { color: #51DBCF; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>ui-reaction 測試頁</h1>
+  <p class="lead-note">這一頁要放在有 PHP 的伺服器上開啟。先到 install.php 建立資料表，再回來點按鈕；右邊會即時顯示每次送出的結果，「資料庫紀錄」頁可以看到實際寫入的資料。同一個按鈕 1 秒內連點只算一次。</p>
+  <nav class="links">
+    <a href="../install.php" target="_blank">install.php 建立資料表</a>
+    <a href="records.php" target="_blank">資料庫紀錄</a>
+  </nav>
+
+  <div class="layout">
+    <div>
+      <section class="sec">
+        <h2>1. 同一頁多處使用，共用一份反應清單</h2>
+        <p class="desc">反應清單寫在一個 <code>&lt;template&gt;</code> 裡，各組用 <code>source</code> 引用。<code>send-url</code> 寫在全域設定 <code>UiReactionConfig</code>，每組只需要 <code>topic</code>。</p>
+        <div class="lesson"><p>Part 1：先用一句話直接回答問題。</p></div>
+        <ui-reaction topic="demo-part1" source="rx-default" title="這段你覺得？"></ui-reaction>
+        <div class="lesson"><p>Part 2：再補兩個理由支撐你的答案。</p></div>
+        <ui-reaction topic="demo-part2" source="rx-default" title="這段你覺得？"></ui-reaction>
+        <div class="lesson"><p>Part 3：最後舉一個具體的例子。</p></div>
+        <ui-reaction topic="demo-part3" source="rx-default" title="這段你覺得？"></ui-reaction>
+        <pre>&lt;script&gt;window.UiReactionConfig = { sendUrl: '../reaction.php' };&lt;/script&gt;
+
+&lt;template id="rx-default"&gt;
+  &lt;reaction-item rid="clear"   label="看懂了"       icon="emoji-smile"&gt;&lt;/reaction-item&gt;
+  &lt;reaction-item rid="confuse" label="有點亂"       icon="emoji-neutral"&gt;&lt;/reaction-item&gt;
+  &lt;reaction-item rid="more"    label="想看更多例子" icon="plus-circle"&gt;&lt;/reaction-item&gt;
+&lt;/template&gt;
+
+&lt;ui-reaction topic="demo-part1" source="rx-default" title="這段你覺得？"&gt;&lt;/ui-reaction&gt;
+&lt;ui-reaction topic="demo-part2" source="rx-default" title="這段你覺得？"&gt;&lt;/ui-reaction&gt;
+&lt;ui-reaction topic="demo-part3" source="rx-default" title="這段你覺得？"&gt;&lt;/ui-reaction&gt;</pre>
+      </section>
+
+      <section class="sec">
+        <h2>2. 按鈕樣式</h2>
+        <p class="desc"><code>button-style</code>：<code>outline</code>、<code>fill</code>、<code>soft</code>、<code>square</code>；<code>show</code>：只有圖示時，文字變成滑鼠提示；<code>size</code>、<code>align</code>、<code>color</code> 調整大小、位置與顏色。</p>
+        <ui-reaction topic="demo-fill" source="rx-default" button-style="fill" color="yellow"></ui-reaction>
+        <ui-reaction topic="demo-soft" source="rx-default" button-style="soft" color="pink" size="lg"></ui-reaction>
+        <ui-reaction topic="demo-square" source="rx-default" button-style="square" color="blue" size="sm"></ui-reaction>
+        <ui-reaction topic="demo-icon" source="rx-default" show="icon" color="green" size="lg" align="center"></ui-reaction>
+        <ui-reaction topic="demo-text" source="rx-default" show="text" color="violet" align="right"></ui-reaction>
+        <pre>&lt;ui-reaction topic="demo-fill"   source="rx-default" button-style="fill" color="yellow"&gt;&lt;/ui-reaction&gt;
+&lt;ui-reaction topic="demo-soft"   source="rx-default" button-style="soft" color="pink" size="lg"&gt;&lt;/ui-reaction&gt;
+&lt;ui-reaction topic="demo-square" source="rx-default" button-style="square" color="blue" size="sm"&gt;&lt;/ui-reaction&gt;
+&lt;ui-reaction topic="demo-icon"   source="rx-default" show="icon" color="green" size="lg" align="center"&gt;&lt;/ui-reaction&gt;
+&lt;ui-reaction topic="demo-text"   source="rx-default" show="text" color="violet" align="right"&gt;&lt;/ui-reaction&gt;</pre>
+      </section>
+
+      <section class="sec">
+        <h2>3. 直接寫反應、每個按鈕不同顏色</h2>
+        <p class="desc">不用 <code>source</code> 時，<code>&lt;reaction-item&gt;</code> 直接寫在裡面；<code>color</code> 可以寫在單一反應上。</p>
+        <ui-reaction topic="demo-difficulty" title="難度？" button-style="soft">
+          <reaction-item rid="easy"   label="簡單" icon="emoji-laughing" color="green"></reaction-item>
+          <reaction-item rid="ok"     label="剛好" icon="emoji-smile"    color="yellow"></reaction-item>
+          <reaction-item rid="hard"   label="太難" icon="emoji-dizzy"    color="red"></reaction-item>
+        </ui-reaction>
+        <pre>&lt;ui-reaction topic="demo-difficulty" title="難度？" button-style="soft"&gt;
+  &lt;reaction-item rid="easy" label="簡單" icon="emoji-laughing" color="green"&gt;&lt;/reaction-item&gt;
+  &lt;reaction-item rid="ok"   label="剛好" icon="emoji-smile"    color="yellow"&gt;&lt;/reaction-item&gt;
+  &lt;reaction-item rid="hard" label="太難" icon="emoji-dizzy"    color="red"&gt;&lt;/reaction-item&gt;
+&lt;/ui-reaction&gt;</pre>
+      </section>
+
+      <section class="sec">
+        <h2>4. 違反規則：整組按鈕不顯示</h2>
+        <p class="desc">下面有四組寫錯的：兩組 topic 都是 <code>demo-dup</code>（兩組都不顯示）、一組 rid 重複、一組沒有 topic。紅字錯誤印在主控台，也會顯示在右邊的紀錄裡。</p>
+        <div class="stage blank">
+          <ui-reaction topic="demo-dup" source="rx-default"></ui-reaction>
+          <ui-reaction topic="demo-dup" source="rx-default"></ui-reaction>
+          <ui-reaction topic="demo-rid">
+            <reaction-item rid="same" label="甲"></reaction-item>
+            <reaction-item rid="same" label="乙"></reaction-item>
+          </ui-reaction>
+          <ui-reaction source="rx-default"></ui-reaction>
+        </div>
+        <pre>&lt;ui-reaction topic="demo-dup" source="rx-default"&gt;&lt;/ui-reaction&gt;
+&lt;ui-reaction topic="demo-dup" source="rx-default"&gt;&lt;/ui-reaction&gt;      同一頁 topic 重複
+
+&lt;ui-reaction topic="demo-rid"&gt;
+  &lt;reaction-item rid="same" label="甲"&gt;&lt;/reaction-item&gt;
+  &lt;reaction-item rid="same" label="乙"&gt;&lt;/reaction-item&gt;        rid 重複
+&lt;/ui-reaction&gt;
+
+&lt;ui-reaction source="rx-default"&gt;&lt;/ui-reaction&gt;                    沒有 topic</pre>
+      </section>
+
+      <section class="sec">
+        <h2>屬性</h2>
+        <table class="attrs">
+          <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+          <tr><td>topic</td><td>必填</td><td>這組反應屬於網頁的哪一部分，最長 100 個字；同一頁不能重複。</td></tr>
+          <tr><td>send-url</td><td>全域設定</td><td>送出的網址；省略時用 <code>window.UiReactionConfig.sendUrl</code>。</td></tr>
+          <tr><td>source</td><td>無</td><td><code>&lt;template&gt;</code> 的 id，從中複製反應清單。同 ui-cards。</td></tr>
+          <tr><td>title</td><td>無</td><td>按鈕列前面的提示文字。</td></tr>
+          <tr><td>show</td><td>both</td><td><code>both</code>、<code>icon</code>、<code>text</code>。</td></tr>
+          <tr><td>button-style</td><td>outline</td><td><code>outline</code>、<code>fill</code>、<code>soft</code>、<code>square</code>。名稱同 ui-cards 的 tag-style。</td></tr>
+          <tr><td>color</td><td>key</td><td>按鈕顏色，色票名稱或色碼。</td></tr>
+          <tr><td>size</td><td>md</td><td><code>sm</code>、<code>md</code>、<code>lg</code>。</td></tr>
+          <tr><td>align</td><td>left</td><td><code>left</code>、<code>center</code>、<code>right</code>。</td></tr>
+          <tr><td>&lt;reaction-item&gt; rid</td><td>必填</td><td>反應 id：英文、數字與 _ - : .，最長 60 個字；同一組不能重複。</td></tr>
+          <tr><td>&lt;reaction-item&gt; label</td><td>必填</td><td>反應名稱，最長 120 個字。</td></tr>
+          <tr><td>&lt;reaction-item&gt; icon</td><td>無</td><td>Bootstrap Icons 名稱。</td></tr>
+          <tr><td>&lt;reaction-item&gt; color</td><td>同整組</td><td>只改這個按鈕的顏色。</td></tr>
+        </table>
+      </section>
+    </div>
+
+    <aside class="side">
+      <h3>送出紀錄</h3>
+      <div id="log"><div class="alert alert-secondary">點任何一個按鈕，這裡會顯示送出的內容與伺服器回應。</div></div>
+    </aside>
+  </div>
+</div>
+
+<template id="rx-default">
+  <reaction-item rid="clear"   label="看懂了"       icon="emoji-smile"></reaction-item>
+  <reaction-item rid="confuse" label="有點亂"       icon="emoji-neutral"></reaction-item>
+  <reaction-item rid="more"    label="想看更多例子" icon="plus-circle"></reaction-item>
+</template>
+
+<script>
+  window.UiReactionConfig = { sendUrl: '../reaction.php' };
+
+  /* 測試頁用：把送出結果與錯誤顯示在右邊（Bootstrap alert） */
+  (function () {
+    var log = document.getElementById('log');
+    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var add = function (kind, html) {
+      var d = document.createElement('div');
+      d.className = 'alert alert-' + kind;
+      d.innerHTML = html;
+      log.insertBefore(d, log.firstChild);
+    };
+    document.addEventListener('reaction:sent', function (e) {
+      var d = e.detail, t = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+      if (d.ok) add('success', t + '　已寫入第 <b>' + d.response.id + '</b> 筆：' + esc(d.topic) + ' / ' + esc(d.rid));
+      else add('danger', t + '　送出失敗（HTTP ' + d.status + '）：' + esc((d.response && d.response.error) || '連不到伺服器，已存在瀏覽器裡，下次載入時重送'));
+    });
+    var orig = console.error;
+    console.error = function (msg) {
+      orig.apply(console, arguments);
+      if (typeof msg === 'string' && msg.indexOf('[ui-reaction]') === 0) add('warning', esc(msg));
+    };
+  })();
+</script>
+<script src="../ui-reaction.js"></script>
+</body>
+</html>

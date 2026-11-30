@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-toast-beyond 範例</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #0C0D0C; color: #C6C7BD; font-family: system-ui, "Noto Sans TC", sans-serif; font-size: 1rem; line-height: 1.7; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 120px 120px 40px; }
+  h1 { color: #5DBAE8; font-size: 1.8rem; margin: 0 0 8px 0; }
+  .lead { color: #86877F; margin: 0 0 32px 0; }
+  .sec { margin: 0 0 40px 0; }
+  .sec > h2 { color: #E3D322; font-size: 1.3rem; margin: 0 0 6px 0; padding: 0 0 8px 0; border-bottom: 1px solid #2D2D2D; }
+  .sec > .desc { color: #86877F; font-size: 0.95rem; margin: 0 0 16px 0; }
+  .cmp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .stage { background: #2D2D2D; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .cap { color: #8EA4DE; font-size: 0.8rem; margin: 0; }
+  pre { background: #2D2D2D; color: #DBEDD8; border-radius: 8px; padding: 16px; margin: 0; font-size: 0.8rem; white-space: pre-wrap; overflow-x: auto; }
+  code { color: #FF91D7; }
+  .nb { background: #0C0D0C; color: #DBEDD8; border: 1px solid #86877F; border-radius: 6px; padding: 6px 16px; font: inherit; font-size: 0.95rem; cursor: pointer; }
+  .nb:hover { border-color: #5DBAE8; color: #5DBAE8; }
+  .nb[aria-pressed="true"] { border-color: #51DBCF; color: #0C0D0C; background: #51DBCF; }
+  .note { color: #86877F; font-size: 0.8rem; margin: 0; }
+  table.attrs { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  table.attrs th, table.attrs td { border: 1px solid #2D2D2D; padding: 8px 12px; text-align: left; vertical-align: top; }
+  table.attrs th { background: #2D2D2D; color: #DBEDD8; }
+</style>
+</head>
+<body>
+
+<ui-toast-panel id="panel" storage-key="demo"></ui-toast-panel>
+
+<div class="page">
+  <h1>ui-toast-beyond</h1>
+  <p class="lead">ui-toast 的延伸：固定在角落的通知面板 <code>&lt;ui-toast-panel&gt;</code>。每一則提示都會記進 localStorage，重新整理或換頁後點右上角的鈴鐺仍然看得到；抽屜可以套用 ui-frame 的外框。</p>
+
+  <section class="sec">
+    <h2>1. 加上通知面板</h2>
+    <p class="desc">頁面放一個 <code>&lt;ui-toast-panel&gt;</code>，原本的 <code>toast</code> 屬性完全不用改。鈴鐺上的紅色數字是未讀數，點開後全部標為已讀，這次才收到的會加粗並帶一個小圓點。點一則紀錄可以再顯示一次，按 × 刪除這則。重新整理頁面試試看，紀錄還在。</p>
+    <div class="cmp">
+      <div class="stage">
+        <div class="row">
+          <button class="nb" toast="已儲存" toast-icon="check-circle-fill">儲存</button>
+          <button class="nb" toast="資料已同步" toast-theme="blue" toast-icon="cloud-check-fill">同步</button>
+          <button class="nb" toast="請先填寫姓名" toast-theme="yellow" toast-icon="exclamation-triangle-fill">送出（缺資料）</button>
+          <button class="nb" toast="上傳失敗，請稍後再試" toast-theme="red" toast-icon="x-circle-fill" toast-position="bottom">上傳</button>
+        </div>
+        <p class="note">提示的位置和鈴鐺在同一角時（這頁是右上），提示會自動往下讓開鈴鐺。</p>
+      </div>
+      <pre>&lt;ui-toast-panel&gt;&lt;/ui-toast-panel&gt;
+
+&lt;button toast="已儲存" toast-icon="check-circle-fill"&gt;儲存&lt;/button&gt;
+&lt;button toast="上傳失敗，請稍後再試" toast-theme="red"
+        toast-position="bottom"&gt;上傳&lt;/button&gt;
+
+&lt;script src="ui-toast.js"&gt;&lt;/script&gt;
+&lt;script src="ui-toast-beyond.js"&gt;&lt;/script&gt;</pre>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>2. 抽屜外框（frame）</h2>
+    <p class="desc">寫法和 <code>&lt;ui-frame&gt;</code> 相同：<code>frame</code>、<code>frame-color</code>、<code>frame-color-2</code>、<code>frame-width</code>、<code>frame-icon</code>、<code>frame-spacing</code>、<code>frame-padding</code>、<code>frame-radius</code> 直接寫在 <code>&lt;ui-toast-panel&gt;</code> 上，抽屜會包進 <code>&lt;ui-frame&gt;</code>。頁面要載入 <code>ui-frame.js</code>。下面的按鈕會直接改這頁的面板並打開抽屜。</p>
+    <div class="cmp">
+      <div class="stage">
+        <p class="cap">外框樣式</p>
+        <div class="row" id="frame-btns">
+          <button class="nb" toast-keep-panel data-f="none" aria-pressed="true">none</button>
+          <button class="nb" toast-keep-panel data-f="map" data-c="key">map</button>
+          <button class="nb" toast-keep-panel data-f="hatch" data-c="yellow">hatch</button>
+          <button class="nb" toast-keep-panel data-f="cross" data-c="violet">cross</button>
+          <button class="nb" toast-keep-panel data-f="dots" data-c="pink">dots</button>
+          <button class="nb" toast-keep-panel data-f="checker" data-c="calm">checker</button>
+          <button class="nb" toast-keep-panel data-f="icons" data-c="salmon" data-i="bell-fill">icons</button>
+        </div>
+        <p class="cap">外框寬度</p>
+        <div class="row" id="fw-btns">
+          <button class="nb" toast-keep-panel data-w="6">6</button>
+          <button class="nb" toast-keep-panel data-w="10" aria-pressed="true">10</button>
+          <button class="nb" toast-keep-panel data-w="16">16</button>
+        </div>
+      </div>
+      <pre>&lt;ui-toast-panel frame="map" frame-color="key"&gt;&lt;/ui-toast-panel&gt;
+
+&lt;ui-toast-panel frame="hatch" frame-color="yellow"
+                frame-width="10"&gt;&lt;/ui-toast-panel&gt;
+
+&lt;ui-toast-panel frame="icons" frame-icon="bell-fill"
+                frame-color="salmon"&gt;&lt;/ui-toast-panel&gt;
+
+&lt;script src="ui-frame.js"&gt;&lt;/script&gt;</pre>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>3. 位置與外觀</h2>
+    <p class="desc"><code>position</code> 決定鈴鐺放在哪一角，抽屜往畫面內側展開。<code>theme</code> 是鈴鐺顏色，<code>width</code>、<code>height</code> 是抽屜的寬度與最大高度，<code>heading</code> 是抽屜標題。</p>
+    <div class="cmp">
+      <div class="stage">
+        <p class="cap">位置</p>
+        <div class="row" id="pos-btns">
+          <button class="nb" toast-keep-panel data-p="top-right" aria-pressed="true">top-right</button>
+          <button class="nb" toast-keep-panel data-p="top-left">top-left</button>
+          <button class="nb" toast-keep-panel data-p="bottom-right">bottom-right</button>
+          <button class="nb" toast-keep-panel data-p="bottom-left">bottom-left</button>
+        </div>
+        <p class="cap">鈴鐺顏色</p>
+        <div class="row" id="theme-btns">
+          <button class="nb" toast-keep-panel data-t="key" aria-pressed="true">key</button>
+          <button class="nb" toast-keep-panel data-t="indigo">indigo</button>
+          <button class="nb" toast-keep-panel data-t="playful">playful</button>
+          <button class="nb" toast-keep-panel data-t="energetic">energetic</button>
+        </div>
+      </div>
+      <pre>&lt;ui-toast-panel position="bottom-left" theme="indigo"
+                width="520" height="560"
+                heading="今天的提醒"&gt;&lt;/ui-toast-panel&gt;</pre>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>4. 不記錄某些提示</h2>
+    <p class="desc">「已複製」這類一閃即過的提示通常不必留。在觸發元素加 <code>toast-history="false"</code>，或寫在 <code>&lt;ui-toast&gt;</code> 上的 <code>history="false"</code>，提示照常跳出，但不會進入紀錄。</p>
+    <div class="cmp">
+      <div class="stage">
+        <div class="row">
+          <button class="nb" toast="已複製（不記錄）" toast-history="false" toast-icon="clipboard-check" toast-theme="calm">複製</button>
+          <button class="nb" toast-target="t-quiet">ui-toast 也可以</button>
+          <button class="nb" toast="這則會記錄" toast-theme="green">對照：會記錄</button>
+        </div>
+        <ui-toast id="t-quiet" theme="quiet" icon="eye-slash" history="false">這則來自 <b>&lt;ui-toast&gt;</b>，不會記錄。</ui-toast>
+      </div>
+      <pre>&lt;button toast="已複製" toast-history="false"&gt;複製&lt;/button&gt;
+
+&lt;ui-toast id="t-quiet" history="false"&gt;不會記錄&lt;/ui-toast&gt;
+&lt;button toast-target="t-quiet"&gt;ui-toast 也可以&lt;/button&gt;
+
+UiToast.show('不記錄', { history: false });</pre>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>5. HTML 訊息</h2>
+    <p class="desc">用 <code>toast-target</code> 顯示的 HTML 訊息，記錄時只保留簡單的文字標籤：<code>b</code>、<code>strong</code>、<code>i</code>、<code>em</code>、<code>u</code>、<code>br</code>、<code>span</code>、<code>code</code>、<code>small</code>、<code>mark</code>、<code>sub</code>、<code>sup</code>、<code>a</code>。屬性一律拿掉，只有 Bootstrap Icons 的 <code>class</code> 與 <code>a</code> 的網址會保留；其他標籤拆掉只留文字，<code>script</code>、<code>style</code> 這類整個刪除。</p>
+    <div class="cmp">
+      <div class="stage">
+        <div class="row">
+          <button class="nb" toast-target="t-rich">HTML 訊息</button>
+        </div>
+        <ui-toast id="t-rich" theme="violet" icon="stars"><b>練習完成</b>，<span style="color:#E3D322">分數 86</span>。<a href="https://github.com/studyadvice/cloud">看紀錄</a></ui-toast>
+        <p class="note">提示本身照原樣顯示（黃色分數）；紀錄裡 <code>style</code> 被拿掉，只剩文字和連結。</p>
+      </div>
+      <pre>&lt;ui-toast id="t-rich" theme="violet" icon="stars"&gt;
+  &lt;b&gt;練習完成&lt;/b&gt;，&lt;span style="color:#E3D322"&gt;分數 86&lt;/span&gt;。
+  &lt;a href="https://github.com/studyadvice/cloud"&gt;看紀錄&lt;/a&gt;
+&lt;/ui-toast&gt;</pre>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>6. JavaScript API</h2>
+    <p class="desc">用 <code>UiToast.show()</code> 顯示的提示也會記錄。紀錄可以從程式讀取或清除。</p>
+    <div class="cmp">
+      <div class="stage">
+        <div class="row">
+          <button class="nb" id="api-show">UiToast.show()</button>
+          <button class="nb" toast-keep-panel id="api-open">panel.open()</button>
+          <button class="nb" id="api-clear">UiToastBeyond.clear('demo')</button>
+        </div>
+      </div>
+      <pre>UiToast.show('來自 API', { theme: 'dreamy', icon: 'code-slash' });
+
+const panel = document.querySelector('ui-toast-panel');
+panel.open();   panel.close();   panel.toggle();
+
+UiToastBeyond.list('demo');         // 取得紀錄陣列，舊的在前
+UiToastBeyond.markAllRead('demo');  // 全部標為已讀
+UiToastBeyond.remove('demo', id);   // 刪除一則
+UiToastBeyond.clear('demo');        // 清除全部</pre>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>7. 屬性速覽</h2>
+    <table class="attrs">
+      <thead><tr><th style="width:22%">屬性</th><th style="width:22%">預設</th><th>說明</th></tr></thead>
+      <tbody>
+        <tr><td><code>position</code></td><td><code>top-right</code></td><td>鈴鐺所在角落：<code>top-right</code>、<code>top-left</code>、<code>bottom-right</code>、<code>bottom-left</code>。</td></tr>
+        <tr><td><code>theme</code></td><td><code>key</code></td><td>鈴鐺顏色，色票名稱或色碼。</td></tr>
+        <tr><td><code>width</code></td><td><code>380</code></td><td>抽屜寬度，數字視為 px。</td></tr>
+        <tr><td><code>height</code></td><td>畫面高度減 110px</td><td>抽屜最大高度，超過時清單捲動。</td></tr>
+        <tr><td><code>heading</code></td><td>通知紀錄</td><td>抽屜標題。</td></tr>
+        <tr><td><code>storage-key</code></td><td><code>default</code></td><td>紀錄存在 localStorage 的 <code>uitoast-history:</code> 加上這個名稱。同網域的頁面用同一個名稱就共用紀錄。</td></tr>
+        <tr><td><code>max</code></td><td><code>50</code></td><td>最多保留幾則，超過時最舊的先刪掉。</td></tr>
+        <tr><td><code>frame</code> 與 <code>frame-*</code></td><td>無</td><td>抽屜外框，值與 <code>&lt;ui-frame&gt;</code> 相同；<code>frame-radius</code> 預設 <code>12</code>。</td></tr>
+        <tr><td><code>toast-history</code></td><td><code>true</code></td><td>寫在觸發元素上（<code>&lt;ui-toast&gt;</code> 上寫 <code>history</code>）。<code>false</code> 時不記錄。</td></tr>
+        <tr><td><code>toast-keep-panel</code></td><td>無</td><td>寫在任何元素上，點它時不會關閉抽屜。帶 <code>toast</code> 或 <code>toast-target</code> 的元素本來就不會關閉抽屜。</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js"></script>
+<script src="ui-toast.js"></script>
+<script src="ui-frame.js"></script>
+<script src="ui-toast-beyond.js"></script>
+<script>
+  const panel = document.getElementById('panel');
+  const pick = (box, btn) => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+  let fw = '10';
+
+  document.getElementById('frame-btns').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    pick(e.currentTarget, b);
+    ['frame', 'frame-color', 'frame-icon', 'frame-width'].forEach(n => panel.removeAttribute(n));
+    if (b.dataset.f !== 'none') {
+      panel.setAttribute('frame-width', fw);
+      if (b.dataset.c) panel.setAttribute('frame-color', b.dataset.c);
+      if (b.dataset.i) panel.setAttribute('frame-icon', b.dataset.i);
+      panel.setAttribute('frame', b.dataset.f);
+    }
+    panel.open();
+  });
+  document.getElementById('fw-btns').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    pick(e.currentTarget, b);
+    fw = b.dataset.w;
+    if (panel.hasAttribute('frame')) panel.setAttribute('frame-width', fw);
+    panel.open();
+  });
+  document.getElementById('pos-btns').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    pick(e.currentTarget, b);
+    panel.setAttribute('position', b.dataset.p);
+    panel.open();
+  });
+  document.getElementById('theme-btns').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    pick(e.currentTarget, b);
+    panel.setAttribute('theme', b.dataset.t);
+  });
+  document.getElementById('api-show').addEventListener('click', () => UiToast.show('來自 API', { theme: 'dreamy', icon: 'code-slash' }));
+  document.getElementById('api-open').addEventListener('click', () => panel.open());
+  document.getElementById('api-clear').addEventListener('click', () => {
+    UiToastBeyond.clear('demo');
+    UiToast.show('紀錄已清除', { theme: 'calm', history: false });
+  });
+</script>
+</body>
+</html>

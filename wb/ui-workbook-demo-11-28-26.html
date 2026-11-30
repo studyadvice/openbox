@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-workbook 範例</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+<style>
+  :root {
+    --bg: #0C0D0C; --alt: #2D2D2D; --shell: #C6C7BD; --vanilla: #DBEDD8; --yellow: #E3D322; --blue: #5DBAE8;
+    --gray: #86877F; --line: #3B3C3A; --key: #51DBCF; --green: #71CD76; --violet: #B484E8;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { background: var(--bg); color: var(--shell); }
+  body { font-family: "微軟正黑體", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; font-size: 1rem; margin: 0; min-width: 1280px; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 38px 80px 38px; }
+  h1 { color: var(--vanilla); font-size: 2rem; font-weight: 700; margin: 0 0 8px 0; }
+  .lead-note { color: var(--gray); margin: 0 0 28px 0; line-height: 1.7; }
+  .lead-note code, .demo .desc code { color: var(--yellow); background: var(--bg); }
+  .lead-note a { color: var(--key); }
+  .demo { border: 1px solid var(--line); border-radius: 10px; padding: 22px; margin: 0 0 28px 0; background: #121312; }
+  .demo h2 { font-size: 1.35rem; color: var(--blue); margin: 0 0 6px 0; }
+  .demo .desc { font-size: 0.95rem; margin: 0 0 16px 0; line-height: 1.7; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: 22px; align-items: start; }
+  .pair-label { font-size: 0.8rem; color: var(--gray); letter-spacing: 0.05em; margin: 0 0 8px 0; }
+  pre.code { margin: 0; padding: 16px; border-radius: 8px; background: #1A1B1A; color: var(--vanilla);
+             font-size: 0.82rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; max-height: 780px; overflow: auto; }
+  pre.code code { color: var(--vanilla); background: #1A1B1A; }
+  .stage { border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+  .stage .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .stage .row-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .stage .row-btns button { background: var(--bg); border: 1px solid var(--key); color: var(--key); border-radius: 6px; padding: 6px 16px; font-size: 0.9rem; cursor: pointer; font-family: inherit; }
+  .stage .row-btns button:hover { background: var(--key); color: var(--bg); }
+  .btns { display: flex; gap: 8px; margin: 0 0 12px 0; }
+  .btns button { background: var(--bg); border: 1px solid var(--key); color: var(--key); border-radius: 6px; padding: 5px 16px; font-size: 0.9rem; cursor: pointer; font-family: inherit; }
+  .btns button:hover { background: var(--key); color: var(--bg); }
+  .alert-zone { position: fixed; top: 16px; right: 16px; z-index: 2000; width: 360px; }
+  .alert-zone .alert { background: #1B1C1B; color: var(--vanilla); border: 1px solid var(--blue); font-size: 0.9rem; margin: 0 0 8px 0; }
+</style>
+</head>
+<body>
+<div class="alert-zone" id="alert-zone"></div>
+<div class="page">
+  <h1>ui-workbook：試算表</h1>
+  <p class="lead-note">格線、公式列、工作表分頁與圖表。資料寫在 <code>&lt;wb-sheet&gt;</code> 裡，一行一列、用 <code>|</code> 分隔；<code>=</code> 開頭是公式。選取範圍時，圖表上對應的長條或資料點亮起、其他變暗，適合雅思寫作 Task 1 一句一句對照數據。播放時依 <code>&lt;wb-do&gt;</code> 腳本選取範圍、顯示註解、輸入公式。每個範例的「畫面」與「程式碼」由同一段原始碼產生。完整說明見 <a href="README.md">README</a>。</p>
+
+  <section class="demo" data-demo>
+    <h2>範例 1：Task 1 長條圖，一句一句對照數據</h2>
+    <p class="desc"><code>&lt;wb-chart&gt;</code> 用 <code>labels</code> 與 <code>data</code> 指定範圍，系列名稱取自標題列。<code>&lt;wb-do select="…" note="…"&gt;</code> 選取範圍並在下方顯示註解；圖表上對應的長條同時亮起。<code>formats</code> 依欄位設定顯示格式，這裡 E 欄用 <code>pct</code> 顯示百分比。</p>
+    <div class="btns"><button type="button" data-replay="#ex-museum">重新播放</button></div>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-workbook id="ex-museum" theme="report" title="Visitors to three museums (thousands)" replay>
+  <wb-sheet name="Visitors" widths="130|90|90|90|110" formats="||||pct">
+    Year | Science | History | Art | Science change
+    2016 | 120 | 85 | 60 |
+    2017 | 135 | 90 | 72 | =B3/B2-1
+    2018 | 150 | 88 | 95 | =B4/B3-1
+    2019 | 190 | 80 | 110 | =B5/B4-1
+    Total | =SUM(B2:B5) | =SUM(C2:C5) | =SUM(D2:D5) |
+    <wb-chart type="bar" labels="A2:A5" data="B2:B5,C2:C5,D2:D5" title="Visitors (thousands)"></wb-chart>
+  </wb-sheet>
+  <wb-do select="B2:B5" note="The science museum rose steadily, from 120 to 190 thousand."></wb-do>
+  <wb-do select="C2:C5" note="History visitors stayed fairly flat, between 80 and 90 thousand."></wb-do>
+  <wb-do select="D2:D5" note="Art almost doubled, overtaking history in 2018."></wb-do>
+  <wb-do select="E5" note="The biggest jump: science grew by 27% in 2019."></wb-do>
+</ui-workbook>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 2：折線圖，邊打公式邊算</h2>
+    <p class="desc"><code>theme="science"</code>，<code>type="line"</code> 畫折線圖。<code>&lt;wb-do cell="…" value="…"&gt;</code> 在儲存格輸入內容，公式列有打字動畫，算出結果後圖表跟著更新。<code>advance="click"</code> 讓每一步停住，點畫面才繼續。</p>
+    <div class="btns"><button type="button" data-replay="#ex-temp">重新播放</button></div>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-workbook id="ex-temp" theme="science" title="Average monthly temperature (°C)" advance="click" replay>
+  <wb-sheet name="Temperatures" widths="110|90|90|90|110" formats="||||n1">
+    Month | London | Sydney | Cairo | Average
+    Jan | 5 | 23 | 15 |
+    Mar | 8 | 21 | 19 |
+    May | 13 | 15 | 26 |
+    Jul | 19 | 13 | 29 |
+    Sep | 15 | 16 | 27 |
+    Nov | 8 | 20 | 20 |
+    <wb-chart type="line" labels="A2:A7" data="B2:B7,C2:C7,D2:D7" title="°C"></wb-chart>
+  </wb-sheet>
+  <wb-do select="B2:B7" note="London peaks in July."></wb-do>
+  <wb-do select="C2:C7" note="Sydney follows the opposite pattern."></wb-do>
+  <wb-do cell="E2" value="=AVERAGE(B2:D2)"></wb-do>
+  <wb-do cell="E5" value="=AVERAGE(B5:D5)" note="July is the warmest month on average."></wb-do>
+</ui-workbook>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 3：可以編輯的預算表</h2>
+    <p class="desc">沒有 <code>&lt;wb-do&gt;</code> 時可以直接操作：點儲存格看公式，Shift 加點選取範圍，點欄或列的標頭選整欄整列，圖表會跟著亮起。<code>editable</code> 讓雙擊儲存格可以編輯，Enter 確定、Esc 取消，總計與圖表即時重算。<code>formats="|money|money|pct"</code> 設定金額與百分比格式。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-workbook theme="finance" title="Monthly budget" editable chart-width="360">
+  <wb-sheet name="Budget" widths="140|110|110|90" formats="|money|money|pct" currency="£" select="B2:B6">
+    Item | Planned | Actual | Used
+    Rent | 850 | 850 | =C2/B2
+    Food | 300 | 342 | =C3/B3
+    Transport | 120 | 96 | =C4/B4
+    Books | 60 | 75 | =C5/B5
+    Fun | 100 | 130 | =C6/B6
+    Total | =SUM(B2:B6) | =SUM(C2:C6) | =C7/B7
+    <wb-chart type="bar" labels="A2:A6" data="B2:B6,C2:C6" title="Planned vs actual"></wb-chart>
+  </wb-sheet>
+</ui-workbook>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 4：多個工作表，切換分頁</h2>
+    <p class="desc"><code>theme="school"</code>。<code>&lt;wb-do sheet="2"&gt;</code> 切換到第二個工作表（寫序號或名稱）。沒有圖表的工作表會隱藏圖表區。<code>hide-tools</code> 拿掉工具列。</p>
+    <div class="btns"><button type="button" data-replay="#ex-grades">重新播放</button></div>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-workbook id="ex-grades" theme="school" title="Class 3B results" hide-tools replay canvas-height="560">
+  <wb-sheet name="Mock 1" widths="120|80|80|80|80|90" formats="|||||n1">
+    Student | L | R | W | S | Overall
+    Amy | 7 | 6.5 | 6 | 6.5 | =AVERAGE(B2:E2)
+    Ben | 6 | 6 | 5.5 | 6 | =AVERAGE(B3:E3)
+    Chloe | 8 | 7.5 | 6.5 | 7 | =AVERAGE(B4:E4)
+    <wb-chart type="bar" labels="A2:A4" data="F2:F4" names="Overall" title="Overall band"></wb-chart>
+  </wb-sheet>
+  <wb-sheet name="Mock 2" widths="120|80|80|80|80|90" formats="|||||n1">
+    Student | L | R | W | S | Overall
+    Amy | 7.5 | 7 | 6.5 | 7 | =AVERAGE(B2:E2)
+    Ben | 6.5 | 6 | 6 | 6.5 | =AVERAGE(B3:E3)
+  </wb-sheet>
+  <wb-do select="F2:F3" note="Overall band = average of the four skills."></wb-do>
+  <wb-do sheet="2" select="F2:F3" note="Both students improved in Mock 2."></wb-do>
+</ui-workbook>
+    </script>
+  </section>
+</div>
+
+<script>
+/* 由同一段原始碼同時產生實例與程式碼，確保範例與程式碼一致 */
+(() => {
+  const dedent = s => {
+    const lines = s.replace(/^\n+|\s+$/g, '').split('\n');
+    const ind = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^\s*/)[0].length));
+    return lines.map(l => l.slice(ind)).join('\n');
+  };
+  document.querySelectorAll('[data-demo]').forEach(sec => {
+    const src = dedent(sec.querySelector('script.demo-src').textContent);
+    sec.querySelector('pre.code code').textContent = src;
+    sec.querySelector('.stage').insertAdjacentHTML('beforeend', src);
+  });
+})();
+
+/* 範例上方的按鈕 */
+document.addEventListener('click', e => {
+  const r = e.target.closest('[data-replay]'), z = e.target.closest('[data-reset]');
+  if (r) { const el = document.querySelector(r.dataset.replay); if (el.reset() !== false) el.play(); }
+  if (z) document.querySelector(z.dataset.reset).reset();
+});
+
+/* 事件用 Bootstrap alert 提示 */
+const note = text => {
+  const zone = document.getElementById('alert-zone');
+  const box = document.createElement('div');
+  box.className = 'alert alert-dismissible fade show';
+  box.innerHTML = '<span></span><button type="button" class="btn-close btn-close-white"></button>';
+  box.firstChild.textContent = text;
+  box.querySelector('.btn-close').addEventListener('click', () => box.remove());
+  zone.appendChild(box);
+  setTimeout(() => box.remove(), 3500);
+};
+document.addEventListener('ui-workbook:done', e => { if (e.target.id) note('#' + e.target.id + ' 播放完成'); });
+</script>
+<script src="ui-workbook.js"></script>
+</body>
+</html>

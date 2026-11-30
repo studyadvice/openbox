@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-repeat 範例</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #0C0D0C; color: #C6C7BD; font-family: system-ui, "Noto Sans TC", sans-serif; font-size: 1rem; line-height: 1.7; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 38px 120px 38px; }
+  h1 { color: #5DBAE8; font-size: 1.8rem; margin: 0 0 8px 0; }
+  .lead { color: #86877F; margin: 0 0 32px 0; }
+  .sec { margin: 0 0 38px 0; }
+  .sec h2 { color: #E3D322; font-size: 1.3rem; margin: 0 0 6px 0; border-bottom: 1px solid #2D2D2D; padding: 0 0 8px 0; }
+  .desc { color: #86877F; font-size: 0.95rem; margin: 0 0 16px 0; }
+  .cmp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .stage { background: #161716; border: 1px solid #2D2D2D; border-radius: 8px; padding: 28px; min-width: 0; }
+  .stage.blank { border: 1px dashed #EF6661; min-height: 120px; }
+  pre { background: #2D2D2D; color: #DBEDD8; border-radius: 8px; padding: 16px; margin: 0; font-size: 0.8rem; line-height: 1.6; white-space: pre-wrap; }
+  code { color: #FF91D7; }
+  .flow { display: flex; gap: 56px; flex-wrap: nowrap; }
+  .step { border: 2px solid #51DBCF; border-radius: 8px; padding: 10px 18px; background: #0C0D0C; color: #DBEDD8; }
+  .step b { color: #E3D322; margin-right: 6px; }
+  table.attrs { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  table.attrs th, table.attrs td { border: 1px solid #2D2D2D; padding: 8px 12px; text-align: left; vertical-align: top; }
+  table.attrs th { background: #2D2D2D; color: #DBEDD8; }
+  table.attrs td:first-child { color: #51DBCF; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>ui-repeat</h1>
+  <p class="lead">資料樣板：寫一個樣板，再給一份資料，自動長出所有項目。產生的可以是任何元件，例如卡片、表格的列、流程方塊。屬性名稱沿用既有元件：<code>template</code>、<code>target</code>、<code>feed-mode</code> 同 link-when，<code>src</code>、<code>data-id</code> 同 ui-table，<code>source</code>、<code>head</code> 與 <code>|</code> 分欄同 mini-table，<code>{欄位}</code> 代入同 ui-cards。</p>
+
+  <section class="sec" data-demo>
+    <h2>1. 用 | 分欄的文字產生卡片</h2>
+    <p class="desc">資料直接寫在標籤裡，一行一筆。<code>head</code> 是欄位名稱，樣板用 <code>{word}</code>、<code>{zh}</code> 代入。ui-repeat 放在 <code>&lt;ui-cards&gt;</code> 裡，產生的卡片就是這組卡片的成員。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-cards cols="3" label-color="yellow">
+  <ui-repeat head="word | zh | tag">
+    mitigate  | 減輕       | 動詞
+    resilient | 有韌性的   | 形容詞
+    tangible  | 具體可見的 | 形容詞
+    <template>
+      <card-item label="{word}" tags="{tag}">{zh}</card-item>
+    </template>
+  </ui-repeat>
+</ui-cards>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <h2>2. 用全域變數的 JSON 產生表格的列</h2>
+    <p class="desc"><code>data-id</code> 讀取全域變數，JSON 物件用 <code>{鍵名}</code> 代入，巢狀寫 <code>{a.b}</code>，<code>{#}</code> 是序號。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<script>
+  window.phrases = [
+    { en: "It goes without saying", use: { zh: "不用說", level: "B2" } },
+    { en: "A stone's throw from",   use: { zh: "離某處很近", level: "B1" } },
+    { en: "Second to none",          use: { zh: "首屈一指", level: "C1" } }
+  ];
+<\/script>
+<ui-table theme="key">
+  <ui-repeat data-id="phrases">
+    <template>
+      <ui-row col-widths="1:6:3:2" border="1px solid" col-border="1px solid" cell-padding="10px 16px">
+        <ui-col>{#}</ui-col><ui-col>{en}</ui-col><ui-col>{use.zh}</ui-col><ui-col>{use.level}</ui-col>
+      </ui-row>
+    </template>
+  </ui-repeat>
+</ui-table>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <h2>3. 搭配萬用連線：資料產生流程圖</h2>
+    <p class="desc">每一筆產生一個方塊，id 用 <code>step-{#}</code>。ui-connect 會等頁面上的 ui-repeat 都展開完才找元素，所以可以直接連到產生出來的方塊。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<div class="flow">
+  <ui-repeat head="title">
+    讀題
+    圈關鍵字
+    定位段落
+    作答
+    <template><div class="step" id="step-{#}"><b>{#}</b>{title}</div></template>
+  </ui-repeat>
+</div>
+
+<ui-connect open color="key">
+  <connect-line source="#step-1" target="#step-2"></connect-line>
+  <connect-line source="#step-2" target="#step-3"></connect-line>
+  <connect-line source="#step-3" target="#step-4" label="最後一步"></connect-line>
+</ui-connect>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <h2>4. 違反規則：什麼都不產生</h2>
+    <p class="desc">第二筆只有兩個欄位，<code>head</code> 有三個，所以這個 ui-repeat 什麼都不產生，主控台會印出紅字錯誤。</p>
+    <div class="cmp">
+      <div class="stage blank"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-cards cols="3">
+  <ui-repeat head="word | zh | tag">
+    mitigate  | 減輕 | 動詞
+    resilient | 有韌性的
+    <template><card-item label="{word}" tags="{tag}">{zh}</card-item></template>
+  </ui-repeat>
+</ui-cards>
+    </script>
+  </section>
+
+  <section class="sec">
+    <h2>屬性</h2>
+    <table class="attrs">
+      <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+      <tr><td>&lt;template&gt; 子元素</td><td></td><td>樣板，直接寫在 ui-repeat 裡。和 <code>template</code> 屬性二選一。</td></tr>
+      <tr><td>template</td><td>無</td><td><code>&lt;template&gt;</code> 的 id。同 link-when。</td></tr>
+      <tr><td>標籤內的文字</td><td></td><td>資料，一行一筆，用 <code>|</code> 分欄，欄位裡的 <code>|</code> 寫成 <code>\|</code>。同 mini-table。</td></tr>
+      <tr><td>source</td><td>無</td><td><code>&lt;template&gt;</code> 或元素的 id，內容一行一筆。同 mini-table。</td></tr>
+      <tr><td>src</td><td>無</td><td>JSON 檔網址。同 ui-table。</td></tr>
+      <tr><td>data-id</td><td>無</td><td>全域變數名稱。同 ui-table。</td></tr>
+      <tr><td>head</td><td>無</td><td>欄位名稱，用 <code>|</code> 分隔。沒寫時用 <code>{1}</code>、<code>{2}</code> 依順序代入。同 mini-table。</td></tr>
+      <tr><td>target</td><td>原位置</td><td>產生的內容要放進哪個元素（CSS 選擇器）。同 link-when。</td></tr>
+      <tr><td>feed-mode</td><td>replace</td><td>搭配 <code>target</code>：<code>replace</code> 先清空，<code>append</code> 接在後面。同 link-when。</td></tr>
+    </table>
+    <p class="desc" style="margin-top:16px">代入：<code>{欄位}</code>、<code>{1}</code>、JSON 的 <code>{鍵名}</code> 與 <code>{a.b}</code>、序號 <code>{#}</code>。樣板裡不是欄位名稱的 <code>{文字}</code> 會原樣保留，例如給 ui-cards 用的 <code>{label}</code>。事件：<code>repeat:done</code>、<code>repeat:error</code>。<br>
+    載入順序：<code>ui-repeat.js</code> 要放在其他元件的 js 之前。用 <code>src</code> 非同步載入時，如果目標是已經建立完成的元件，請把整個元件寫進 <code>&lt;template&gt;</code>。</p>
+  </section>
+</div>
+<script>
+  /* 範例頁用：同一份原始碼同時產生預覽與程式碼。範例裡的 script 另外執行 */
+  document.querySelectorAll('section[data-demo]').forEach(function (sec) {
+    var src = sec.querySelector('script.demo-src').textContent.replace(/^\n+/, '').replace(/\s+$/, '').replace(/<\\\/script/g, '</' + 'script');
+    sec.querySelector('pre').textContent = src;
+    var stage = sec.querySelector('.stage');
+    stage.innerHTML = src;
+    stage.querySelectorAll('script').forEach(function (old) {
+      var s = document.createElement('script');
+      s.textContent = old.textContent;
+      old.replaceWith(s);
+    });
+  });
+</script>
+<script src="ui-repeat.js"></script>
+<script src="../layout/ui-cards.js"></script>
+<script src="../tbl/ui-table.js"></script>
+<script src="../cn/ui-connect.js"></script>
+</body>
+</html>

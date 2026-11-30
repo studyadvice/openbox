@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-inbox 範例</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+<style>
+  :root {
+    --bg: #0C0D0C; --alt: #2D2D2D; --shell: #C6C7BD; --vanilla: #DBEDD8; --yellow: #E3D322; --blue: #5DBAE8;
+    --gray: #86877F; --line: #3B3C3A; --key: #51DBCF; --green: #71CD76; --violet: #B484E8;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { background: var(--bg); color: var(--shell); }
+  body { font-family: "微軟正黑體", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; font-size: 1rem; margin: 0; min-width: 1280px; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 38px 80px 38px; }
+  h1 { color: var(--vanilla); font-size: 2rem; font-weight: 700; margin: 0 0 8px 0; }
+  .lead-note { color: var(--gray); margin: 0 0 28px 0; line-height: 1.7; }
+  .lead-note code, .demo .desc code { color: var(--yellow); background: var(--bg); }
+  .lead-note a { color: var(--key); }
+  .demo { border: 1px solid var(--line); border-radius: 10px; padding: 22px; margin: 0 0 28px 0; background: #121312; }
+  .demo h2 { font-size: 1.35rem; color: var(--blue); margin: 0 0 6px 0; }
+  .demo .desc { font-size: 0.95rem; margin: 0 0 16px 0; line-height: 1.7; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: 22px; align-items: start; }
+  .pair-label { font-size: 0.8rem; color: var(--gray); letter-spacing: 0.05em; margin: 0 0 8px 0; }
+  pre.code { margin: 0; padding: 16px; border-radius: 8px; background: #1A1B1A; color: var(--vanilla);
+             font-size: 0.82rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; max-height: 760px; overflow: auto; }
+  pre.code code { color: var(--vanilla); background: #1A1B1A; }
+  .stage { border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+  .stage .btn-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .stage .center { display: flex; justify-content: center; }
+  .btns { display: flex; gap: 8px; margin: 0 0 12px 0; }
+  .btns button { background: var(--bg); border: 1px solid var(--key); color: var(--key); border-radius: 6px; padding: 5px 16px; font-size: 0.9rem; cursor: pointer; font-family: inherit; }
+  .btns button:hover { background: var(--key); color: var(--bg); }
+  .send-board { border: 1px dashed var(--gray); border-radius: 8px; padding: 16px 20px; min-height: 72px; color: var(--gray); }
+  .send-board h5 { color: var(--vanilla); font-size: 1.1rem; margin: 0 0 8px 0; }
+  .send-board p { color: var(--shell); margin: 0; }
+  .stamp-zone { display: flex; flex-direction: column; gap: 12px; }
+  .stamp-zone .hw { border: 1px solid var(--violet); border-radius: 8px; padding: 12px 16px; }
+  .alert-zone { position: fixed; top: 16px; right: 16px; z-index: 2000; width: 360px; }
+  .alert-zone .alert { background: #1B1C1B; color: var(--vanilla); border: 1px solid var(--blue); font-size: 0.9rem; margin: 0 0 8px 0; }
+</style>
+</head>
+<body>
+<div class="alert-zone" id="alert-zone"></div>
+<div class="page">
+  <h1>ui-inbox：可完全自訂的收件匣</h1>
+  <p class="lead-note">清單先顯示既有項目，鈴鐺搖晃、未讀數加一，新項目從頂端滑入並亮起；點開項目在右側閱讀窗格顯示內文。介面文字、資料夾、欄位、頭像、側欄與閱讀窗格寬度都能自訂，可以當郵件、單字表、學習報告使用。信裡可以放 ui-btn、mini-table、ui-chart，以及 extras 的寶箱等動畫。每個範例的「畫面」與「程式碼」由同一段原始碼產生。範例 3 到 5 用到 extras 的元件，需要連網。完整說明見 <a href="README.md">README</a>。</p>
+
+  <section class="demo" data-demo>
+    <h2>修訂三 範例 8：側欄看得見時，寄出後寄件備份變粗體</h2>
+    <p class="desc">沒有隱藏側欄時，按下按鈕寄出信件，左側的「寄件備份」改成粗體，收件匣其他地方不動。自訂資料夾時，在要當寄件備份的 <code>&lt;inbox-folder&gt;</code> 寫 <code>sent</code>。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-inbox id="ex-sentbox" user="Nelson" filler="2">
+  <inbox-folder icon="bi-book" active>今日題目</inbox-folder>
+  <inbox-folder icon="bi-box-arrow-up-right" sent>已寄出</inbox-folder>
+  <inbox-folder icon="bi-trash">已刪除</inbox-folder>
+  <inbox-item from="王老師" subject="Part 1 暖身題" time="09:10" unread send-to="ex-sentbox-board">
+    <p>Do you prefer mornings or evenings? Why?</p>
+  </inbox-item>
+</ui-inbox>
+
+<div class="btn-row">
+  <ui-btn inbox="ex-sentbox" inbox-send>寄出暖身題</ui-btn>
+</div>
+
+<div id="ex-sentbox-board" class="send-board">暖身題會寄到這裡。</div>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>修訂二 範例 7：隱藏左側資料夾區，把信寄到頁面上的 div、卡片與 template</h2>
+    <p class="desc"><code>hide-sidebar</code> 拿掉左側的撰寫按鈕與資料夾區。每封信用 <code>send-to</code> 指定目標，按下方的 ui-btn（<code>inbox-send</code>）每次寄出下一封，內文整段搬過去，收件匣畫面不動，信裡改成顯示 <code>sent-text</code>。第一封寄到一般的 div；第二封寄到 <code>&lt;card-item&gt;</code>，<code>send-mode="append"</code> 接在原內容後面；第三封寄到卡片裡的 div；第四封寄到 <code>&lt;template&gt;</code> 裡的 div，寄出之後按「複製 template」才看得到。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-inbox id="ex-send" hide-sidebar reader-width="wide" user="Nelson" sent-text="（這封信的內容已寄到下方）">
+  <inbox-item from="王老師" subject="Part 2 題卡" time="09:10" unread send-to="ex-send-board">
+    <h5>Describe a place you would like to visit.</h5>
+    <p>You should say where it is, how you know about it, and explain why you want to go there.</p>
+  </inbox-item>
+  <inbox-item from="助教" subject="開場提示" time="昨天" send-to="ex-send-tip" send-mode="append">
+    <p>先講地點，再講原因。</p>
+  </inbox-item>
+  <inbox-item from="王老師" subject="補充字彙" time="週一" send-to="ex-send-slot">
+    <p><b>breathtaking</b>　令人屏息的</p>
+    <p><b>off the beaten track</b>　人跡罕至的</p>
+  </inbox-item>
+  <inbox-item hold id="ex-send-hw-mail" from="教務處" subject="課後作業" send-to="ex-send-hw">
+    <p>錄一段兩分鐘的回答，週五前上傳。</p>
+  </inbox-item>
+</ui-inbox>
+
+<div class="btn-row">
+  <ui-btn inbox="ex-send" inbox-send>每按一次寄出下一封</ui-btn>
+</div>
+
+<div id="ex-send-board" class="send-board">題卡會寄到這裡。</div>
+
+<ui-cards cols="2">
+  <card-item id="ex-send-tip" label="提示卡"><p>控制在兩分鐘內。</p></card-item>
+  <card-item label="字彙卡"><div id="ex-send-slot">字彙會寄到這張卡片裡的 div。</div></card-item>
+</ui-cards>
+
+<template id="ex-send-tpl"><div class="hw">作業：<div id="ex-send-hw"></div></div></template>
+<div class="btns"><button type="button" data-stamp="ex-send-tpl" data-into="ex-send-stamps">複製 template</button></div>
+<div id="ex-send-stamps" class="stamp-zone"></div>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>修訂一 範例 6：點窗格外面關閉，沒有內文的項目不打開</h2>
+    <p class="desc">加上 <code>close-outside</code> 後，打開閱讀窗格再點清單空白處、側欄、上方列或這個元件外面，窗格就會關上；點清單上的其他項目仍是換信。「系統通知」與「課表已更新」兩項標籤之間是空的，點了只會標為已讀，不打開窗格。想照樣打開並顯示 <code>empty-text</code>，請加 <code>open-empty</code>。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-inbox id="ex-outside" close-outside reader-width="medium" user="Nelson">
+  <inbox-item from="Amy" subject="週三口說練習" time="09:10" unread>
+    <p>週三晚上八點線上練習 Part 2，請先準備一張題卡。</p>
+  </inbox-item>
+  <inbox-item from="系統通知" subject="密碼將於 30 天後到期" time="昨天" unread></inbox-item>
+  <inbox-item from="Ben" subject="寫作批改回覆" time="昨天" star>
+    <p>Task 2 的第二段論點不夠具體，可以補一個例子。</p>
+  </inbox-item>
+  <inbox-item from="教務處" subject="課表已更新" time="週一"></inbox-item>
+</ui-inbox>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 1：單字表，信裡放 ui-btn 與 mini-table</h2>
+    <p class="desc">用 <code>&lt;inbox-folder&gt;</code> 自訂側欄，<code>sidebar="narrow"</code> 只剩圖示。介面文字全部換成單字表的說法：<code>search-label</code>、<code>compose-label</code>、<code>toast-label</code>、<code>count-unit</code>、<code>to-label</code>。<code>show-check="false"</code> 拿掉勾選框。新單字的內文有 mini-table 和兩顆 ui-btn：一顆揭曉表格的儲存格，一顆展開同義替換。按「再收一次」時，表格與按鈕一起還原。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-inbox id="ex-vocab" sidebar="narrow" reader-width="wide" show-check="false" open-item toast replay
+          app-name="Word Box" app-icon="bi-book" user="Nelson" hint="點擊收單字"
+          search-label="搜尋單字" compose-label="新增單字" toast-label="新單字"
+          count-unit="個" to-label="學習者" empty-text="（尚無例句）">
+  <inbox-folder icon="bi-book" active>今日單字</inbox-folder>
+  <inbox-folder icon="bi-star">重點字</inbox-folder>
+  <inbox-folder icon="bi-check2-circle">已熟記</inbox-folder>
+  <inbox-item from="resilient" subject="adj. 有韌性的" time="B2">
+    <p>Children are often more resilient than adults expect.</p>
+  </inbox-item>
+  <inbox-item from="commute" subject="n. / v. 通勤" time="B1" star>
+    <p>My daily commute takes about an hour.</p>
+  </inbox-item>
+  <inbox-item new from="meticulous" subject="adj. 一絲不苟的" time="C1" color="energetic">
+    <p>She keeps <b>meticulous</b> notes on every lesson.</p>
+    <mini-table id="vb-tbl" head="搭配 | 例句">
+      meticulous about | She is meticulous about grammar.
+      meticulous attention | ？
+    </mini-table>
+    <p style="margin:12px 0 0 0">
+      <ui-btn mini-table-id="vb-tbl" target-cell="B3" target-cell-content="It needs meticulous attention to detail."
+              theme="key" size="sm" icon="bi-eye">看第二個例句</ui-btn>
+    </p>
+    <ui-btn theme="yellow" size="sm" chevron label-open="收起">同義替換</ui-btn>
+    <div hidden><p style="margin:8px 0 0 0">careful, thorough, precise</p></div>
+  </inbox-item>
+</ui-inbox>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 2：學習報告，信裡放 ui-chart，閱讀窗格蓋滿右側</h2>
+    <p class="desc"><code>canvas-width="1200"</code> 把設計畫面加寬，<code>reader-width="full"</code> 讓閱讀窗格蓋滿右側，右上角變成「返回」，適合放圖表與表格。<code>density="roomy"</code> 列高較寬鬆，<code>avatar-icon</code> 用圖示當頭像。<code>cursor</code> 讓游標移過去點開。圖表在信件打開時才畫出來。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-inbox canvas-width="1200" reader-width="full" sidebar="wide" density="roomy" cursor replay
+          app-name="Study Report" app-icon="bi-bar-chart" hint="點擊查看報告"
+          toast-label="新報告" count-unit="份" search-label="搜尋報告" hide-compose>
+  <inbox-folder icon="bi-bar-chart" active>學習報告</inbox-folder>
+  <inbox-folder icon="bi-calendar3" count="3">每週摘要</inbox-folder>
+  <inbox-folder icon="bi-archive">封存</inbox-folder>
+  <inbox-item from="寫作批改" subject="Task 2 第三次批改" time="週一" avatar-icon="bi-pencil" color="violet">
+    <p>段落之間的連接更自然了，下一步請練習讓步句型。</p>
+  </inbox-item>
+  <inbox-item new from="學習系統" subject="本月口說分數趨勢" avatar-icon="bi-graph-up" color="key">
+    <p>本月三次模擬考，流暢度進步最多。</p>
+    <ui-chart type="line" title="口說分數" series="Fluency,Lexical" height="260">
+      <chart-row label="第 1 週" values="5.5,6"></chart-row>
+      <chart-row label="第 2 週" values="6,6"></chart-row>
+      <chart-row label="第 3 週" values="6.5,6.5"></chart-row>
+      <chart-row label="本週" values="7,6.5"></chart-row>
+    </ui-chart>
+  </inbox-item>
+</ui-inbox>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 3：元件外的 ui-btn 送信進來</h2>
+    <p class="desc">寫了 <code>hold</code> 的項目先待命，不在清單上，播放時也不會抵達。外面的 ui-btn 用 <code>inbox</code> 指定收件匣，<code>inbox-item</code> 指定要送哪幾封，<code>inbox-open</code> 送達後打開。沒寫 <code>inbox-item</code> 時，每按一次送下一封待命的項目，全部送完後按鈕自動停用。送過信之後，收件匣就不能重來，所以「再收一次」不會出現。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-inbox id="ex-post" toast show-star="false" replay app-name="Class Mail" folder-name="班級信箱">
+  <inbox-item from="教務處" subject="期末報告繳交方式" time="昨天">請上傳 PDF 至課程平台。</inbox-item>
+  <inbox-item new from="王老師" subject="今天的課前提醒">記得帶上週的筆記。</inbox-item>
+  <inbox-item hold id="post-a" from="王老師" subject="Part 2 題卡" attach="cue-card.pdf">
+    <p>Describe a place you would like to visit.</p>
+    <ui-btn theme="yellow" size="sm" chevron label-open="收起提示">看提示</ui-btn>
+    <div hidden><p style="margin:8px 0 0 0">先說地點和原因，再描述你想在那裡做的事。</p></div>
+  </inbox-item>
+  <inbox-item hold id="post-b" from="助教" subject="課後練習">把今天的三個語塊各造一個句子。</inbox-item>
+  <inbox-item hold id="post-c" from="助教" subject="加分題">用 resilient 寫一段 50 字的短文。</inbox-item>
+</ui-inbox>
+<div class="btn-row">
+  <ui-btn inbox="ex-post" inbox-item="post-a" inbox-open theme="key" icon="bi-send">送出題卡並打開</ui-btn>
+  <ui-btn inbox="ex-post" theme="violet" icon="bi-envelope-plus">每按一次送下一封</ui-btn>
+</div>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 4：點附件，用 link-when 打開寶箱與重播交織圖</h2>
+    <p class="desc"><code>&lt;inbox-attach&gt;</code> 寫在內文裡，放在哪裡就顯示在哪裡。有 <code>key</code> 的附件可以點，點了會打勾，並發出 <code>ui-inbox:attach</code> 事件；link-when 用 <code>detail-match="key:…"</code> 分辨是哪一個附件。這裡一個附件打開收件匣外面的寶箱，另一個重播信裡的交織圖。沒有 <code>key</code> 的附件只是裝飾。點過附件之後，收件匣就不能重來。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-inbox id="ex-attach" open-item reader-width="wide" app-name="Reward Mail"
+          folder-name="獎勵" toast-label="新獎勵" hint="點擊收信">
+  <inbox-item from="系統通知" subject="本週任務已完成" time="週二">五項任務全部完成。</inbox-item>
+  <inbox-item new from="王老師" subject="本週獎勵與小禮物">
+    <p>恭喜完成本週全部練習！點下面的附件打開獎勵。</p>
+    <inbox-attach key="chest" icon="bi-gift">本週獎勵.box</inbox-attach>
+    <inbox-attach key="weave" icon="bi-grid-3x3">紀念圖.svg</inbox-attach>
+    <inbox-attach>講義.pdf</inbox-attach>
+    <div style="margin:18px 0 0 0">
+      <rect-weave id="ex-weave" width="360" height="198" count="8" color="key,playful" seed="7"></rect-weave>
+    </div>
+  </inbox-item>
+</ui-inbox>
+<div class="center">
+  <treasure-chest id="ex-chest" hidden trigger="none" size="260">
+    <chest-prize>Band 7.0 達成！</chest-prize>
+  </treasure-chest>
+</div>
+<link-when source="#ex-attach" event="ui-inbox:attach" detail-match="key:chest"
+           target="#ex-chest" do="play" enter="pop"></link-when>
+<link-when source="#ex-attach" event="ui-inbox:attach" detail-match="key:weave"
+           target="#ex-weave" do="replay" enter="none"></link-when>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 5：沒有側欄，點附件在信裡播放片頭動畫</h2>
+    <p class="desc"><code>sidebar="none"</code> 不顯示側欄，<code>reader-width="full"</code> 讓片頭有足夠的寬度。ui-opener 寫 <code>autoplay="false"</code>，等點附件後由 link-when 的 <code>do="restart"</code> 從頭播放。信件內文載入時只搬一次到閱讀窗格，之後切換信件也不會打斷動畫。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-inbox id="ex-opener-box" sidebar="none" reader-width="full" open-item
+          app-name="Course Hub" app-icon="bi-collection-play" toast-label="新課程" hint="點擊收信">
+  <inbox-item from="課程中心" subject="Lesson 2 複習重點" time="上週" avatar-icon="bi-journal-text">
+    <p>複習 Part 1 常見題型。</p>
+  </inbox-item>
+  <inbox-item new from="課程中心" subject="Lesson 3 已開放" avatar-icon="bi-play-circle" color="playful">
+    <p>點附件播放這一課的片頭。</p>
+    <inbox-attach key="opener" icon="bi-film">Lesson 3 片頭.mov</inbox-attach>
+    <div style="margin:18px 0 0 0">
+      <ui-opener id="ex-opener" lesson="Lesson 3" subtitle="Describe a place" autoplay="false"></ui-opener>
+    </div>
+  </inbox-item>
+</ui-inbox>
+<link-when source="#ex-opener-box" event="ui-inbox:attach" detail-match="key:opener"
+           target="#ex-opener" do="restart" enter="none"></link-when>
+    </script>
+  </section>
+</div>
+
+<script>
+/* 由同一段原始碼同時產生實例與程式碼，確保範例與程式碼一致 */
+(() => {
+  const dedent = s => {
+    const lines = s.replace(/^\n+|\s+$/g, '').split('\n');
+    const ind = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^\s*/)[0].length));
+    return lines.map(l => l.slice(ind)).join('\n');
+  };
+  document.querySelectorAll('[data-demo]').forEach(sec => {
+    const src = dedent(sec.querySelector('script.demo-src').textContent);
+    sec.querySelector('pre.code code').textContent = src;
+    sec.querySelector('.stage').insertAdjacentHTML('beforeend', src);
+  });
+})();
+
+/* 事件用 Bootstrap alert 提示 */
+const note = text => {
+  const zone = document.getElementById('alert-zone');
+  const box = document.createElement('div');
+  box.className = 'alert alert-dismissible fade show';
+  box.innerHTML = '<span></span><button type="button" class="btn-close btn-close-white"></button>';
+  box.firstChild.textContent = text;
+  box.querySelector('.btn-close').addEventListener('click', () => box.remove());
+  zone.appendChild(box);
+  setTimeout(() => box.remove(), 3500);
+};
+document.addEventListener('ui-inbox:attach', e => note('#' + e.target.id + ' 點了附件「' + e.detail.name + '」，key＝' + e.detail.key));
+document.addEventListener('ui-inbox:send', e => note('#' + e.target.id + ' 把「' + e.detail.subject + '」寄到 #' + e.detail.to + (e.detail.inTemplate ? '（template 裡）' : '')));
+/* 範例 7：把 template 複製一份放到頁面上 */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-stamp]'); if (!b) return;
+  const t = document.getElementById(b.dataset.stamp), zone = document.getElementById(b.dataset.into);
+  if (t && zone) zone.append(t.content.cloneNode(true));
+});
+document.addEventListener('ui-inbox:delivered', e => note('#' + e.target.id + ' 送達 ' + e.detail.ids.length + ' 封：' + e.detail.ids.join('、')));
+</script>
+<script src="../ui-plus.js"></script>
+<script src="../mini/mini-table.js"></script>
+<script src="../charts/ui-charts.js"></script>
+<script src="../lw/link-when.js"></script>
+<script src="../layout/ui-cards.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studyadvice/extras@main/chest/treasure-chest.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studyadvice/extras@main/chest/ui-opener.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studyadvice/extras@main/rw/rect-weave.js"></script>
+<script src="ui-inbox.js"></script>
+</body>
+</html>

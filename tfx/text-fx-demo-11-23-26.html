@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>text-fx 範例</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #0C0D0C; color: #C6C7BD; font-family: system-ui, "Noto Sans TC", sans-serif; font-size: 1rem; line-height: 1.7; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 40px 120px 40px; }
+  h1 { color: #5DBAE8; font-size: 1.8rem; margin: 0 0 8px 0; }
+  .lead { color: #86877F; margin: 0 0 32px 0; }
+  .sec { margin: 0 0 40px 0; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid #2D2D2D; padding: 0 0 8px 0; margin: 0 0 6px 0; }
+  .sec-head h2 { color: #E3D322; font-size: 1.3rem; margin: 0; }
+  .desc { color: #86877F; font-size: 0.95rem; margin: 0 0 16px 0; }
+  .cmp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .stage { background: #2D2D2D; border-radius: 8px; padding: 24px; min-width: 0; font-size: 1.15rem; display: flex; flex-direction: column; gap: 16px; }
+  .stage .cap { color: #8EA4DE; font-size: 0.8rem; margin: 0 0 -8px 0; }
+  .stage .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  pre { background: #2D2D2D; color: #DBEDD8; border-radius: 8px; padding: 16px; margin: 0; font-size: 0.8rem; line-height: 1.6; white-space: pre-wrap; overflow-x: auto; }
+  code { color: #FF91D7; }
+  .nb { background: #0C0D0C; color: #DBEDD8; border: 1px solid #86877F; border-radius: 6px; padding: 4px 14px; font: inherit; font-size: 0.9rem; cursor: pointer; }
+  .nb:hover { border-color: #5DBAE8; color: #5DBAE8; }
+  .box { border: 1px dashed #86877F; border-radius: 6px; padding: 8px 12px; }
+  table.attrs { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  table.attrs th, table.attrs td { border: 1px solid #2D2D2D; padding: 8px 12px; text-align: left; vertical-align: top; }
+  table.attrs th { background: #2D2D2D; color: #DBEDD8; }
+  table.attrs td:first-child { color: #51DBCF; white-space: nowrap; }
+  h3.grp { color: #B484E8; font-size: 1.05rem; margin: 24px 0 8px 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>text-fx</h1>
+  <p class="lead">控制虛擬段落出現時機的元件。直接子元素是一個虛擬段落，依序出現；用 <code>delay</code>、<code>together</code>、<code>typing</code> 排時間，<code>autoplay</code> 決定要不要在進入畫面時自動開始。段落內可用 <code>&lt;c-key&gt;</code> 等色名標籤，也可以放 <code>&lt;mark-fx&gt;</code>、<code>&lt;note-fx&gt;</code>、<code>&lt;zoom-fx&gt;</code>、<code>&lt;swap-fx&gt;</code>、<code>&lt;insert-fx&gt;</code>、<code>&lt;shake-fx&gt;</code>、<code>&lt;glow-fx&gt;</code>、<code>&lt;dissolve-fx&gt;</code>。可以放進 <code>mini-table</code> 的儲存格、<code>slider-show</code> 的投影片裡。每個範例右上角的按鈕會重新建立並播放一次。</p>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>end-delay：播完後等一下再結束</h2><button type="button" class="nb replay">重新建立</button></div>
+    <p class="desc"><code>end-delay</code> 寫在容器上，全部段落播完後先等這麼多毫秒，才發出 <code>text-fx:end</code>。下面的 <code>link-when</code> 收到結束事件才讓第二個 text-fx 開始，所以兩句之間會停 1.5 秒。有 <code>loop</code> 時，重播也會一起延後。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<text-fx id="fx-end-a" end-delay="1500">
+  <p typing="900">Let me think about it for a moment.</p>
+</text-fx>
+<text-fx id="fx-end-b">
+  <p autoplay="false" typing="900"><c-key>OK, here is my answer.</c-key></p>
+</text-fx>
+<link-when source="#fx-end-a" event="text-fx:end" target="#fx-end-b" do="play"></link-when>
+    </script>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>修改前後對照：時間屬性統一名稱</h2></div>
+    <p class="desc">時間屬性改成依時間軸位置命名：開始前是 <code>delay</code>，出現後停留是 <code>stay</code>，結束後是 <code>end-delay</code>。舊名稱已停用。</p>
+    <table class="attrs">
+      <tr><th>修改前</th><th>修改後</th><th>說明</th></tr>
+      <tr><td>pause</td><td>delay</td><td>容器與段落都改。這一段開始前等多久。</td></tr>
+      <tr><td>hide-after</td><td>stay</td><td>段落。出現完成後停留多久才消失，和效果標籤的 stay 同名。</td></tr>
+      <tr><td>loop-gap</td><td>loop-delay</td><td>容器。播完後等多久再重播。</td></tr>
+      <tr><td>（無）</td><td>end-delay</td><td>新增。全部播完後等多久才發出 text-fx:end。</td></tr>
+    </table>
+<pre style="margin:12px 0 0 0">&lt;!-- 修改前 --&gt;
+&lt;text-fx loop loop-gap="1200"&gt;
+  &lt;span pause="600"&gt;, which is why&lt;/span&gt;
+  &lt;p hide-after="1200"&gt;I disappear.&lt;/p&gt;
+&lt;/text-fx&gt;
+
+&lt;!-- 修改後 --&gt;
+&lt;text-fx loop loop-delay="1200" end-delay="500"&gt;
+  &lt;span delay="600"&gt;, which is why&lt;/span&gt;
+  &lt;p stay="1200"&gt;I disappear.&lt;/p&gt;
+&lt;/text-fx&gt;</pre>
+  </section>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>1. p 自成一行，span 接在一起</h2><button type="button" class="nb replay">重新播放</button></div>
+    <p class="desc">虛擬段落依標籤決定要不要換行：<code>&lt;p&gt;</code>、<code>&lt;div&gt;</code>、<code>&lt;li&gt;</code>、<code>&lt;h1&gt;</code> 到 <code>&lt;h6&gt;</code> 等區塊標籤自成一行，不用再寫 <code>&lt;br&gt;</code>；<code>&lt;span&gt;</code>、<code>&lt;b&gt;</code> 等行內標籤接在上一段後面。<code>&lt;p&gt;</code> 要接在上一段後面就寫 <code>inline</code>，<code>&lt;span&gt;</code> 要自成一行就寫 <code>block</code>。容器寫了 <code>inline</code>（放進句子裡）時，<code>&lt;p&gt;</code> 也會接在一起。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<text-fx delay="300">
+  <p>Where is your hometown?</p>
+  <p typing="1000">It is a small town by the sea.</p>
+  <span>I enjoy living there</span>
+  <span>, which is why</span>
+  <span typing="900">I go back every summer.</span>
+  <p inline><c-key>This p joins the line above.</c-key></p>
+  <span block>This span starts a new line.</span>
+</text-fx>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>2. 新的出現效果：words、scramble、drop、dissolve，以及加強後的 fade</h2><button type="button" class="nb replay">重新播放</button></div>
+    <p class="desc"><code>fade</code> 加強了：一開始模糊 16px 並發亮，前半段慢慢收斂，後半段才完全清晰，預設 900ms。四個新效果都是逐詞或逐字處理，段落不會變成 inline-block，長句照常換行。<code>words</code>、<code>drop</code> 的 <code>speed</code> 是每個單位的時間，<code>stagger</code> 是單位之間的間隔；<code>scramble</code>、<code>dissolve</code> 的 <code>speed</code> 是總時間。<code>words</code>、<code>drop</code>、<code>dissolve</code> 也能當 <code>out</code> 的值。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<text-fx>
+  <p effect="fade">fade：模糊、發亮，再轉為清晰</p>
+  <p effect="words" together delay="400">words：Each word floats up one after another, and long sentences still wrap normally.</p>
+  <p effect="scramble" together delay="400">scramble：It is a <c-key>small town</c-key> by the sea.</p>
+  <p effect="scramble" together delay="400" scramble-color="pink">亂碼也能用在中文句子。</p>
+  <p effect="drop" together delay="400"><c-yellow>drop：Band 7 vocabulary!</c-yellow></p>
+  <p effect="dissolve" together delay="400">dissolve：pieces gather into a sentence.</p>
+</text-fx>
+
+<p class="cap">dissolve 消失</p>
+<text-fx>
+  <p effect="words" stay="1200" out="dissolve" speed="400"><c-salmon>I appear word by word, then dissolve away.</c-salmon></p>
+</text-fx>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>3. swap-fx：替換詞彙</h2><button type="button" class="nb replay">重新播放</button></div>
+    <p class="desc"><code>&lt;swap-fx&gt;</code> 把 <code>text</code> 指定的文字換成 <code>to</code>，也可以把要換掉的字包在標籤裡。<code>mode</code> 有 <code>flip</code>（翻牌，預設）、<code>roll</code>（舊字往上捲走，新字從下方捲入，寬度平順變化）、<code>retype</code>（倒退鍵刪掉後重新打字，<code>type-speed</code> 調整速度）。新文字預設是 green，<code>color="inherit"</code> 不換色。加上 <code>stay</code> 就會在停留後換回原文字。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<p class="cap">flip：翻牌</p>
+<text-fx>
+  <p>Reading is good for children.
+    <swap-fx text="good" to="beneficial" delay="500"></swap-fx>
+  </p>
+</text-fx>
+
+<p class="cap">roll：上下捲動，接著用 note-fx 說明</p>
+<text-fx style="padding: 0 0 64px 0">
+  <p>The number of tourists <swap-fx mode="roll" to="rose sharply" color="key" delay="500">went up a lot</swap-fx> in 2010.
+    <note-fx text="rose sharply" position="bottom">Task 1 描述趨勢，用動詞加副詞</note-fx>
+  </p>
+</text-fx>
+
+<p class="cap">retype：刪掉重打</p>
+<text-fx>
+  <p>Yes, I very like reading novels.
+    <swap-fx text="very like" to="really enjoy" mode="retype" delay="500"></swap-fx>
+  </p>
+</text-fx>
+
+<p class="cap">stay：1.5 秒後換回來</p>
+<text-fx>
+  <p>I think it is a big problem.
+    <swap-fx text="big" to="pressing" mode="roll" delay="400" stay="1500"></swap-fx>
+  </p>
+</text-fx>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>4. insert-fx：補上漏掉的字</h2><button type="button" class="nb replay">重新播放</button></div>
+    <p class="desc"><code>&lt;insert-fx&gt;</code> 的內容是要插入的字，<code>before</code> 或 <code>after</code> 指定插在哪段文字前面或後面（<code>nth</code> 指定第幾個）。插入點先出現 <code>^</code>，再撐開空間讓字落下。空白會自動補上，<code>space="none"</code> 可以關掉；中文不補空白。<code>color</code> 是插入字的顏色（預設 green），<code>mark-color</code> 是 ^ 的顏色（預設 red），<code>mark="off"</code> 不顯示 ^。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<p class="cap">補冠詞與介系詞，接力出現</p>
+<text-fx style="padding: 0 0 16px 0">
+  <p>I went to library and listened music yesterday.
+    <insert-fx before="library" delay="400">the</insert-fx>
+    <insert-fx after="listened" delay="300">to</insert-fx>
+  </p>
+</text-fx>
+
+<p class="cap">先劃掉錯字，再補上正確的字</p>
+<text-fx style="padding: 0 0 16px 0">
+  <p>She is good in English.
+    <mark-fx kind="strike" color="red" text="in" delay="400"></mark-fx>
+    <insert-fx after="in" color="key" delay="200">at</insert-fx>
+  </p>
+</text-fx>
+
+<p class="cap">中文不補空白</p>
+<text-fx style="padding: 0 0 16px 0">
+  <p>我昨天去圖書館。
+    <insert-fx after="昨天" delay="400">下午</insert-fx>
+  </p>
+</text-fx>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>5. shake-fx 與 glow-fx：抖動與發光</h2><button type="button" class="nb replay">重新播放</button></div>
+    <p class="desc"><code>&lt;shake-fx&gt;</code> 左右抖動，幅度逐漸變小：<code>distance</code>（預設 5px）、<code>times</code>（預設 3）、<code>speed</code>（預設 500）。<code>color</code> 讓文字在抖動時換色，<code>keep-color</code> 抖完保留顏色。<code>&lt;glow-fx&gt;</code> 用實色的 text-shadow 加模糊做出光暈，不使用透明色：<code>color</code>（預設 key）、<code>size</code>（預設 10px）、<code>times</code>（預設 2，<code>infinite</code> 一直發光）、<code>speed</code>（每次脈動，預設 900）、<code>text-color</code>（發光時的文字顏色）。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<p class="cap">錯的地方抖一下，再換成正確的字</p>
+<text-fx>
+  <p>He don't like vegetables.
+    <shake-fx text="don't" color="red" delay="400" keep-color></shake-fx>
+    <swap-fx text="don't" to="doesn't" delay="300"></swap-fx>
+  </p>
+</text-fx>
+
+<p class="cap">發光兩次</p>
+<text-fx>
+  <p>Remember this <c-key>key phrase</c-key>.
+    <glow-fx text="key phrase" delay="400"></glow-fx>
+  </p>
+</text-fx>
+
+<p class="cap">一直發光，換色</p>
+<text-fx>
+  <p>This is the <b>topic sentence</b>.
+    <glow-fx text="topic sentence" color="yellow" text-color="vanilla" times="infinite" size="8" delay="300"></glow-fx>
+  </p>
+</text-fx>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>6. dissolve-fx：溶解後恢復原狀</h2><button type="button" class="nb replay">重新播放</button></div>
+    <p class="desc"><code>&lt;dissolve-fx&gt;</code> 讓指定文字（省略 <code>text</code> 就是整個段落）逐字溶解成碎片，停留 <code>stay</code> 毫秒（預設 500）後再聚合，最後恢復原本的文字結構。<code>speed</code> 是溶解與聚合各自的時間（預設 900），<code>spread</code> 是散開距離（預設 1，單位 em），<code>color</code> 讓碎片散開時換色。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<p class="cap">指定文字溶解再恢復</p>
+<text-fx>
+  <p>Avoid fillers like <c-pink>you know</c-pink> in Part 2.
+    <dissolve-fx text="you know" delay="500" color="red"></dissolve-fx>
+  </p>
+</text-fx>
+
+<p class="cap">整個段落，散得更開、停更久</p>
+<text-fx>
+  <p>Ideas first, then language.
+    <dissolve-fx delay="500" spread="1.8" stay="900"></dissolve-fx>
+  </p>
+</text-fx>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>7. zoom-fx：放大一下再恢復</h2><button type="button" class="nb replay">重新播放</button></div>
+    <p class="desc">段落出現後，<code>&lt;zoom-fx&gt;</code> 讓指定文字（<code>text</code>、<code>nth</code>）或整個段落放大，停留 <code>stay</code> 毫秒後縮回原樣。<code>scale</code> 是放大倍數（預設 1.15），<code>speed</code> 是放大與縮回各自的時間。放大用 transform，不推擠旁邊的文字；整句放大時 inline 段落會暫時變成 inline-block，長句建議用 <code>text</code> 指定幾個字。外框標示用 <code>mark-fx</code> 加 <code>stay</code>，可以和 zoom-fx 同時或接力。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<p class="cap">放大指定文字，再縮回</p>
+<text-fx>
+  <p>I save up for a <c-key>luxury trip</c-key> abroad.
+    <zoom-fx text="luxury trip" scale="1.3" delay="500" stay="800"></zoom-fx>
+  </p>
+</text-fx>
+
+<p class="cap">整個段落放大一下</p>
+<text-fx>
+  <p>Short sentence, big moment.
+    <zoom-fx delay="500" scale="1.12"></zoom-fx>
+  </p>
+</text-fx>
+
+<p class="cap">外框標示 1.5 秒後恢復，同時放大</p>
+<text-fx>
+  <p>Remember this <c-pink>key phrase</c-pink>.
+    <mark-fx kind="box" color="key" text="key phrase" delay="400" stay="1500"></mark-fx>
+    <zoom-fx text="key phrase" start="together" stay="900"></zoom-fx>
+  </p>
+</text-fx>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>8. autoplay：第一個虛擬段落決定要不要自動播放</h2><button type="button" class="nb replay">重新播放</button></div>
+    <p class="desc"><code>autoplay</code> 只寫在<b>第一個</b>虛擬段落上。不寫就是預設：元件進入畫面時自動開始。寫 <code>autoplay="false"</code> 則不自動開始，畫面中央出現 ▶，點 ▶ 或點區域才開始。第二個之後的段落寫了 <code>autoplay</code> 不會有作用。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<p class="cap">預設：進入畫面就自動播放</p>
+<text-fx>
+  <span>I enjoy traveling</span>
+  <span delay="600">, which is why</span>
+  <span typing="1200">I save up for a <c-key>luxury trip</c-key> abroad ...</span>
+</text-fx>
+
+<p class="cap">autoplay="false"：按 ▶ 或點區域才開始</p>
+<text-fx style="min-height: 72px">
+  <span autoplay="false">I enjoy traveling</span>
+  <span delay="600">, which is why</span>
+  <span typing="1200">I save up for a <c-key>luxury trip</c-key> abroad ...</span>
+</text-fx>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>9. 段落裡的 mark-fx 與 note-fx</h2><button type="button" class="nb replay">重新播放</button></div>
+    <p class="desc">虛擬段落出現後，裡面的 <code>&lt;mark-fx&gt;</code>、<code>&lt;note-fx&gt;</code> 依書寫順序執行，寫法與 ui-play、ui-post 相同。空標籤加 <code>text</code>（與 <code>nth</code>）是「指令形式」，指定段落裡要標記的文字；把文字包在 <code>&lt;mark-fx&gt;</code> 裡是「包覆形式」。<code>delay</code> 延後，<code>start="together"</code> 和前一個效果同時開始。標記與註解會隨版面寬度改變自動重新對位。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<p class="cap">指令形式：刪掉 very，註解，再畫底線</p>
+<text-fx style="padding: 64px 0 8px 0">
+  <p>Yes, I very like reading novels.
+    <mark-fx kind="strike" text="very"></mark-fx>
+    <note-fx text="very" position="top">very 不能修飾動詞，改成 really</note-fx>
+    <mark-fx kind="underline" color="key" text="novels" delay="400"></mark-fx>
+  </p>
+</text-fx>
+
+<p class="cap">包覆形式，可以和色名標籤混用</p>
+<text-fx>
+  <p>先讀<mark-fx kind="underline" color="red">題目</mark-fx>，再用<mark-fx kind="highlight" color="yellow">一句話</mark-fx>點題，最後補 <c-key>一個例子</c-key>。</p>
+</text-fx>
+
+<p class="cap">wait-fx：標記畫完，下一段才開始</p>
+<text-fx>
+  <span wait-fx>This one has a <mark-fx kind="circle" color="pink">circle</mark-fx>.</span>
+  <span delay="200"> Only then does this one appear.</span>
+</text-fx>
+
+<p class="cap">其他 kind 與便利貼註解</p>
+<text-fx style="padding: 8px 0 72px 0">
+  <p>box、wavy、double 可以同時畫，再接一張便利貼。
+    <mark-fx kind="box" color="blue" text="box"></mark-fx>
+    <mark-fx kind="wavy" color="violet" text="wavy" start="together"></mark-fx>
+    <mark-fx kind="double" color="green" text="double" start="together"></mark-fx>
+    <note-fx text="double" position="bottom" variant="sticky" icon="bi-lightbulb-fill">便利貼</note-fx>
+  </p>
+</text-fx>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>10. 基本用法</h2><button type="button" class="nb replay">重新播放</button></div>
+    <p class="desc">三個 <code>&lt;span&gt;</code> 連成同一句話。<code>delay</code> 是這一段開始前等待的毫秒數，<code>typing</code> 是打字效果，值是打完所需的總毫秒數。逗號開頭的段落前面不會多出空白，段落內的 <code>&lt;c-key&gt;</code> 等色名標籤會保留。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<text-fx>
+  <span>I enjoy traveling</span>
+  <span delay="600">, which is why</span>
+  <span typing="1200">I save up for a <c-key>luxury trip</c-key> abroad ...</span>
+</text-fx>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>11. 出現效果</h2><button type="button" class="nb replay">重新播放</button></div>
+    <p class="desc"><code>effect</code> 名稱與 ui-play 的 <code>show-fx</code> 相同，可寫在容器上當預設，也可以寫在段落上。這裡每一行用 <code>block</code> 自成一行，<code>together</code> 加 <code>delay</code> 讓它們錯開出現。<code>fade</code> 由模糊、發亮轉為清晰，不位移；slide、zoom、pop、wipe 會讓段落變成 inline-block，長句建議改用 fade、typing 或上面的 words、scramble、drop、dissolve。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<text-fx>
+  <p effect="fade">fade：由模糊、發亮轉為清晰（預設）</p>
+  <p effect="slide-up" together delay="200">slide-up：由下往上滑入</p>
+  <p effect="slide-down" together delay="200">slide-down：由上往下滑入</p>
+  <p effect="slide-left" together delay="200">slide-left：由右往左滑入</p>
+  <p effect="slide-right" together delay="200">slide-right：由左往右滑入</p>
+  <p effect="zoom" together delay="200">zoom：由小放大</p>
+  <p effect="pop" together delay="200">pop：放大回彈</p>
+  <p effect="wipe" together delay="200">wipe：由左向右揭開</p>
+</text-fx>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>12. 打字</h2><button type="button" class="nb replay">重新播放</button></div>
+    <p class="desc"><code>typing="2000"</code> 指定總時間；只寫 <code>typing</code> 就用 <code>type-speed</code>（每字毫秒數，預設 50）計算。段落裡的 <code>&lt;b&gt;</code>、<code>&lt;c-key&gt;</code> 等標籤，樣式會保留。<code>cursor="off"</code> 不顯示游標。<code>collapse</code> 讓還沒出現的文字不佔位，版面隨文字長出來。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<p class="cap">總時間 2 秒</p>
+<text-fx>
+  <p typing="2000">Typing over a fixed two seconds.</p>
+</text-fx>
+
+<p class="cap">每字 120ms，混合標籤</p>
+<text-fx>
+  <p typing type-speed="120">慢慢打，<b>粗體</b>與 <c-key>色名標籤</c-key>都會保留。</p>
+</text-fx>
+
+<p class="cap">兩段接力，不顯示游標</p>
+<text-fx cursor="off">
+  <span typing="900">Where is your hometown?</span>
+  <span typing="900" delay="500"> It is a small town by the sea.</span>
+</text-fx>
+
+<p class="cap">collapse：出現時才佔空間，下面的內容會被往下推</p>
+<text-fx collapse>
+  <p typing="1500">這一行出現時才佔空間。</p>
+  <p delay="300">我會被往下推。</p>
+</text-fx>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>13. 時間編排</h2><button type="button" class="nb replay">重新播放</button></div>
+    <p class="desc">每一段預設等上一段出現完才開始。<code>delay</code> 加等待，也可以寫 <code>1.2s</code>；<code>together</code> 讓這一段和上一段同時開始（<code>delay</code> 從上一段開始時算起）。容器上寫 <code>delay</code> 是所有段落的預設等待。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<p class="cap">依序：每段之間固定等 400ms</p>
+<text-fx delay="400" effect="slide-up">
+  <span>First,</span>
+  <span>second,</span>
+  <span>and finally the third.</span>
+</text-fx>
+
+<p class="cap">同時開始：前一句打字的同時，第二句淡入</p>
+<text-fx>
+  <p typing="1600">Typing starts first.</p>
+  <p together delay="600"><c-key>This one fades in while the first is still typing.</c-key></p>
+</text-fx>
+
+<p class="cap">用秒數寫等待</p>
+<text-fx>
+  <span>Wait</span>
+  <span delay="1.5s">for it ...</span>
+</text-fx>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>14. 消失</h2><button type="button" class="nb replay">重新播放</button></div>
+    <p class="desc"><code>stay</code> 是出現完成後過多久消失，<code>out</code> 選消失效果（名稱同 <code>effect</code>，反向播放）。消失後預設保留空間，版面不會跳動；寫 <code>collapse</code> 就讓空間一起收掉。虛線框用來看高度變化。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<p class="cap">消失後保留空間</p>
+<text-fx class="box">
+  <p>Always here.</p>
+  <p stay="1200"><c-salmon>I disappear but keep my space.</c-salmon></p>
+  <p>Always here too.</p>
+</text-fx>
+
+<p class="cap">collapse：消失後版面塌陷</p>
+<text-fx class="box">
+  <p>Always here.</p>
+  <p collapse stay="1200"><c-salmon>I disappear and collapse.</c-salmon></p>
+  <p>Always here too.</p>
+</text-fx>
+
+<p class="cap">放大消失</p>
+<text-fx>
+  <p effect="zoom" stay="1000" out="zoom"><c-pink>Zoom in, zoom out.</c-pink></p>
+</text-fx>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>15. step、replay、loop</h2><button type="button" class="nb replay">重新建立</button></div>
+    <p class="desc"><code>step</code> 讓每一段都等點擊才出現。<code>replay="show"</code> 在離開畫面再回來時重播，<code>loop</code> 播完後淡出再重播（<code>loop-delay</code> 調整等待時間）。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<p class="cap">step：每點一下出現一段</p>
+<text-fx step class="box" effect="slide-up">
+  <p>Step one: click.</p>
+  <p>Step two: click again.</p>
+  <p>Step three: done.</p>
+</text-fx>
+
+<p class="cap">loop：播完等 1.2 秒後重播</p>
+<text-fx loop loop-delay="1200">
+  <span>Looping text</span>
+  <span delay="300" typing="800"><c-pink>, again and again.</c-pink></span>
+</text-fx>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>16. 串接 link-when</h2><button type="button" class="nb replay">重新建立</button></div>
+    <p class="desc">第二個 <code>text-fx</code> 在第一個段落寫 <code>autoplay="false"</code>，等 <code>link-when</code> 在第一個播完（<code>text-fx:end</code>）時叫它 <code>play</code>。<code>play</code>、<code>replay</code>、<code>reset</code>、<code>finish</code>、<code>next</code> 都可以當 <code>do</code> 的值。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<text-fx id="fx-a">
+  <p typing="1000">First I speak,</p>
+</text-fx>
+<text-fx id="fx-b">
+  <p autoplay="false" typing="1000"><c-key>then the next one answers.</c-key></p>
+</text-fx>
+<link-when source="#fx-a" event="text-fx:end" target="#fx-b" do="play"></link-when>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>17. 放在 mini-table 的儲存格</h2><button type="button" class="nb replay">重新建立</button></div>
+    <p class="desc">儲存格的文字一列寫成一行，<code>text-fx</code> 也寫在同一行。表格重畫時舊的動畫會自動停掉，新的重新開始。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<mini-table head="Topic | Sample answer" col-widths="1:3">
+  Hobby | <text-fx><span>I enjoy reading</span><span delay="500">, which is why</span><span typing="1000">I visit the library weekly.</span></text-fx>
+  Travel | <text-fx effect="slide-up"><span>I enjoy traveling</span><span delay="600">, which is why</span><span>I <c-key>save</c-key> up every month.<mark-fx kind="highlight" color="yellow" text="save" delay="300"></mark-fx></span></text-fx>
+  Food | <text-fx><span typing="1200">辣的、酸的、甜的，<c-pink>我都愛</c-pink>。</span></text-fx>
+</mini-table>
+    </script>
+  </section>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>18. 放在 slider-show 的投影片</h2><button type="button" class="nb replay">重新建立</button></div>
+    <p class="desc">投影片被隱藏時不會播放，翻到那一頁才開始。預設只播一次；寫 <code>replay="show"</code> 就會在每次翻回來時重播。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<slider-show theme="blue" height="240px">
+  <div slide>
+    <div class="slide-content">
+      <div class="slide-main">
+        <text-fx replay="show">
+          <span>Where is your hometown?</span>
+          <span delay="500" typing="1000"> <c-key>It is a small town by the sea.</c-key></span>
+        </text-fx>
+      </div>
+    </div>
+  </div>
+  <div slide>
+    <div class="slide-content">
+      <div class="slide-main">
+        <text-fx replay="show" effect="slide-up">
+          <span>What do you like about it?</span>
+          <p delay="400" inline> The sea breeze.
+            <mark-fx kind="underline" color="pink" text="The sea breeze." delay="300"></mark-fx>
+          </p>
+        </text-fx>
+      </div>
+    </div>
+  </div>
+  <div slide>
+    <div class="slide-content">
+      <div class="slide-main">
+        <text-fx>
+          <p typing="1200">Would you live there in the future?</p>
+        </text-fx>
+      </div>
+    </div>
+  </div>
+</slider-show>
+    </script>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>屬性一覽</h2></div>
+    <h3 class="grp">容器 &lt;text-fx&gt;</h3>
+    <table class="attrs">
+      <tr><th>屬性</th><th>值</th><th>說明</th></tr>
+      <tr><td>effect</td><td>fade（預設）、slide-up、slide-down、slide-left、slide-right、zoom、pop、wipe、words、scramble、drop、dissolve、none</td><td>所有段落的預設出現效果。</td></tr>
+      <tr><td>speed</td><td>毫秒，預設 400（fade 900、pop 550、words 500、drop 550、dissolve 1000、scramble 1200）</td><td>效果時間。words、drop 是每個單位的時間，scramble、dissolve 是總時間。</td></tr>
+      <tr><td>stagger</td><td>毫秒，預設 words 80、drop 40</td><td>words、drop 每個單位之間的間隔。</td></tr>
+      <tr><td>scramble-color</td><td>色名或色碼，預設 key</td><td>scramble 尚未解出的亂碼顏色。</td></tr>
+      <tr><td>distance</td><td>預設 24px</td><td>slide 的滑入距離。</td></tr>
+      <tr><td>delay</td><td>毫秒，預設 0</td><td>每一段開始前的預設等待。</td></tr>
+      <tr><td>end-delay</td><td>毫秒，預設 0</td><td>全部播完後等多久才發出 text-fx:end；有 loop 時也延後重播。</td></tr>
+      <tr><td>out</td><td>同 effect（scramble 除外）</td><td>預設消失效果，預設 fade。</td></tr>
+      <tr><td>collapse</td><td>布林</td><td>還沒出現與消失後的段落不保留空間。</td></tr>
+      <tr><td>cursor</td><td>off</td><td>打字時不顯示游標。</td></tr>
+      <tr><td>type-speed</td><td>毫秒，預設 50</td><td>打字沒給總時間時，每個字的時間。</td></tr>
+      <tr><td>step</td><td>布林</td><td>每一段都等點擊才出現。</td></tr>
+      <tr><td>replay</td><td>show</td><td>每次離開畫面再回來都重播。</td></tr>
+      <tr><td>loop、loop-delay</td><td>布林、毫秒（預設 1800）</td><td>播完後淡出並重播。</td></tr>
+      <tr><td>inline</td><td>布林</td><td>容器改成 inline，可放進句子裡。</td></tr>
+      <tr><td>motion</td><td>always</td><td>系統設定為減少動態時仍播放動畫。</td></tr>
+    </table>
+    <h3 class="grp">虛擬段落（直接子元素）</h3>
+    <table class="attrs">
+      <tr><th>屬性</th><th>值</th><th>說明</th></tr>
+      <tr><td>autoplay</td><td>省略、true、false</td><td>只在第一個段落有效。省略或 true：進入畫面自動播放；false：出現 ▶，點擊才開始。</td></tr>
+      <tr><td>delay</td><td>600、600ms、1.2s</td><td>這一段開始前等待。</td></tr>
+      <tr><td>together</td><td>布林</td><td>和上一段同時開始（舊名 with 已停用）。</td></tr>
+      <tr><td>effect、speed、stagger、distance、scramble-color</td><td>同容器</td><td>這一段自己的效果與時間。</td></tr>
+      <tr><td>typing</td><td>總毫秒數，可省略值</td><td>打字效果。</td></tr>
+      <tr><td>stay</td><td>毫秒</td><td>出現完成後過多久消失。</td></tr>
+      <tr><td>out、out-speed</td><td>同容器</td><td>消失效果與時間。</td></tr>
+      <tr><td>collapse</td><td>布林</td><td>這一段不保留空間。</td></tr>
+      <tr><td>wait-fx</td><td>布林</td><td>段落內的效果標籤播完，下一段才開始。</td></tr>
+      <tr><td>block</td><td>布林</td><td>自成一行。p、div、li、h1 到 h6 等區塊標籤預設就自成一行，這個屬性給 span 等行內標籤用。</td></tr>
+      <tr><td>inline</td><td>布林</td><td>接在上一段後面，給 p、div 等區塊標籤用。容器寫了 inline 時，區塊標籤也會接在一起。</td></tr>
+      <tr><td>space、no-space</td><td>布林</td><td>強制加上或取消與上一段之間的空白。</td></tr>
+    </table>
+    <h3 class="grp">段落內的效果標籤</h3>
+    <table class="attrs">
+      <tr><th>標籤</th><th>屬性</th><th>說明</th></tr>
+      <tr><td>&lt;mark-fx&gt;</td><td>kind、color、text、nth、target、thickness、rough、padding、speed、line-style、direction、arrow-length、text-color、seed</td><td>寫法同 ui-play 的 mark-fx。包著文字就標記那段文字；空標籤用 text 指定段落裡的文字。kind 有 highlight、underline、circle、box、strike、bracket、wavy、double、cross、arrow、color。</td></tr>
+      <tr><td>&lt;zoom-fx&gt;</td><td>text、nth、target、scale、speed、stay</td><td>放大一下再恢復，不推擠旁邊的文字。scale 預設 1.15，speed 預設 300，stay 預設 600。省略 text 就放大整個段落。</td></tr>
+      <tr><td>&lt;note-fx&gt;</td><td>text、nth、target、position、offset-x、offset-y、color、bg-color、border-color、font-size、max-width、pointer、variant、icon、icon-color、rotate、shadow、shadow-color、radius、border-width、speed</td><td>寫法同 ui-play 的 note-fx，內容寫在標籤內。</td></tr>
+      <tr><td>共用</td><td>delay、start="together"、stay、fade-out</td><td>delay 延後執行；start="together" 和前一個效果同時；stay 停留多久後消失（預設 forever）。</td></tr>
+    </table>
+  </section>
+</div>
+
+<script src="../mini/mini-table.js"></script>
+<script src="../slider-show.js"></script>
+<script src="../lw/link-when.js"></script>
+<script src="text-fx.js"></script>
+<script>
+  /* 範例頁用：同一份原始碼同時產生預覽與程式碼 */
+  document.querySelectorAll('section[data-demo]').forEach(function (sec) {
+    var src = sec.querySelector('script.demo-src').textContent.replace(/^\n+/, '').replace(/\s+$/, '');
+    var stage = sec.querySelector('.stage');
+    sec.querySelector('pre').textContent = src;
+    var build = function () { stage.innerHTML = src; };
+    sec.querySelector('.replay').addEventListener('click', build);
+    build();
+  });
+</script>
+</body>
+</html>

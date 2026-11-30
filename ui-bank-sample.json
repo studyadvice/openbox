@@ -1,0 +1,13 @@
+{
+  "items": [
+    { "id": "ph-look-after", "tags": "phrasal", "prompt": "look after", "answer": "照顧", "extra": "Could you look after my cat this weekend?" },
+    { "id": "ph-put-off", "tags": "phrasal", "prompt": "put off", "answer": "延後", "extra": "The meeting has been put off until Friday." },
+    { "id": "ph-give-up", "tags": "phrasal", "prompt": "give up", "answer": "放棄" },
+    { "id": "ph-run-out-of", "tags": "phrasal", "prompt": "run out of", "answer": "用完" },
+    { "id": "ph-come-up-with", "tags": "phrasal", "prompt": "come up with", "answer": "想出" },
+    { "id": "ph-turn-down", "tags": "phrasal", "prompt": "turn down", "answer": "拒絕" },
+    { "id": "ph-s1", "tags": "phrasal-sentence", "prompt": "Could you ___ my cat this weekend?", "answer": "look after", "wrong": ["look for", "look up"], "explain": "look after = take care of。" },
+    { "id": "ph-s2", "tags": "phrasal-sentence", "prompt": "We have ___ milk, so I'll buy some.", "answer": ["run out of", "run out of the"], "wrong": ["run into", "run over"] },
+    { "id": "ph-s3", "tags": "phrasal-sentence", "prompt": "She ___ the job offer because the salary was too low.", "answer": "turned down", "wrong": ["turned up", "turned off"], "extra": { "html": "turn down 的過去式要加 -ed。", "show": "wrong" } }
+  ]
+}

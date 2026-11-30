@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>maze-quiz 元件示範</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="../bp-styles.css">
+<style>
+  body{background:#0C0D0C;color:#DBEDD8;font-family:"Segoe UI","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:1rem}
+  .page{max-width:1680px;margin:0 auto;padding:40px 48px 80px}
+  h1{font-size:2.25rem;font-weight:800;color:#DBEDD8;margin:0 0 8px}
+  h2{font-size:1.375rem;font-weight:700;color:#51DBCF;margin:56px 0 8px}
+  h3{font-size:1.125rem;font-weight:700;color:#E3D322;margin:32px 0 12px}
+  .ver{display:inline-block;font-size:.75rem;font-weight:800;color:#0C0D0C;background:#B484E8;border-radius:999px;padding:2px 10px;margin:0 0 0 8px;vertical-align:middle}
+  .ver.v10{background:#86877F}
+  .ver.v3{background:#FFA987}
+  .ver.v4{background:#5DBAE8}
+  .ver.v5{background:#71CD76}
+  .ver.v6{background:#DE8EC9}
+  .ver.v7{background:#778CE1}
+  .ver.v8{background:#E3D322}
+  .ver.v9{background:#71CD76}
+  .ver.v10b{background:#FF91D7}
+  .ver.v11{background:#5DBAE8}
+  .explain-card{display:flex;gap:24px;align-items:flex-start;background:#151615;border:2px solid #71CD76;border-radius:16px;padding:24px 28px;margin:24px 0 0}
+  .explain-card .bi{font-size:2.25rem;color:#71CD76;line-height:1}
+  .explain-card h4{font-size:1.25rem;font-weight:700;color:#71CD76;margin:0 0 8px}
+  .explain-card p{font-size:1.0625rem;color:#DBEDD8;margin:0 0 6px}
+  .explain-card .ex{color:#E3D322;font-weight:700}
+  .pulse-row{display:flex;gap:32px}
+  .pulse-row > div{flex:1 1 0;min-width:0}
+  .pulse-row h4{font-size:1rem;font-weight:700;color:#FFA987;margin:0 0 8px}
+  .switch-row{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+  .switch-row .btn{font-size:.9375rem;border-color:#778CE1;color:#778CE1;padding:6px 16px}
+  .switch-row .btn.active,.switch-row .btn:hover{background:#778CE1;color:#0C0D0C;border-color:#778CE1}
+  .switch-now{font-size:.9375rem;color:#C6C7BD;margin:0 0 12px}
+  .switch-now code{color:#FF91D7}
+  .lead-text{font-size:1.0625rem;color:#C6C7BD;margin:0 0 16px}
+  .note{font-size:.9375rem;color:#86877F;margin:0 0 16px}
+  .info-box{background:#3B2A20;border:1px solid #778CE1;color:#DBEDD8;border-radius:12px;padding:16px 20px;margin:16px 0 0}
+  .info-box + .info-box{margin-top:12px}
+  kbd{background:#C6C7BD;color:#0C0D0C;font-size:.875rem;font-weight:700;border-radius:6px;padding:2px 8px}
+  .divider{border:0;border-top:2px dashed #3B2A20;margin:64px 0 0}
+  .log-area{position:fixed;right:24px;bottom:24px;width:380px;z-index:10000}
+  .log-area .alert{background:#3B2A20;border:2px solid #71CD76;color:#DBEDD8;font-size:.9375rem;margin:0 0 12px;padding:12px 44px 12px 16px}
+  .log-area .alert strong{color:#E3D322}
+  pre.code{background:#151615;border:1px solid #3B2A20;border-radius:12px;color:#DBEDD8;font-size:.8125rem;padding:20px;margin:0;white-space:pre-wrap;word-break:break-word}
+  pre.code .c{color:#86877F}
+  pre.code .t{color:#5DBAE8}
+  pre.code .a{color:#FFA987}
+  pre.code .s{color:#B6FF00}
+  pre.code .add{color:#71CD76}
+  pre.code .del{color:#EF6661}
+  table.attr{width:100%;border-collapse:collapse;font-size:.9375rem}
+  table.attr th,table.attr td{border-bottom:1px solid #3B2A20;padding:10px 12px;text-align:left;vertical-align:top}
+  table.attr th{color:#A3C4BC;font-weight:700;background:#151615}
+  table.attr code{color:#FF91D7}
+  .two-col{display:flex;gap:32px;align-items:flex-start}
+  .two-col > div{flex:1 1 0;min-width:0}
+  .cmp{display:flex;gap:24px;align-items:stretch;margin:0 0 8px}
+  .cmp > div{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+  .cmp .cmp-head{font-size:.875rem;font-weight:700;margin:0 0 8px}
+  .cmp .cmp-head.old{color:#EF6661}
+  .cmp .cmp-head.new{color:#71CD76}
+  .cmp pre.code{flex:1 1 auto}
+  .cmp-desc{font-size:.9375rem;color:#C6C7BD;margin:0 0 12px}
+  /* 範例四：課堂版面 */
+  .lesson{display:flex;gap:32px;align-items:stretch}
+  .lesson .lesson-maze{flex:0 0 auto}
+  .lesson .lesson-card{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:16px;background:#151615;border:1px solid #3B2A20;border-radius:16px;padding:24px}
+  .lesson .lesson-card h4{font-size:1.25rem;font-weight:700;color:#FFA987;margin:0}
+  .lesson .lesson-card p{font-size:1rem;color:#C6C7BD;margin:0}
+  .far-panel{margin:120px 0 0;padding:32px;border:2px dashed #DE8EC9;border-radius:16px}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>&lt;maze-quiz&gt; 迷宮填空動畫元件 <span class="ver" style="font-size:1rem">1.6.0</span></h1>
+  <p class="lead-text">每次重新整理都會生成新的唯一解迷宮，從左下入口描繪路徑到右上出口，噴出彩帶後答案飛入空格。</p>
+  <div class="info-box">迷宮以遞迴回溯法生成，屬於完美迷宮：任兩格之間只有一條路，因此入口到出口的路徑必定唯一。彩帶不使用透明度，改以縮小或落出畫面的方式退場。</div>
+  <div class="info-box">快捷鍵：<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>數字鍵盤 5</kbd>，啟動目前畫面中露出最多的迷宮。</div>
+
+  <!-- ===================== 新增：remove-self ===================== -->
+  <h2>範例二十四：播放完畢後移除左側迷宮，只留題目區<span class="ver v11">新增</span></h2>
+  <p class="note">設定 <code>remove-self</code>。答案填入空格後，迷宮淡出並移除，題目區撐滿整個寬度。只寫屬性名稱時等 800 毫秒，寫數字則是等待的毫秒數（這裡是 1500）。按「重播」或「換一個迷宮」會把迷宮放回來再播。可搭配 <code>show-template</code>，解說照常出現。</p>
+  <maze-quiz id="m24" cols="10" rows="7" autoplay="false" remove-self="1500" route-colors="pink,violet"
+             question="She has lived here _____ ten years." answer="for"></maze-quiz>
+
+  <!-- ===================== v1.0.0 範例 ===================== -->
+  <h2>範例一：基本用法（預設 10 × 12）<span class="ver v10">初版</span></h2>
+  <p class="note">捲動到畫面中自動播放。按「重播」重畫同一條路徑，按「換一個迷宮」生成新迷宮。</p>
+  <maze-quiz question="I go _____ every day." answer="jogging"></maze-quiz>
+
+  <h2>範例二：題庫隨機出題，寬版 18 × 11，加快速度<span class="ver v10">初版</span></h2>
+  <p class="note">元件內放 JSON 題庫，每次重新整理或換迷宮都會隨機換題，不會連續出現同一題。</p>
+  <maze-quiz cols="18" rows="11" speed="40">
+    <script type="application/json">
+      [
+        {"q": "I go _____ every day.", "a": "jogging"},
+        {"q": "My brother is very _____ in playing chess.", "a": "interested"},
+        {"q": "It has been raining _____ this morning.", "a": "since"},
+        {"q": "I'm looking forward _____ you soon.", "a": "to seeing"},
+        {"q": "She has lived here _____ ten years.", "a": "for"},
+        {"q": "If I _____ you, I would take the job.", "a": "were"}
+      ]
+    </script>
+  </maze-quiz>
+
+  <h2>範例三：手動開始，小迷宮 6 × 6，固定種子<span class="ver v10">初版</span></h2>
+  <p class="note">設定 <code>autoplay="false"</code> 後需按「開始解謎」或快捷鍵。設定 <code>seed</code> 後每次重新整理的第一個迷宮都相同，方便上課固定版面。</p>
+  <maze-quiz cols="6" rows="6" speed="140" autoplay="false" seed="ielts"
+             question="Could you _____ me a favor?" answer="do"></maze-quiz>
+
+  <hr class="divider">
+
+  <!-- ===================== v1.1.0 範例 ===================== -->
+  <h2>範例四：外部題目面板，指定迷宮寬度，路徑漸層<span class="ver">修改一</span></h2>
+  <p class="note">迷宮設定 <code>id="m4"</code>、<code>maze-width="420"</code>、<code>route-colors="#51DBCF,#FF91D7"</code>、<code>controls="maze"</code>。右側課堂卡片裡的 <code>&lt;maze-quiz-panel for="m4"&gt;</code> 就是它的題目區，答案標籤和彩帶會依迷宮大小等比縮小。</p>
+  <div class="lesson">
+    <div class="lesson-maze">
+      <maze-quiz id="m4" cols="9" rows="9" maze-width="420" route-colors="#51DBCF,#FF91D7" controls="maze"
+                 question="I usually _____ my homework after dinner." answer="do"></maze-quiz>
+    </div>
+    <div class="lesson-card">
+      <h4>Unit 3：Daily Routines</h4>
+      <p>這張卡片是一般網頁內容，題目面板可以放在任何位置，例如課文說明的下方。</p>
+      <maze-quiz-panel for="m4"></maze-quiz-panel>
+      <p>面板之後也可以繼續放其他內容。</p>
+    </div>
+  </div>
+
+  <h2>範例五：固定每格大小，按鈕放在迷宮下方<span class="ver">修改一</span></h2>
+  <p class="note">設定 <code>cell-size="24"</code>，迷宮寬度依格數自動計算為 16 × 24 加上外框留白。路徑漸層為 <code>#E3D322,#FF2E63</code>。</p>
+  <maze-quiz cols="16" rows="8" cell-size="24" route-colors="#E3D322,#FF2E63" controls="maze" speed="45"
+             question="Hardly _____ I arrived when it started to rain." answer="had"></maze-quiz>
+
+  <h2>範例六：面板放在頁面最底部，示範自動捲動<span class="ver">修改一</span></h2>
+  <p class="note">這個迷宮的題目面板放在本頁最底部。按「開始解謎」或快捷鍵後，答案從出口跳出時會自動平滑捲動到底部的空格再飛進去。</p>
+  <maze-quiz id="m6" cols="8" rows="7" maze-width="360" route-colors="#B6FF00,#778CE1" controls="maze" autoplay="false"
+             question="The more you practise, the _____ you get." answer="better"></maze-quiz>
+
+  <h2>範例七：自訂按鈕文字與尺寸，跳過彩帶，開始前隱藏迷宮<span class="ver v3">修改二</span></h2>
+  <p class="note">設定 <code>label-play="Start!"</code>、<code>label-replay="Again"</code>、<code>play-size="lg"</code>、<code>confetti="false"</code>、<code>hide-until-play</code>。按下開始後，迷宮從左下入口展開，抵達出口時不噴彩帶，答案直接跳出。</p>
+  <maze-quiz cols="10" rows="8" maze-width="520" autoplay="false" hide-until-play confetti="false"
+             label-play="Start!" label-replay="Again" play-size="lg" route-colors="key,dreamy"
+             question="She is used to _____ up early." answer="getting"></maze-quiz>
+
+  <h2>範例八：數字尺寸、色票名稱漸層、自訂遮罩文字<span class="ver v3">修改二</span></h2>
+  <p class="note">設定 <code>play-size="1.5"</code>（字級 1.5rem，內距等比放大）、<code>label-play="走迷宮"</code>、<code>label-cover="準備好了嗎？按下走迷宮"</code>、<code>route-colors="energetic,violet"</code>，保留彩帶。</p>
+  <maze-quiz cols="12" rows="9" cell-size="34" autoplay="false" hide-until-play
+             label-play="走迷宮" label-cover="準備好了嗎？按下走迷宮" play-size="1.5" route-colors="energetic,violet"
+             question="Not only _____ he late, but he also forgot his ticket." answer="was"></maze-quiz>
+
+  <hr class="divider">
+
+  <!-- ===================== 修改三範例 ===================== -->
+  <h2>範例九：三色漸層，全形逗號分隔<span class="ver v4">修改三</span></h2>
+  <p class="note">設定 <code>route-colors="key，yellow，pink"</code>，入口是 key、路徑中段經過 yellow、出口是 pink。以前全形逗號會讓整串顏色失效，現在半形或全形逗號、頓號、分號、空白都能分隔。</p>
+  <maze-quiz cols="14" rows="9" cell-size="32" route-colors="key，yellow，pink" controls="maze" autoplay="false"
+             question="I have been _____ English for three years." answer="learning"></maze-quiz>
+
+  <h2>範例十：CSS 色名與 rgb() 混用的三色漸層<span class="ver v4">修改三</span></h2>
+  <p class="note">設定 <code>route-colors="rgb(93, 186, 232) orange #FF2E63"</code>。rgb() 括號內的逗號不會被拆開；CSS 色名 orange 交給瀏覽器解析。無法辨識的顏色會在主控台顯示提示。</p>
+  <maze-quiz cols="14" rows="9" cell-size="32" route-colors="rgb(93, 186, 232) orange #FF2E63" controls="maze" autoplay="false"
+             question="Neither of the answers _____ correct." answer="is"></maze-quiz>
+
+  <h2>範例十一：自訂標題與揭曉文字<span class="ver v4">修改三</span></h2>
+  <p class="note">設定 <code>label-title="Unit 5 Grammar"</code>、<code>label-reveal="Correct answer: {answer}"</code>，<code>{answer}</code> 會換成答案。</p>
+  <maze-quiz cols="10" rows="8" autoplay="false" route-colors="indigo,dreamy"
+             label-title="Unit 5 Grammar" label-reveal="Correct answer: {answer}"
+             question="By the time we arrived, the film _____ already started." answer="had"></maze-quiz>
+
+  <h2>範例十二：不顯示標題，也不顯示揭曉文字<span class="ver v4">修改三</span></h2>
+  <p class="note">設定 <code>label-title=""</code> 隱藏標題、<code>show-reveal="false"</code> 讓答案只出現在空格裡，不在下方重複顯示。</p>
+  <maze-quiz cols="10" rows="8" autoplay="false" route-colors="green,blue"
+             label-title="" show-reveal="false"
+             question="He suggested _____ a taxi to the airport." answer="taking"></maze-quiz>
+
+  <h2>範例十三：揭曉文字的文字色與背景色<span class="ver v5">修改四</span></h2>
+  <p class="note">設定 <code>reveal-color="background"</code>、<code>reveal-bg="yellow"</code>，揭曉文字以黃底深色字的色塊呈現。只有揭曉文字套用，「正在描繪路徑……」等其他狀態文字維持原樣。只設 <code>reveal-color</code> 則只改字色、不加色塊。</p>
+  <maze-quiz cols="10" rows="8" autoplay="false" route-colors="key,yellow,pink"
+             reveal-color="background" reveal-bg="yellow"
+             question="I'd rather you _____ smoke in here." answer="didn't"></maze-quiz>
+
+  <h2>範例十四：只改揭曉文字的字色<span class="ver v5">修改四</span></h2>
+  <p class="note">設定 <code>reveal-color="#FF91D7"</code>，沒有設定 <code>reveal-bg</code>，所以不加色塊。</p>
+  <maze-quiz cols="10" rows="8" autoplay="false" route-colors="violet,pink"
+             reveal-color="#FF91D7"
+             question="It's high time we _____ home." answer="went"></maze-quiz>
+
+  <h2>範例十五：入口與出口改用 Bootstrap Icons，方角答案標籤<span class="ver v6">修改五</span></h2>
+  <p class="note">設定 <code>entry-icon="person-walking"</code>、<code>exit-icon="flag-fill"</code>、<code>chip-shape="rounded"</code>、<code>chip-bg="key"</code>、<code>chip-color="background"</code>。元件不載入圖示檔，本頁在 head 自行引用 bootstrap-icons 的 CSS。</p>
+  <maze-quiz cols="12" rows="8" cell-size="40" autoplay="false" route-colors="green,key"
+             entry-icon="person-walking" exit-icon="flag-fill"
+             chip-shape="rounded" chip-bg="key" chip-color="background"
+             question="We'd better _____ now, or we'll miss the bus." answer="leave"></maze-quiz>
+
+  <h2>範例十六：寶藏圖示，直角紅底白字答案標籤<span class="ver v6">修改五</span></h2>
+  <p class="note">設定 <code>entry-icon="bi-compass"</code>（可加 bi- 前綴）、<code>exit-icon="gem"</code>、<code>chip-shape="square"</code>、<code>chip-bg="urgent"</code>、<code>chip-color="#FFFFFF"</code>。</p>
+  <maze-quiz cols="12" rows="8" cell-size="40" autoplay="false" route-colors="yellow,urgent"
+             entry-icon="bi-compass" exit-icon="gem"
+             chip-shape="square" chip-bg="urgent" chip-color="#FFFFFF"
+             question="The treasure was found _____ the old oak tree." answer="under"></maze-quiz>
+
+  <!-- ===================== 修改六範例 ===================== -->
+  <h2>範例十七：外部面板加上 extra-class="p-3 bp-lnh-5"<span class="ver v7">修改六</span></h2>
+  <p class="note">本頁引用 repo 的 <code>bp-styles.css</code>。<code>p-3</code> 把棕色框的內距從 32px 改成 Bootstrap 的 1rem；<code>bp-lnh-5</code> 是 <code>line-height:2.5em</code>，以題目字級計算，長題目換行時行距明顯拉開。左邊是同一題的預設面板，方便對照。</p>
+  <div class="lesson">
+    <div class="lesson-maze">
+      <maze-quiz id="m17" cols="9" rows="9" maze-width="380" route-colors="indigo,dreamy" controls="maze" autoplay="false"
+                 question="Although the weather forecast predicted heavy rain, we decided to _____ with our picnic plans anyway." answer="go ahead"></maze-quiz>
+    </div>
+    <div class="lesson-card">
+      <h4>預設面板（無 extra-class）</h4>
+      <maze-quiz-panel for="m17b"></maze-quiz-panel>
+      <h4>extra-class="p-3 bp-lnh-5"</h4>
+      <maze-quiz-panel for="m17" extra-class="p-3 bp-lnh-5"></maze-quiz-panel>
+    </div>
+  </div>
+  <maze-quiz id="m17b" style="display:none" cols="4" rows="4" autoplay="false" controls="none"
+             question="Although the weather forecast predicted heavy rain, we decided to _____ with our picnic plans anyway." answer="go ahead"></maze-quiz>
+
+  <h2>範例十八：用 JS 切換 extra-class，字級、行距與內距即時變化<span class="ver v7">修改六</span></h2>
+  <p class="note">按鈕會改寫 <code>&lt;maze-quiz-panel&gt;</code> 的 extra-class 屬性，元件會移除上一次加入的類別再套用新的。fs-* 設定的是題目字級，標題與揭曉文字等比縮放（最小 .75rem 與 1rem，避免小到看不清楚）；面板裡的按鈕維持 play-size 的大小。</p>
+  <div class="switch-row" id="switchRow">
+    <button type="button" class="btn active" data-cls="">預設</button>
+    <button type="button" class="btn" data-cls="fs-large">fs-large</button>
+    <button type="button" class="btn" data-cls="fs-5 p-3">fs-5 p-3</button>
+    <button type="button" class="btn" data-cls="fs-larger bp-lnh-6 text-center">fs-larger bp-lnh-6 text-center</button>
+    <button type="button" class="btn" data-cls="p-5 bp-lnh-4">p-5 bp-lnh-4</button>
+  </div>
+  <p class="switch-now">目前：<code id="switchNow">extra-class=""</code></p>
+  <div class="lesson">
+    <div class="lesson-maze">
+      <maze-quiz id="m18" cols="10" rows="8" maze-width="420" route-colors="key,energetic" autoplay="false"
+                 label-title="Unit 6 Phrasal Verbs" reveal-color="background" reveal-bg="yellow"
+                 question="Could you please _____ the music? The baby is finally asleep, and I would like to keep it that way." answer="turn down"></maze-quiz>
+    </div>
+    <div class="lesson-card">
+      <h4>可切換的題目面板</h4>
+      <maze-quiz-panel for="m18" id="p18"></maze-quiz-panel>
+    </div>
+  </div>
+
+  <!-- ===================== 修改七範例 ===================== -->
+  <h2>範例十九：內建題目區加上 panel-class="p-3 bp-lnh-5"<span class="ver v8">修改七</span></h2>
+  <p class="note">不使用外部面板，直接在 <code>&lt;maze-quiz&gt;</code> 上設定 <code>panel-class</code>，規則與 extra-class 相同。下方按鈕可即時切換。</p>
+  <div class="switch-row" id="switchRow19">
+    <button type="button" class="btn active" data-cls="p-3 bp-lnh-5">p-3 bp-lnh-5</button>
+    <button type="button" class="btn" data-cls="">預設</button>
+    <button type="button" class="btn" data-cls="fs-large bp-lnh-6">fs-large bp-lnh-6</button>
+    <button type="button" class="btn" data-cls="fs-larger text-center p-4">fs-larger text-center p-4</button>
+  </div>
+  <p class="switch-now">目前：<code id="switchNow19">panel-class="p-3 bp-lnh-5"</code></p>
+  <maze-quiz id="m19" cols="12" rows="9" autoplay="false" route-colors="playful,yellow" panel-class="p-3 bp-lnh-5"
+             question="By the time we arrived at the station, the last train _____ already left." answer="had"></maze-quiz>
+
+  <!-- ===================== 修改八範例 ===================== -->
+  <h2>範例二十：題目用 &lt;br&gt; 換行<span class="ver v9">修改八</span></h2>
+  <p class="note">設定 <code>question="A: Why are you so tired?&lt;br&gt;B: I _____ up all night studying."</code>。<code>&lt;br&gt;</code>、<code>&lt;br/&gt;</code>、<code>&lt;BR&gt;</code> 都可以；其他標籤會當作文字顯示，不會執行。另外設定 <code>panel-class="bp-lnh-6"</code> 收緊行距，讓兩行對話更清楚。</p>
+  <maze-quiz cols="12" rows="9" autoplay="false" route-colors="green,blue" panel-class="bp-lnh-6"
+             question="A: Why are you so tired?<br>B: I _____ up all night studying." answer="stayed"></maze-quiz>
+
+  <h2>範例二十一：題庫的 q 也能換行，空格放在第二行開頭<span class="ver v9">修改八</span></h2>
+  <p class="note">題庫的 JSON 字串直接寫 <code>&lt;br&gt;</code>。按「換一個迷宮」會換題。</p>
+  <maze-quiz cols="12" rows="9" autoplay="false" route-colors="violet,pink">
+    <script type="application/json">
+      [{"q": "Complete the sentence:<br>_____ you ever been to Japan?", "a": "Have"},
+       {"q": "Line 1: The meeting was cancelled.<br/>Line 2: It was called _____ because of the storm.", "a": "off"},
+       {"q": "<b>is shown as text</b><BR>She _____ her keys again.", "a": "lost"}]
+    </script>
+  </maze-quiz>
+
+  <!-- ===================== 修改九範例 ===================== -->
+  <h2>範例二十二：出口放大倍率 exit-pulse<span class="ver v10b">修改九</span></h2>
+  <p class="note">左邊 <code>exit-pulse="1.4"</code>（圓點出口），右邊 <code>exit-pulse="3"</code>（exit-icon 圖示出口，圖示範圍會跟著加大，不會被裁切）。預設是 1.9，設為 1 等於不放大。</p>
+  <div class="pulse-row">
+    <div>
+      <h4>exit-pulse="1.4"</h4>
+      <maze-quiz id="m22a" cols="8" rows="6" autoplay="false" exit-pulse="1.4" route-colors="key,pink"
+                 question="I have lived here _____ 2019." answer="since"></maze-quiz>
+    </div>
+    <div>
+      <h4>exit-pulse="3" exit-icon="flag-fill"</h4>
+      <maze-quiz id="m22b" cols="8" rows="6" autoplay="false" exit-pulse="3" exit-icon="flag-fill" route-colors="yellow,urgent"
+                 question="He is good _____ playing chess." answer="at"></maze-quiz>
+    </div>
+  </div>
+
+  <!-- ===================== 修改十範例 ===================== -->
+  <h2>範例二十三：播放完畢後顯示 &lt;template&gt; 解說<span class="ver v11">修改十</span></h2>
+  <p class="note">設定 <code>show-template="tpl23"</code>。下方的 <code>&lt;template id="tpl23"&gt;</code> 原本不顯示，答案填入空格的動畫結束後，內容會出現在 template 所在的位置。按「重播」或「換一個迷宮」會先收起，播完再出現。</p>
+  <maze-quiz id="m23" cols="10" rows="7" autoplay="false" show-template="tpl23" route-colors="green,key"
+             question="If I _____ more time, I would learn to play the piano." answer="had"></maze-quiz>
+  <template id="tpl23">
+    <div class="explain-card">
+      <i class="bi bi-lightbulb-fill"></i>
+      <div>
+        <h4>文法解說：與現在事實相反的假設</h4>
+        <p>If 子句用過去式，主要子句用 would + 原形動詞，表示現在不太可能成真的情況。</p>
+        <p>例句：If I <span class="ex">had</span> more time, I <span class="ex">would learn</span> to play the piano.</p>
+      </div>
+    </div>
+  </template>
+
+  <hr class="divider">
+
+  <h2>屬性、事件與方法</h2>
+  <div class="two-col">
+    <div>
+      <table class="attr">
+        <thead><tr><th>屬性</th><th>說明</th><th>預設</th></tr></thead>
+        <tbody>
+          <tr><td><code>question</code><span class="ver v9">修改八</span></td><td>題目，用兩個以上的底線標示空格。可用 &lt;br&gt; 換行（也接受 &lt;br/&gt;、&lt;BR&gt;），其他標籤當作文字顯示；題庫的 q 也適用。</td><td>I go _____ every day.</td></tr>
+          <tr><td><code>answer</code></td><td>答案。</td><td>jogging</td></tr>
+          <tr><td><code>cols</code></td><td>欄數，範圍 2 到 40。</td><td>10</td></tr>
+          <tr><td><code>rows</code></td><td>列數，範圍 2 到 40。</td><td>12</td></tr>
+          <tr><td><code>speed</code></td><td>每一格的描繪毫秒數，總長限制在 1.2 到 15 秒之間。</td><td>70</td></tr>
+          <tr><td><code>autoplay</code></td><td>設為 false 時需手動開始；否則捲動到可見時自動播放。</td><td>自動</td></tr>
+          <tr><td><code>seed</code></td><td>亂數種子，可重現迷宮。</td><td>無</td></tr>
+          <tr><td><code>maze-width</code><span class="ver">修改一</span></td><td>迷宮區總寬度。純數字視為 px，也接受 40%、24rem 等寫法。與 cell-size 同時設定時以此為準。設定後取消高度上限。</td><td>自動</td></tr>
+          <tr><td><code>cell-size</code><span class="ver">修改一</span></td><td>每格大小（px），迷宮寬度依格數自動計算。設定後取消高度上限。</td><td>無</td></tr>
+          <tr><td><code>route-colors</code><span class="ver">修改一</span><span class="ver v4">修改三</span></td><td>路徑漸層，一到三個顏色，沿路徑長度從入口過渡到出口（三色時中段經過第二色）。接受色碼、色票名稱（例如 key,pink）、CSS 色名、rgb()、hsl()；半形或全形逗號、頓號、分號、空白都能分隔。含透明度的寫法會忽略透明度。</td><td>#51DBCF 單色</td></tr>
+          <tr><td><code>controls</code><span class="ver">修改一</span></td><td>按鈕位置：panel 跟著題目面板、maze 放在迷宮下方、none 不顯示。</td><td>panel</td></tr>
+          <tr><td><code>hotkey</code><span class="ver">修改一</span></td><td>設為 false 時不回應快捷鍵。</td><td>回應</td></tr>
+          <tr><td><code>label-play</code><span class="ver v3">修改二</span></td><td>開始按鈕文字。</td><td>開始解謎</td></tr>
+          <tr><td><code>label-replay</code><span class="ver v3">修改二</span></td><td>答案揭曉後，開始按鈕改顯示的文字。</td><td>重播</td></tr>
+          <tr><td><code>label-new</code><span class="ver v3">修改二</span></td><td>換迷宮按鈕文字。</td><td>換一個迷宮</td></tr>
+          <tr><td><code>play-size</code><span class="ver v3">修改二</span></td><td>開始按鈕尺寸：sm、md、lg、xl，或純數字（字級 rem，內距等比放大，範圍 0.6 到 3）。</td><td>md</td></tr>
+          <tr><td><code>confetti</code><span class="ver v3">修改二</span></td><td>設為 false 時跳過噴彩帶動畫，答案仍會跳出並飛入空格。</td><td>噴彩帶</td></tr>
+          <tr><td><code>hide-until-play</code><span class="ver v3">修改二</span></td><td>只寫屬性名稱或設為 true 時，按下開始以前以遮罩隱藏整個迷宮；按下後從入口展開。</td><td>不隱藏</td></tr>
+          <tr><td><code>label-cover</code><span class="ver v3">修改二</span></td><td>隱藏時遮罩上的提示文字。</td><td>按下開始，迷宮就會出現</td></tr>
+          <tr><td><code>label-title</code><span class="ver v4">修改三</span></td><td>題目面板上方的標題。設為空字串（label-title=""）時不顯示標題。</td><td>填空題</td></tr>
+          <tr><td><code>label-reveal</code><span class="ver v4">修改三</span></td><td>答案填入後的狀態文字，{answer} 會換成答案。</td><td>答案揭曉：{answer}</td></tr>
+          <tr><td><code>show-reveal</code><span class="ver v4">修改三</span></td><td>設為 false 時，答案填入後不顯示狀態文字。</td><td>顯示</td></tr>
+          <tr><td><code>reveal-color</code><span class="ver v5">修改四</span></td><td>揭曉文字的文字色，接受色碼、色票名稱或 CSS 色名。</td><td>#C6C7BD</td></tr>
+          <tr><td><code>reveal-bg</code><span class="ver v5">修改四</span></td><td>揭曉文字的背景色；設定後揭曉文字以圓角色塊呈現（內距 6px 16px）。</td><td>無背景</td></tr>
+          <tr><td><code>entry-icon</code><span class="ver v6">修改五</span></td><td>入口改用 Bootstrap Icons，填圖示名稱（例如 geo-alt-fill，也接受 bi-geo-alt-fill）。元件不載入圖示檔，網頁需自行引用 bootstrap-icons 的 CSS。顏色沿用入口的 #71CD76。</td><td>綠色圓點</td></tr>
+          <tr><td><code>exit-icon</code><span class="ver v6">修改五</span></td><td>出口改用 Bootstrap Icons，規則同上。顏色沿用出口的 #FF91D7，抵達時一樣會脈動。</td><td>粉紅圓點</td></tr>
+          <tr><td><code>chip-shape</code><span class="ver v6">修改五</span></td><td>出口答案標籤的形狀：pill 膠囊、rounded 圓角、square 直角，或純數字（圓角 px，隨迷宮大小等比縮放）。</td><td>pill</td></tr>
+          <tr><td><code>chip-bg</code><span class="ver v6">修改五</span></td><td>答案標籤底色，接受色碼、色票名稱或 CSS 色名。</td><td>#E3D322</td></tr>
+          <tr><td><code>chip-color</code><span class="ver v6">修改五</span></td><td>答案標籤文字色。</td><td>#0C0D0C</td></tr>
+          <tr><td><code>exit-pulse</code><span class="ver v10b">修改九</span></td><td>抵達出口時的放大倍率，範圍 1 到 4；1 等於不放大。圓點與 exit-icon 圖示都適用，圖示範圍會跟著倍率加大，不會被裁切。</td><td>1.9</td></tr>
+          <tr><td><code>remove-self</code><span class="ver v11">新增</span></td><td>播放完畢（答案填入空格的動畫結束）後，左側迷宮淡出並移除，題目區保留並撐滿寬度。只寫屬性名稱等 800 毫秒；寫數字為等待毫秒數；false 關閉。重播或換一個迷宮會把迷宮放回來。外部題目面板時整個迷宮區塊移除，面板保留。controls="maze" 時按鈕跟著迷宮一起移除。</td><td>無</td></tr>
+          <tr><td><code>show-template</code><span class="ver v11">修改十</span></td><td>全部播放完畢（答案填入空格的動畫結束）後，顯示指定 id 的 &lt;template&gt; 內容，可寫 tpl-1 或 #tpl-1。內容插在 template 的正後方；重播或換迷宮時先收起。找不到時在主控台提示。</td><td>無</td></tr>
+          <tr><td><code>panel-class</code><span class="ver v8">修改七</span></td><td>內建題目區的額外 class，加在 .mq-panel 上，例如 p-3 bp-lnh-5，規則與外部面板的 extra-class 相同。有外部面板時內建題目區不顯示，此屬性不作用。可用 JS 隨時修改。</td><td>無</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <table class="attr">
+        <thead><tr><th>標籤／事件／方法</th><th>說明</th></tr></thead>
+        <tbody>
+          <tr><td><code>&lt;maze-quiz-panel for&gt;</code><span class="ver">修改一</span></td><td>外部題目面板，for 填迷宮的 id，可放在同一網頁任何位置。沒有對應面板時，迷宮維持內建左右版面。</td></tr>
+          <tr><td><code>&lt;maze-quiz-panel extra-class&gt;</code><span class="ver v7">修改六</span></td><td>額外的 class，加在內層棕色框 .mq-panel 上，以空白分隔，例如 p-3 bp-lnh-5。不需 !important 就能覆蓋預設的內距、字級、行距、字重、文字色、底色與圓角。.mq-panel 的字級等於題目字級（預設 2.25rem），所以 fs-*、bp-lnh-* 等 em 類別都以題目字級為準；標題與揭曉文字等比縮放（最小 .75rem 與 1rem），按鈕不受影響。可用 JS 隨時修改。</td></tr>
+          <tr><td><code>Ctrl+Shift+數字鍵盤 5</code><span class="ver">修改一</span></td><td>啟動畫面中露出最多的迷宮，播放中則忽略。</td></tr>
+          <tr><td><code>maze-solved</code></td><td>路徑抵達出口時觸發。</td></tr>
+          <tr><td><code>answer-revealed</code></td><td>答案填入空格時觸發，右下角的通知就是監聽這個事件。</td></tr>
+          <tr><td><code>template-shown</code><span class="ver v11">修改十</span></td><td>show-template 的內容顯示後觸發。</td></tr>
+          <tr><td><code>maze-removed</code><span class="ver v11">新增</span></td><td>remove-self 移除迷宮後觸發。</td></tr>
+          <tr><td><code>event.detail</code></td><td>含 question、answer、cols、rows、steps（路徑格數）。</td></tr>
+          <tr><td><code>play()</code></td><td>播放或重播目前的迷宮。</td></tr>
+          <tr><td><code>regenerate(autoPlay)</code></td><td>生成新迷宮，題庫模式下同時換題。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2>程式碼</h2>
+  <pre class="code"><span class="c">&lt;!-- 載入元件 --&gt;</span>
+<span class="t">&lt;script</span> <span class="a">src</span>=<span class="s">"maze-quiz.js"</span><span class="t">&gt;&lt;/script&gt;</span>
+
+<span class="c">&lt;!-- 單一題目，內建題目區 --&gt;</span>
+<span class="t">&lt;maze-quiz</span> <span class="a">question</span>=<span class="s">"I go _____ every day."</span> <span class="a">answer</span>=<span class="s">"jogging"</span> <span class="a">cols</span>=<span class="s">"10"</span> <span class="a">rows</span>=<span class="s">"12"</span><span class="t">&gt;&lt;/maze-quiz&gt;</span>
+
+<span class="c">&lt;!-- 外部面板、指定寬度、路徑漸層、按鈕放迷宮下方 --&gt;</span>
+<span class="t">&lt;maze-quiz</span> <span class="a">id</span>=<span class="s">"m4"</span> <span class="a">maze-width</span>=<span class="s">"420"</span> <span class="a">route-colors</span>=<span class="s">"#51DBCF,#FF91D7"</span> <span class="a">controls</span>=<span class="s">"maze"</span>
+           <span class="a">question</span>=<span class="s">"I usually _____ my homework after dinner."</span> <span class="a">answer</span>=<span class="s">"do"</span><span class="t">&gt;&lt;/maze-quiz&gt;</span>
+<span class="c">&lt;!-- 放在同一網頁任何位置 --&gt;</span>
+<span class="t">&lt;maze-quiz-panel</span> <span class="a">for</span>=<span class="s">"m4"</span><span class="t">&gt;&lt;/maze-quiz-panel&gt;</span>
+
+<span class="c">&lt;!-- 面板額外的 class：Bootstrap 與 bp-styles.css 都可以 --&gt;</span>
+<span class="t">&lt;maze-quiz-panel</span> <span class="a">for</span>=<span class="s">"m4"</span> <span class="a">extra-class</span>=<span class="s">"p-3 bp-lnh-5"</span><span class="t">&gt;&lt;/maze-quiz-panel&gt;</span>
+
+<span class="c">&lt;!-- 播放完畢後顯示 template 內容，顯示在 template 所在的位置 --&gt;</span>
+<span class="t">&lt;maze-quiz</span> <span class="a">show-template</span>=<span class="s">"tpl23"</span><span class="t">&gt;&lt;/maze-quiz&gt;</span>
+<span class="t">&lt;template</span> <span class="a">id</span>=<span class="s">"tpl23"</span><span class="t">&gt;</span>
+  <span class="t">&lt;div</span> <span class="a">class</span>=<span class="s">"explain-card"</span><span class="t">&gt;</span>...<span class="t">&lt;/div&gt;</span>
+<span class="t">&lt;/template&gt;</span>
+
+<span class="c">&lt;!-- 出口放大倍率 --&gt;</span>
+<span class="t">&lt;maze-quiz</span> <span class="a">exit-pulse</span>=<span class="s">"1.4"</span><span class="t">&gt;&lt;/maze-quiz&gt;</span>
+
+<span class="c">&lt;!-- 題目換行 --&gt;</span>
+<span class="t">&lt;maze-quiz</span> <span class="a">question</span>=<span class="s">"A: Why are you so tired?&lt;br&gt;B: I _____ up all night studying."</span> <span class="a">answer</span>=<span class="s">"stayed"</span><span class="t">&gt;&lt;/maze-quiz&gt;</span>
+
+<span class="c">&lt;!-- 內建題目區的額外 class --&gt;</span>
+<span class="t">&lt;maze-quiz</span> <span class="a">panel-class</span>=<span class="s">"p-3 bp-lnh-5"</span> <span class="a">question</span>=<span class="s">"..."</span> <span class="a">answer</span>=<span class="s">"..."</span><span class="t">&gt;&lt;/maze-quiz&gt;</span>
+
+<span class="c">&lt;!-- 固定每格大小 --&gt;</span>
+<span class="t">&lt;maze-quiz</span> <span class="a">cols</span>=<span class="s">"16"</span> <span class="a">rows</span>=<span class="s">"8"</span> <span class="a">cell-size</span>=<span class="s">"24"</span> <span class="a">route-colors</span>=<span class="s">"#E3D322,#FF2E63"</span><span class="t">&gt;&lt;/maze-quiz&gt;</span>
+
+<span class="c">&lt;!-- 自訂按鈕、跳過彩帶、開始前隱藏迷宮 --&gt;</span>
+<span class="t">&lt;maze-quiz</span> <span class="a">label-play</span>=<span class="s">"Start!"</span> <span class="a">play-size</span>=<span class="s">"lg"</span> <span class="a">confetti</span>=<span class="s">"false"</span> <span class="a">hide-until-play</span>
+           <span class="a">question</span>=<span class="s">"She is used to _____ up early."</span> <span class="a">answer</span>=<span class="s">"getting"</span><span class="t">&gt;&lt;/maze-quiz&gt;</span>
+
+<span class="c">&lt;!-- 三色漸層、自訂標題與揭曉文字 --&gt;</span>
+<span class="t">&lt;maze-quiz</span> <span class="a">route-colors</span>=<span class="s">"key,yellow,pink"</span> <span class="a">label-title</span>=<span class="s">"Unit 5 Grammar"</span> <span class="a">label-reveal</span>=<span class="s">"Correct answer: {answer}"</span><span class="t">&gt;&lt;/maze-quiz&gt;</span>
+
+<span class="c">&lt;!-- 不顯示標題與揭曉文字 --&gt;</span>
+<span class="t">&lt;maze-quiz</span> <span class="a">label-title</span>=<span class="s">""</span> <span class="a">show-reveal</span>=<span class="s">"false"</span><span class="t">&gt;&lt;/maze-quiz&gt;</span>
+
+<span class="c">&lt;!-- 揭曉文字的文字色與背景色 --&gt;</span>
+<span class="t">&lt;maze-quiz</span> <span class="a">reveal-color</span>=<span class="s">"background"</span> <span class="a">reveal-bg</span>=<span class="s">"yellow"</span><span class="t">&gt;&lt;/maze-quiz&gt;</span>
+
+<span class="c">&lt;!-- 入口與出口圖示、答案標籤樣式（網頁需自行引用 bootstrap-icons 的 CSS） --&gt;</span>
+<span class="t">&lt;link</span> <span class="a">rel</span>=<span class="s">"stylesheet"</span> <span class="a">href</span>=<span class="s">"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"</span><span class="t">&gt;</span>
+<span class="t">&lt;maze-quiz</span> <span class="a">entry-icon</span>=<span class="s">"person-walking"</span> <span class="a">exit-icon</span>=<span class="s">"flag-fill"</span>
+           <span class="a">chip-shape</span>=<span class="s">"rounded"</span> <span class="a">chip-bg</span>=<span class="s">"key"</span> <span class="a">chip-color</span>=<span class="s">"background"</span><span class="t">&gt;&lt;/maze-quiz&gt;</span>
+
+<span class="c">&lt;!-- 題庫 --&gt;</span>
+<span class="t">&lt;maze-quiz</span> <span class="a">cols</span>=<span class="s">"18"</span> <span class="a">rows</span>=<span class="s">"11"</span><span class="t">&gt;</span>
+  <span class="t">&lt;script</span> <span class="a">type</span>=<span class="s">"application/json"</span><span class="t">&gt;</span>
+    [{"q": "I go _____ every day.", "a": "jogging"},
+     {"q": "She has lived here _____ ten years.", "a": "for"}]
+  <span class="t">&lt;/script&gt;</span>
+<span class="t">&lt;/maze-quiz&gt;</span>
+
+<span class="c">// 監聽答案揭曉</span>
+document.addEventListener(<span class="s">'answer-revealed'</span>, e =&gt; console.log(e.detail.answer));</pre>
+
+  <hr class="divider">
+
+  <!-- ===================== 修改紀錄與程式碼對照 ===================== -->
+  <h2>修改紀錄與程式碼對照</h2>
+  <p class="note">修改一與修改二收錄在 1.0.0，修改三到修改五收錄在 1.1.0，修改六收錄在 1.2.0，修改七收錄在 1.3.0，修改八收錄在 1.4.0，修改九收錄在 1.5.0，修改十收錄在 1.6.0。每次修改都相容先前的寫法，不需改動既有頁面（唯一的例外是題目面板不再顯示迷宮尺寸與路徑格數）。</p>
+
+  <h3 style="color:#B484E8">修改一</h3>
+
+  <h3>1. 快捷鍵 Ctrl + Shift + 數字鍵盤 5</h3>
+  <p class="cmp-desc">以實體按鍵位置判斷，不論 NumLock 開關都能觸發；同頁多個迷宮時啟動露出面積最大的那一個。</p>
+  <div class="cmp">
+    <div><div class="cmp-head old">初版</div><pre class="code"><span class="c">// 只能按按鈕開始</span>
+this.$play.addEventListener('click', () =&gt; this.play());</pre></div>
+    <div><div class="cmp-head new">修改一</div><pre class="code"><span class="add">document.addEventListener('keydown', (e) =&gt; {
+  if (e.repeat || !e.ctrlKey || e.altKey || e.metaKey
+      || e.code !== 'Numpad5') return;
+  if (!e.shiftKey &amp;&amp; e.key !== 'Clear') return;
+  // 找出畫面中露出面積最大的迷宮
+  let best = null, bestArea = 0;
+  for (const m of INSTANCES) { ...計算可見面積... }
+  if (!best) return;
+  e.preventDefault();
+  best.play();
+});</span></pre></div>
+  </div>
+
+  <h3>2. 路徑雙色漸層 route-colors</h3>
+  <p class="cmp-desc">路徑會來回彎折，一般空間漸層會忽深忽淺，所以改為沿路徑長度切成 72 段插值上色，再用遮罩控制描繪進度。</p>
+  <div class="cmp">
+    <div><div class="cmp-head old">初版</div><pre class="code"><span class="c">&lt;!-- 單色路徑，直接對路徑做描繪動畫 --&gt;</span>
+<span class="del">&lt;path class="mq-route" d="..."
+      stroke="#51DBCF" .../&gt;</span>
+
+route.style.strokeDashoffset = L - len;</pre></div>
+    <div><div class="cmp-head new">修改一</div><pre class="code"><span class="add">&lt;mask id="mq-mask-1"&gt;
+  &lt;path class="mq-reveal" d="..." stroke="#FFFFFF" .../&gt;
+&lt;/mask&gt;
+&lt;g class="mq-route" mask="url(#mq-mask-1)"&gt;
+  &lt;path d="第 1 段" stroke="#51DBCF"/&gt;
+  ...
+  &lt;path d="第 72 段" stroke="#FF91D7"/&gt;
+&lt;/g&gt;</span>
+
+<span class="add">reveal.style.strokeDashoffset = L - len;</span></pre></div>
+  </div>
+
+  <h3>3. 外部題目面板 &lt;maze-quiz-panel&gt;</h3>
+  <p class="cmp-desc">題目區可拆到同一網頁任何位置；答案飛入時若空格不在畫面內，先平滑捲動過去。</p>
+  <div class="cmp">
+    <div><div class="cmp-head old">初版</div><pre class="code"><span class="c">&lt;!-- 題目區固定在迷宮右側 --&gt;</span>
+&lt;maze-quiz question="..." answer="..."&gt;&lt;/maze-quiz&gt;</pre></div>
+    <div><div class="cmp-head new">修改一</div><pre class="code">&lt;maze-quiz <span class="add">id="m4"</span> question="..." answer="..."&gt;&lt;/maze-quiz&gt;
+
+<span class="add">&lt;!-- 任何位置 --&gt;
+&lt;maze-quiz-panel for="m4"&gt;&lt;/maze-quiz-panel&gt;</span></pre></div>
+  </div>
+
+  <h3>4. 迷宮寬度 maze-width 與 cell-size，答案標籤與彩帶等比縮放</h3>
+  <p class="cmp-desc">以迷宮實際顯示尺寸計算縮放倍率（基準 560px，範圍 0.4 到 1.25 倍），套用到答案標籤字級、內距與彩帶大小；線條另設最細下限，迷宮很小時仍看得清楚。</p>
+  <div class="cmp">
+    <div><div class="cmp-head old">初版</div><pre class="code"><span class="c">/* 迷宮與題目區固定 3 比 2，高度上限 72vh */</span>
+maze-quiz .mq-stage{flex:3 1 0}
+maze-quiz .mq-svg{max-height:72vh}
+
+<span class="c">/* 答案標籤固定大小 */</span>
+.maze-quiz-chip{font-size:1.75rem;padding:8px 22px}</pre></div>
+    <div><div class="cmp-head new">修改一</div><pre class="code">&lt;maze-quiz <span class="add">maze-width="420"</span>&gt;
+&lt;maze-quiz <span class="add">cell-size="24"</span>&gt;
+
+<span class="add">this._k = clamp(迷宮顯示尺寸 / 560, 0.4, 1.25);
+chip.style.fontSize = (1.75 * k) + 'rem';
+chip.style.padding = `${8 * k}px ${22 * k}px`;
+Confetti.burst(x, y, { size: k });</span></pre></div>
+  </div>
+
+  <h3>5. 按鈕位置 controls</h3>
+  <div class="cmp">
+    <div><div class="cmp-head old">初版</div><pre class="code"><span class="c">&lt;!-- 按鈕固定在題目區 --&gt;</span></pre></div>
+    <div><div class="cmp-head new">修改一</div><pre class="code">&lt;maze-quiz <span class="add">controls="panel"</span>&gt;  <span class="c">預設</span>
+&lt;maze-quiz <span class="add">controls="maze"</span>&gt;   <span class="c">迷宮下方</span>
+&lt;maze-quiz <span class="add">controls="none"</span>&gt;   <span class="c">不顯示</span></pre></div>
+  </div>
+
+  <h3 style="color:#FFA987;margin-top:48px">修改二</h3>
+
+  <h3>6. 開始按鈕的文字與尺寸</h3>
+  <p class="cmp-desc">字級用 rem，內距用 px 並依字級等比放大；sm、md、lg、xl 分別是 0.875、1、1.25、1.5rem。</p>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改一</div><pre class="code"><span class="c">// 文字寫死，尺寸固定</span>
+this.$play.textContent = '開始解謎';
+<span class="c">/* .mq-btn{font-size:1rem;padding:10px 22px} */</span></pre></div>
+    <div><div class="cmp-head new">修改二</div><pre class="code">&lt;maze-quiz <span class="add">label-play="Start!" label-replay="Again" play-size="lg"</span>&gt;
+
+<span class="add">this.$play.style.fontSize = size + 'rem';
+this.$play.style.padding =
+  `${Math.round(10 * size)}px ${Math.round(22 * size)}px`;</span></pre></div>
+  </div>
+
+  <h3>7. 跳過噴彩帶 confetti</h3>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改一</div><pre class="code">Confetti.burst(p.x, p.y, { ... });</pre></div>
+    <div><div class="cmp-head new">修改二</div><pre class="code">&lt;maze-quiz <span class="add">confetti="false"</span>&gt;
+
+<span class="add">if (this._confettiOn()) {</span>
+  Confetti.burst(p.x, p.y, { ... });
+<span class="add">}</span></pre></div>
+  </div>
+
+  <h3>8. 開始前隱藏迷宮 hide-until-play</h3>
+  <p class="cmp-desc">隱藏時保留迷宮的版面大小，以遮罩取代，避免頁面跳動；按下開始後以入口為圓心展開迷宮，展開完成才開始描繪路徑。</p>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改一</div><pre class="code"><span class="c">// 迷宮一開始就顯示</span>
+begin();</pre></div>
+    <div><div class="cmp-head new">修改二</div><pre class="code">&lt;maze-quiz <span class="add">hide-until-play label-cover="準備好了嗎？"</span>&gt;
+
+<span class="add">if (this._concealed) this._later(run, this._unveil(), begin);
+else begin();
+
+this.$svg.animate([
+  { clipPath: 'circle(0% at 入口)' },
+  { clipPath: 'circle(150% at 入口)' }
+], { duration: 650 });</span></pre></div>
+  </div>
+
+  <h3 style="color:#5DBAE8;margin-top:48px">修改三</h3>
+
+  <h3>9. route-colors 解析修正，支援三個顏色</h3>
+  <p class="cmp-desc">原本只用半形逗號拆字串，再逐一比對 3 或 6 位色碼。全形逗號、空白分隔、CSS 色名、8 位色碼都會被丟掉，只剩一色或退回預設；rgb() 更會被逗號拆碎，其中的 219 之類數字還會被誤認為 3 位色碼。新版先統一分隔符號、保留括號內容，色碼以外的寫法交給瀏覽器解析，並把顏色平均分配在路徑上。</p>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改二</div><pre class="code"><span class="del">const raw = attr.split(',').map(parseHex).filter(Boolean);
+if (raw.length &gt;= 2) return [raw[0], raw[1]];
+if (raw.length === 1) return [raw[0], raw[0]];</span>
+
+stroke = <span class="del">mixHex(c1, c2, t)</span>;</pre></div>
+    <div><div class="cmp-head new">修改三</div><pre class="code"><span class="add">// "key，yellow pink"、"rgb(93, 186, 232) orange" 都可以
+const tokens = splitColors(attr);   // ，、；; 空白皆可分隔，括號內不拆
+const stops = tokens.map(parseColor).filter(Boolean).slice(0, 3);
+// parseColor：色票名稱 → 色碼 → 交給 canvas 解析 CSS 色名、rgb()、hsl()
+
+const colorAt = (t) =&gt; {
+  const x = t * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(x));
+  return mixHex(stops[i], stops[i + 1], x - i);
+};</span>
+stroke = <span class="add">colorAt(t)</span>;</pre></div>
+  </div>
+
+  <h3>10. 移除題目面板的迷宮尺寸文字</h3>
+  <p class="cmp-desc">面板不再顯示「迷宮 10 × 12，唯一路徑共 47 格」。事件的 detail 仍保留 cols、rows、steps，右下角通知照常可用。</p>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改二</div><pre class="code">&lt;div class="mq-status"&gt;&lt;/div&gt;
+<span class="del">&lt;div class="mq-meta"&gt;&lt;/div&gt;</span>
+
+<span class="del">this._setMeta(`迷宮 ${cols} × ${rows}，唯一路徑共 ${this._steps} 格`);</span></pre></div>
+    <div><div class="cmp-head new">修改三</div><pre class="code">&lt;div class="mq-status"&gt;&lt;/div&gt;</pre></div>
+  </div>
+
+  <h3>11. 自訂標題 label-title</h3>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改二</div><pre class="code"><span class="del">&lt;div class="mq-label"&gt;填空題&lt;/div&gt;</span></pre></div>
+    <div><div class="cmp-head new">修改三</div><pre class="code">&lt;maze-quiz <span class="add">label-title="Unit 5 Grammar"</span>&gt;
+&lt;maze-quiz <span class="add">label-title=""</span>&gt;  <span class="c">不顯示標題</span>
+
+<span class="add">const v = this.getAttribute('label-title');
+const text = v === null ? '填空題' : v.trim();
+this.$title.classList.toggle('is-empty', text === '');</span></pre></div>
+  </div>
+
+  <h3>12. 揭曉文字 label-reveal 與 show-reveal</h3>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改二</div><pre class="code"><span class="del">this._setStatus(`答案揭曉：${this._a}`);</span></pre></div>
+    <div><div class="cmp-head new">修改三</div><pre class="code">&lt;maze-quiz <span class="add">label-reveal="Correct answer: {answer}"</span>&gt;
+&lt;maze-quiz <span class="add">show-reveal="false"</span>&gt;
+
+<span class="add">_revealText() {
+  if (show-reveal === 'false') return '';
+  return this._label('label-reveal', '答案揭曉：{answer}')
+    .replace(/\{answer\}/g, this._a);
+}</span>
+this._setStatus(<span class="add">this._revealText()</span>);</pre></div>
+  </div>
+
+  <h3 style="color:#71CD76;margin-top:48px">修改四</h3>
+
+  <h3>13. 揭曉文字的文字色 reveal-color 與背景色 reveal-bg</h3>
+  <p class="cmp-desc">狀態文字會記錄目前是不是揭曉文字，只有揭曉時套用顏色；重播或換迷宮時自動恢復預設樣式。顏色解析與 route-colors 共用，同樣接受色票名稱與 CSS 色名。</p>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改三</div><pre class="code"><span class="c">/* 揭曉文字固定樣式 */</span>
+.mq-status{color:#C6C7BD}
+
+this._setStatus(this._revealText());</pre></div>
+    <div><div class="cmp-head new">修改四</div><pre class="code">&lt;maze-quiz <span class="add">reveal-color="background" reveal-bg="yellow"</span>&gt;
+
+<span class="add">.mq-status.has-bg{align-self:flex-start;padding:6px 16px;border-radius:8px}</span>
+
+this._setStatus(this._revealText(), <span class="add">true</span>);
+
+<span class="add">_paintStatus() {
+  const on = this._statusIsReveal &amp;&amp; this._statusText !== '';
+  el.style.color = on ? reveal-color : '';
+  el.style.backgroundColor = on ? reveal-bg : '';
+  el.classList.toggle('has-bg', !!bg);
+}</span></pre></div>
+  </div>
+
+  <h3 style="color:#DE8EC9;margin-top:48px">修改五</h3>
+
+  <h3>14. 入口與出口圖示 entry-icon、exit-icon</h3>
+  <p class="cmp-desc">圖示放在 SVG 的 foreignObject 裡，大小以迷宮座標計算，會跟著迷宮等比縮放。foreignObject 取圖示的兩倍範圍，出口脈動放大時不會被裁切。元件只輸出 &lt;i class="bi bi-名稱"&gt;，不載入任何圖示檔。</p>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改四</div><pre class="code">&lt;circle class="mq-in" r="8" fill="#71CD76"/&gt;
+&lt;circle class="mq-out" r="8" fill="#FF91D7"/&gt;</pre></div>
+    <div><div class="cmp-head new">修改五</div><pre class="code">&lt;maze-quiz <span class="add">entry-icon="person-walking" exit-icon="flag-fill"</span>&gt;
+
+<span class="add">&lt;foreignObject class="mq-out mq-mark-icon" ...&gt;
+  &lt;div class="mq-icon" style="color:#FF91D7"&gt;
+    &lt;i class="bi bi-flag-fill"&gt;&lt;/i&gt;
+  &lt;/div&gt;
+&lt;/foreignObject&gt;</span>
+<span class="c">&lt;!-- 未設定圖示時仍輸出原本的 circle --&gt;</span></pre></div>
+  </div>
+
+  <h3>15. 答案標籤形狀與顏色 chip-shape、chip-bg、chip-color</h3>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改四</div><pre class="code"><span class="c">/* 固定黃底膠囊 */</span>
+.maze-quiz-chip{border-radius:999px;background:#E3D322;color:#0C0D0C}</pre></div>
+    <div><div class="cmp-head new">修改五</div><pre class="code">&lt;maze-quiz <span class="add">chip-shape="rounded" chip-bg="key" chip-color="background"</span>&gt;
+
+<span class="add">if (shape === 'rounded') radius = Math.round(12 * k) + 'px';
+else if (shape === 'square') radius = '0px';
+else if (數字) radius = Math.round(數字 * k) + 'px';
+chip.style.backgroundColor = chip-bg;
+chip.style.color = chip-color;</span></pre></div>
+  </div>
+
+  <h3 style="color:#778CE1;margin-top:48px">修改六</h3>
+
+  <h3>16. 題目面板的 extra-class</h3>
+  <p class="cmp-desc">原本的字級寫死成 rem，只看 &lt;html&gt; 的字級，任何加在面板上的 fs-* 都不會影響題目；預設樣式的權重又高於一般類別，p-3、bp-lnh-5 這類沒有 !important 的類別也蓋不過去。修改六把可調整的屬性集中到 .mq-panel，並降低權重。</p>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改五</div><pre class="code"><span class="c">/* 權重 (0,1,1)，一般類別蓋不過 */</span>
+:is(maze-quiz,maze-quiz-panel) .mq-panel{
+  ... <span class="del">background:#3B2A20;padding:32px</span>}
+<span class="del">.mq-label{font-size:.875rem}
+.mq-question{font-size:2.25rem;line-height:1.6;font-weight:600;color:#DBEDD8}
+.mq-status{font-size:1.125rem}</span>
+
+<span class="c">// 樣式表加在 head 最後面</span>
+<span class="del">document.head.appendChild(s);</span>
+
+<span class="c">&lt;!-- class 只能加在外殼，碰不到棕色框 --&gt;</span>
+&lt;maze-quiz-panel for="m4"&gt;&lt;/maze-quiz-panel&gt;</pre></div>
+    <div><div class="cmp-head new">修改六</div><pre class="code"><span class="c">/* :where() 讓權重降為 (0,1,0)，同權重的類別排在後面就勝出 */</span>
+<span class="add">:where(maze-quiz,maze-quiz-panel) .mq-panel{
+  gap:24px;background:#3B2A20;border-radius:12px;padding:32px;
+  font-size:2.25rem;line-height:1.6;font-weight:600;color:#DBEDD8}
+.mq-label{font-size:max(.75rem, calc(.875em / 2.25));line-height:1.5}
+.mq-question{font-size:1em;line-height:inherit;font-weight:inherit;color:inherit}
+.mq-status{font-size:max(1rem, calc(1.125em / 2.25));line-height:1.5}
+.mq-btn{font-size:1rem;line-height:1.5}</span>
+
+<span class="c">// 樣式表插在 head 最前面，頁面上的 CSS 都排在它後面</span>
+<span class="add">document.head.prepend(s);</span>
+
+&lt;maze-quiz-panel for="m4" <span class="add">extra-class="p-3 bp-lnh-5"</span>&gt;&lt;/maze-quiz-panel&gt;
+<span class="add">static get observedAttributes() { return ['extra-class']; }
+_applyExtraClass() {
+  // 移除上次加入、這次沒有的類別，再加入新的
+}</span></pre></div>
+  </div>
+  <p class="cmp-desc">為什麼字級要放在 .mq-panel：bp-lnh-5 是 line-height:2.5em，em 在套用類別的元素上換算成固定長度後才往下繼承。字級若留在題目上，2.5em 會用面板的 1rem 算成 40px，36px 的題目行距反而變擠。現在 .mq-panel 的字級就是題目字級，2.5em 會正確算成題目字級的 2.5 倍。標題、揭曉文字與按鈕各自設定行距，不會繼承到過大的行距。</p>
+
+  <h3 style="color:#E3D322;margin-top:48px">修改七</h3>
+
+  <h3>17. 內建題目區的 panel-class</h3>
+  <p class="cmp-desc">修改六只有外部面板能加類別，內建題目區要另寫 CSS。修改七在 &lt;maze-quiz&gt; 新增 panel-class，與 extra-class 共用同一個同步函式。不沿用 extra-class 這個名稱，避免誤以為類別加在整個元件上。</p>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改六</div><pre class="code"><span class="c">/* 內建題目區只能用 CSS 指定 */</span>
+#m19 .mq-panel{padding:1rem;line-height:2.5em}
+
+&lt;maze-quiz id="m19" ...&gt;&lt;/maze-quiz&gt;</pre></div>
+    <div><div class="cmp-head new">修改七</div><pre class="code">&lt;maze-quiz id="m19" <span class="add">panel-class="p-3 bp-lnh-5"</span> ...&gt;&lt;/maze-quiz&gt;
+
+<span class="add">function syncClasses(el, prev, value) {
+  const next = (value || '').split(/\s+/).filter(t =&gt; t &amp;&amp; t !== 'mq-panel');
+  for (const t of prev || []) if (!next.includes(t)) el.classList.remove(t);
+  for (const t of next) el.classList.add(t);
+  return next;
+}
+_applyPanelClass() {
+  this._panelClasses = syncClasses(this.$innerPanel, this._panelClasses,
+                                   this.getAttribute('panel-class'));
+}</span></pre></div>
+  </div>
+
+  <h3 style="color:#71CD76;margin-top:48px">修改八</h3>
+
+  <h3>18. question 支援 &lt;br&gt; 換行</h3>
+  <p class="cmp-desc">題目原本整段當文字節點，&lt;br&gt; 會原樣顯示。修改八把空格前後的文字依 &lt;br&gt; 切開，中間插入真正的 &lt;br&gt; 元素；仍然不使用 innerHTML，所以題目裡的其他標籤只會當作文字，不會被執行。</p>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改七</div><pre class="code">this.$question.append(<span class="del">document.createTextNode(before)</span>);
+this.$question.append(blank, <span class="del">document.createTextNode(after)</span>);
+
+<span class="c">// 畫面顯示：A: Why are you so tired?&lt;br&gt;B: I ____ ...</span></pre></div>
+    <div><div class="cmp-head new">修改八</div><pre class="code"><span class="add">function appendWithBreaks(el, text) {
+  text.split(/&lt;br\s*\/?&gt;/i).forEach((part, i) =&gt; {
+    if (i) el.append(document.createElement('br'));
+    if (part) el.append(document.createTextNode(part));
+  });
+}</span>
+<span class="add">appendWithBreaks(this.$question, before);</span>
+this.$question.append(blank);
+<span class="add">appendWithBreaks(this.$question, after);</span></pre></div>
+  </div>
+
+  <h3 style="color:#FF91D7;margin-top:48px">修改九</h3>
+
+  <h3>19. 出口放大倍率 exit-pulse</h3>
+  <p class="cmp-desc">倍率原本寫死在 @keyframes。修改九改用 CSS 變數 --mq-pulse，寫在迷宮的 svg 上，不影響元件外殼的樣式。圖示出口的 foreignObject 原本固定是圖示的兩倍大，現在取「兩倍」與「倍率」較大的一個。</p>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改八</div><pre class="code">@keyframes mq-pulse{50%{transform:<span class="del">scale(1.9)</span>}}
+
+<span class="c">// foreignObject 固定兩倍大</span>
+el.setAttribute('width', <span class="del">icon * 2</span>);</pre></div>
+    <div><div class="cmp-head new">修改九</div><pre class="code">&lt;maze-quiz <span class="add">exit-pulse="1.4"</span>&gt;
+
+@keyframes mq-pulse{50%{transform:<span class="add">scale(var(--mq-pulse,1.9))</span>}}
+
+<span class="add">const pulse = clamp(parseFloat(exit-pulse), 1, 4) || 1.9;
+this.$svg.style.setProperty('--mq-pulse', pulse);
+const half = icon * Math.max(2, pulse) / 2;</span>
+el.setAttribute('width', <span class="add">half * 2</span>);</pre></div>
+  </div>
+
+  <h3 style="color:#5DBAE8;margin-top:48px">新增：remove-self</h3>
+
+  <h3>21. 播放完畢後移除左側迷宮：remove-self</h3>
+  <p class="cmp-desc">答案填入空格的動畫結束後，再等 remove-self 指定的毫秒數，迷宮區淡出縮小，接著加上 is-removed 隱藏，題目區自動撐滿。重播與換迷宮先把迷宮放回來。</p>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改十</div><pre class="code">this._emit('answer-revealed');
+if (this.hasAttribute('show-template')) this._later(run, 450, () =&gt; this._showTemplate());
+<span class="c">// 迷宮一直留在畫面上</span></pre></div>
+    <div><div class="cmp-head new">新增</div><pre class="code">&lt;maze-quiz <span class="add">remove-self="1500"</span>&gt;
+
+this._emit('answer-revealed');
+if (this.hasAttribute('show-template')) this._later(run, 450, () =&gt; this._showTemplate());
+<span class="add">const wait = this._removeDelay();
+if (wait) this._later(run, 450 + wait, () =&gt; this._removeMaze(run));
+
+play() {
+  this._cancel();
+  this._restoreMaze();   // 重播時先把迷宮放回來
+  …
+}</span></pre></div>
+  </div>
+
+  <h3 style="color:#5DBAE8;margin-top:48px">修改十</h3>
+
+  <h3>20. 播放完畢後顯示 &lt;template&gt;：show-template</h3>
+  <p class="cmp-desc">答案填入空格後再等 .45 秒的填入動畫，才複製 template 的內容插在 template 正後方，並觸發 template-shown 事件。不包額外的容器，元件記住插入的節點，重播、換迷宮或改屬性時逐一移除。</p>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改九</div><pre class="code">this._emit('answer-revealed');
+<span class="c">// 播放到此結束，沒有後續內容</span></pre></div>
+    <div><div class="cmp-head new">修改十</div><pre class="code">&lt;maze-quiz <span class="add">show-template="tpl23"</span>&gt;
+
+this._emit('answer-revealed');
+<span class="add">this._later(run, 450, () =&gt; this._showTemplate());
+
+_showTemplate() {
+  const tpl = document.getElementById(id);
+  const frag = tpl.content.cloneNode(true);
+  this._tplNodes = [...frag.childNodes];
+  tpl.after(frag);
+  this._emit('template-shown');
+}
+_resetReveal() { this._hideTemplate(); ... }</span></pre></div>
+  </div>
+
+  <!-- ===================== 範例六的面板 ===================== -->
+  <div class="far-panel">
+    <h3 style="margin-top:0">範例六的題目面板放在這裡</h3>
+    <p class="note">在範例六按下開始後，答案會在出口跳出，頁面自動捲到這裡再飛進空格。</p>
+    <maze-quiz-panel for="m6"></maze-quiz-panel>
+  </div>
+</div>
+
+<div class="log-area" id="logArea"></div>
+
+<script src="maze-quiz.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // 範例十八：切換面板的 extra-class
+  const p18 = document.getElementById('p18');
+  const switchNow = document.getElementById('switchNow');
+  document.getElementById('switchRow').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-cls]');
+    if (!btn) return;
+    p18.setAttribute('extra-class', btn.dataset.cls);
+    switchNow.textContent = 'extra-class="' + btn.dataset.cls + '"';
+    document.querySelectorAll('#switchRow .btn').forEach(b => b.classList.toggle('active', b === btn));
+  });
+
+  // 範例十九：切換內建題目區的 panel-class
+  const m19 = document.getElementById('m19');
+  const switchNow19 = document.getElementById('switchNow19');
+  document.getElementById('switchRow19').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-cls]');
+    if (!btn) return;
+    m19.setAttribute('panel-class', btn.dataset.cls);
+    switchNow19.textContent = 'panel-class="' + btn.dataset.cls + '"';
+    document.querySelectorAll('#switchRow19 .btn').forEach(b => b.classList.toggle('active', b === btn));
+  });
+
+  // 以 Bootstrap alert 顯示揭曉通知，不使用 alert()
+  const logArea = document.getElementById('logArea');
+  document.addEventListener('answer-revealed', (e) => {
+    const d = e.detail;
+    const box = document.createElement('div');
+    box.className = 'alert alert-dismissible fade show';
+    box.setAttribute('role', 'alert');
+    box.innerHTML = '答案揭曉：<strong></strong><br>迷宮 ' + d.cols + ' × ' + d.rows + '，路徑 ' + d.steps + ' 格'
+      + '<button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="關閉"></button>';
+    box.querySelector('strong').textContent = d.answer;
+    logArea.appendChild(box);
+    while (logArea.children.length > 3) logArea.firstElementChild.remove();
+    setTimeout(() => {
+      if (!box.isConnected) return;
+      if (window.bootstrap) bootstrap.Alert.getOrCreateInstance(box).close(); else box.remove();
+    }, 6000);
+  });
+</script>
+</body>
+</html>

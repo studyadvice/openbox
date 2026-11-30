@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-playlist 範例</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+<style>
+  :root {
+    --bg: #0C0D0C; --alt: #2D2D2D; --shell: #C6C7BD; --vanilla: #DBEDD8; --yellow: #E3D322; --blue: #5DBAE8;
+    --gray: #86877F; --line: #3B3C3A; --key: #51DBCF; --green: #71CD76; --violet: #B484E8;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { background: var(--bg); color: var(--shell); }
+  body { font-family: "微軟正黑體", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; font-size: 1rem; margin: 0; min-width: 1280px; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 38px 80px 38px; }
+  h1 { color: var(--vanilla); font-size: 2rem; font-weight: 700; margin: 0 0 8px 0; }
+  .lead-note { color: var(--gray); margin: 0 0 28px 0; line-height: 1.7; }
+  .lead-note code, .demo .desc code { color: var(--yellow); background: var(--bg); }
+  .lead-note a { color: var(--key); }
+  .demo { border: 1px solid var(--line); border-radius: 10px; padding: 22px; margin: 0 0 28px 0; background: #121312; }
+  .demo h2 { font-size: 1.35rem; color: var(--blue); margin: 0 0 6px 0; }
+  .demo .desc { font-size: 0.95rem; margin: 0 0 16px 0; line-height: 1.7; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: 22px; align-items: start; }
+  .pair-label { font-size: 0.8rem; color: var(--gray); letter-spacing: 0.05em; margin: 0 0 8px 0; }
+  pre.code { margin: 0; padding: 16px; border-radius: 8px; background: #1A1B1A; color: var(--vanilla);
+             font-size: 0.82rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; max-height: 780px; overflow: auto; }
+  pre.code code { color: var(--vanilla); background: #1A1B1A; }
+  .stage { border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+  .btns { display: flex; gap: 8px; margin: 0 0 12px 0; }
+  .btns button { background: var(--bg); border: 1px solid var(--key); color: var(--key); border-radius: 6px; padding: 5px 16px; font-size: 0.9rem; cursor: pointer; font-family: inherit; }
+  .btns button:hover { background: var(--key); color: var(--bg); }
+  .alert-zone { position: fixed; top: 16px; right: 16px; z-index: 2000; width: 360px; }
+  .alert-zone .alert { background: #1B1C1B; color: var(--vanilla); border: 1px solid var(--blue); font-size: 0.9rem; margin: 0 0 8px 0; }
+</style>
+</head>
+<body>
+<div class="alert-zone" id="alert-zone"></div>
+<div class="page">
+  <h1>ui-playlist：播放清單與同步逐字稿</h1>
+  <p class="lead-note">左側播放清單，中間封面、波形與播放控制，右側逐字稿跟著播放進度亮起並自動捲動。寫了 <code>src</code> 就播放真的音檔；沒有 <code>src</code> 時用內建的模擬時鐘依時間戳播放，所以範例 1 到 5 不需要音檔也能看到同步效果，範例 6 使用真的音檔。點句子跳到那一句，點波形或波形下的刻度跳到那個時間。對話內容都是原創的練習材料。每個範例的「畫面」與「程式碼」由同一段原始碼產生。完整說明見 <a href="README.md">README</a>。</p>
+
+  <section class="demo" data-demo>
+    <h2>範例 1：聽力 Section 1，關鍵字、同義替換與答案標示</h2>
+    <p class="desc"><code>theme="exam"</code> 一次換上考試風格的配色、圖示與英文介面。<code>&lt;pl-key&gt;</code> 標出關鍵字，句子播放到時加上底線；<code>&lt;pl-note&gt;</code> 在字旁邊加註同義替換；<code>&lt;pl-gap&gt;</code> 在一般模式直接標出答案。<code>speaker</code> 會自動配色。按中間的播放鍵開始。</p>
+    <div class="btns"><button type="button" data-reset="#ex-exam">回到開頭</button></div>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-playlist id="ex-exam" theme="exam">
+  <pl-track title="Section 1 · Part A" artist="Booking a cottage" badge="Q1–5" duration="0:38">
+    <pl-line at="0:00" speaker="Agent">Good morning, Lakeside Holidays. How can I help?</pl-line>
+    <pl-line at="0:03" speaker="Caller">Hi, I'd like to <pl-key>book</pl-key> a cottage for the last week of <pl-gap answer="August">August</pl-gap>.</pl-line>
+    <pl-line at="0:08" speaker="Agent">Certainly. How many people will be <pl-note text="staying">in the group</pl-note>?</pl-line>
+    <pl-line at="0:12" speaker="Caller">There'll be <pl-gap answer="five|5">five</pl-gap> of us, including two children.</pl-line>
+    <pl-line at="0:16" speaker="Agent">And could I take your surname, please?</pl-line>
+    <pl-line at="0:19" speaker="Caller">It's <pl-gap answer="Marlowe">Marlowe</pl-gap>, M-A-R-L-O-W-E.</pl-line>
+    <pl-line at="0:25" speaker="Agent">Lovely. Would you prefer a cottage <pl-note text="close to">near</pl-note> the lake?</pl-line>
+    <pl-line at="0:29" speaker="Caller">Yes, and one that <pl-key>allows dogs</pl-key>, if possible.</pl-line>
+    <pl-line at="0:33" speaker="Agent">No problem. The <pl-gap answer="Willow">Willow</pl-gap> Cottage would suit you.</pl-line>
+  </pl-track>
+  <pl-track title="Section 1 · Part B" artist="Prices and payment" badge="Q6–10" duration="0:26">
+    <pl-line at="0:00" speaker="Agent">The price for the week is <pl-gap answer="£680|680">£680</pl-gap>.</pl-line>
+    <pl-line at="0:05" speaker="Caller">Does that <pl-note text="cover">include</pl-note> cleaning?</pl-line>
+    <pl-line at="0:08" speaker="Agent">Yes, but <pl-key>towels</pl-key> are extra, about nine pounds each.</pl-line>
+    <pl-line at="0:13" speaker="Caller">Fine. Can I pay the <pl-gap answer="deposit">deposit</pl-gap> by card?</pl-line>
+    <pl-line at="0:18" speaker="Agent">Of course. I'll send a confirmation by email today.</pl-line>
+  </pl-track>
+</ui-playlist>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 2：填空練習與盲聽</h2>
+    <p class="desc"><code>mode="practice"</code> 讓 <code>&lt;pl-gap&gt;</code> 變成填空格，逐字稿標題列出現「檢查答案」。<code>answer</code> 可以用 <code>|</code> 寫多個可接受的答案，大小寫、前後空白與句尾標點不影響判斷。<code>blind</code> 先用遮罩蓋住逐字稿，聽完再按「顯示逐字稿」。<code>show-time="false"</code> 拿掉時間戳。</p>
+    <div class="btns"><button type="button" data-reset="#ex-practice">清除重做</button></div>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-playlist id="ex-practice" mode="practice" blind show-time="false" app-name="聽力練習室">
+  <pl-track title="圖書館辦證" artist="Section 1 練習" duration="0:30">
+    <pl-line at="0:00" speaker="Staff">Welcome to Northgate Library. Are you joining today?</pl-line>
+    <pl-line at="0:05" speaker="Student">Yes. I need a card for the <pl-gap answer="reading room">reading room</pl-gap>.</pl-line>
+    <pl-line at="0:09" speaker="Staff">The card costs <pl-gap answer="£12|12 pounds|twelve pounds">£12</pl-gap> for students.</pl-line>
+    <pl-line at="0:13" speaker="Student">Can I borrow <pl-gap answer="DVDs">DVDs</pl-gap> as well?</pl-line>
+    <pl-line at="0:18" speaker="Staff">Yes, for up to <pl-gap answer="seven days|7 days">seven days</pl-gap>.</pl-line>
+    <pl-line at="0:23" speaker="Student">Great. And when do you close on Saturdays?</pl-line>
+    <pl-line at="0:26" speaker="Staff">At <pl-gap answer="5.30|5:30|half past five">5.30</pl-gap>.</pl-line>
+  </pl-track>
+</ui-playlist>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 3：Podcast 播放清單，自動播下一集</h2>
+    <p class="desc"><code>theme="podcast"</code>。三集依序播放，播完一集自動接下一集（<code>auto-next</code> 預設開啟）。<code>speeds</code> 自訂速度選項，<code>rate</code> 是起始速度，<code>skip</code> 是前後跳幾秒。每一集可以用 <code>icon</code>、<code>color</code>、<code>badge</code> 自訂。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-playlist theme="podcast" speeds="0.8|1|1.2|1.5|2" rate="1.2" skip="10" hide-search user="Nelson">
+  <pl-track title="Why we procrastinate" artist="Mind Matters · Ep. 12" icon="bi-hourglass-split" duration="0:22">
+    <pl-line at="0:00" speaker="Host">Today we're asking a simple question: why do we put things off?</pl-line>
+    <pl-line at="0:06" speaker="Guest">Mostly, it's about <pl-key>managing emotions</pl-key>, not managing time.</pl-line>
+    <pl-line at="0:12" speaker="Host">So a to-do list alone won't <pl-note text="solve">fix</pl-note> it?</pl-line>
+    <pl-line at="0:17" speaker="Guest">Not on its own. You need to make starting feel easier.</pl-line>
+  </pl-track>
+  <pl-track title="The two-minute rule" artist="Mind Matters · Ep. 13" icon="bi-stopwatch" color="salmon" badge="New" duration="0:18">
+    <pl-line at="0:00" speaker="Host">If a task takes less than two minutes, do it now.</pl-line>
+    <pl-line at="0:06" speaker="Guest">It sounds small, but it <pl-note text="reduces">cuts down</pl-note> mental clutter.</pl-line>
+    <pl-line at="0:12" speaker="Host">Tiny wins really do add up.</pl-line>
+  </pl-track>
+  <pl-track title="Sleep and memory" artist="Mind Matters · Ep. 15" icon="bi-moon-stars" color="dreamy" duration="0:16">
+    <pl-line at="0:00" speaker="Host">What happens to new words while we sleep?</pl-line>
+    <pl-line at="0:05" speaker="Guest">The brain <pl-key>replays</pl-key> them and stores them more firmly.</pl-line>
+  </pl-track>
+</ui-playlist>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 4：單一講座，單句重播，播完顯示下一步</h2>
+    <p class="desc"><code>theme="lecture"</code>，<code>hide-list</code> 拿掉播放清單，<code>transcript-width</code> 加寬逐字稿。<code>loop-line</code> 一開始就開著單句重播：點任何一句，那一句會一直重複，適合跟讀。<code>trigger="click"</code> 點畫面開始。整個清單播完時，<code>reveal-targets</code> 顯示頁面上的下一步。</p>
+    <div class="btns"><button type="button" data-reset="#ex-lecture">回到開頭</button></div>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-playlist id="ex-lecture" theme="lecture" hide-list transcript-width="560" loop-line
+             trigger="click" reveal-targets="lecture-next" canvas-height="560">
+  <pl-track title="Urban heat islands" artist="Environmental Studies · Week 3" duration="0:28">
+    <pl-line at="0:00" speaker="Lecturer">Cities are often several degrees warmer than the countryside around them.</pl-line>
+    <pl-line at="0:06" speaker="Lecturer">This is known as the <pl-key>urban heat island</pl-key> effect.</pl-line>
+    <pl-line at="0:11" speaker="Lecturer">Dark surfaces such as roads <pl-note text="absorb">soak up</pl-note> heat during the day.</pl-line>
+    <pl-line at="0:17" speaker="Lecturer">At night, that heat is slowly released back into the air.</pl-line>
+    <pl-line at="0:22" speaker="Lecturer">Green roofs are one way to <pl-note text="reduce">bring down</pl-note> the temperature.</pl-line>
+  </pl-track>
+</ui-playlist>
+<div id="lecture-next" class="alert alert-info" hidden>下一步：用三句話摘要這段講座的重點。</div>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 5：六種主題與自訂配色</h2>
+    <p class="desc"><code>theme</code> 有 <code>default</code>、<code>podcast</code>、<code>lecture</code>、<code>radio</code>、<code>exam</code>、<code>music</code>。這裡用 <code>radio</code>，再用 <code>accent</code> 與 <code>app-name</code> 覆寫，<code>ui-lang="zh"</code> 換成中文介面，<code>show-speaker="false"</code> 不顯示說話者。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-playlist theme="radio" accent="urgent" app-name="晨間英語廣播" ui-lang="zh" show-speaker="false" list-width="260">
+  <pl-track title="Traffic update" artist="Morning Show" duration="0:15">
+    <pl-line at="0:00">Good morning! Traffic is heavy on the ring road this morning.</pl-line>
+    <pl-line at="0:06">If you can, take the <pl-key>riverside route</pl-key> instead.</pl-line>
+  </pl-track>
+  <pl-track title="Weather" artist="Morning Show" duration="0:12">
+    <pl-line at="0:00">Expect light showers before lunch, clearing by the afternoon.</pl-line>
+  </pl-track>
+  <pl-track title="Local events" artist="Morning Show" duration="0:15">
+    <pl-line at="0:00">The food market opens at nine in Station Square.</pl-line>
+  </pl-track>
+</ui-playlist>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 6：使用真的音檔</h2>
+    <p class="desc">寫了 <code>src</code> 就播放真的音檔，長度自動從音檔讀取。這裡用一段 12 秒的測試音，每一句開頭會有一聲短嗶，可以聽出逐字稿和聲音是同步的。調整速度時，音檔的播放速度也會一起改變。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-playlist id="ex-audio" theme="music" hide-list canvas-height="520" transcript-width="480">
+  <pl-track src="demo-tone.wav" title="Sync test" artist="One beep at the start of each line">
+    <pl-line at="0.5">First line: the beep you hear marks this sentence.</pl-line>
+    <pl-line at="3">Second line starts at three seconds.</pl-line>
+    <pl-line at="6">Third line starts at six seconds.</pl-line>
+    <pl-line at="9">Last line starts at nine seconds.</pl-line>
+  </pl-track>
+</ui-playlist>
+    </script>
+  </section>
+</div>
+
+<script>
+/* 由同一段原始碼同時產生實例與程式碼，確保範例與程式碼一致 */
+(() => {
+  const dedent = s => {
+    const lines = s.replace(/^\n+|\s+$/g, '').split('\n');
+    const ind = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^\s*/)[0].length));
+    return lines.map(l => l.slice(ind)).join('\n');
+  };
+  document.querySelectorAll('[data-demo]').forEach(sec => {
+    const src = dedent(sec.querySelector('script.demo-src').textContent);
+    sec.querySelector('pre.code code').textContent = src;
+    sec.querySelector('.stage').insertAdjacentHTML('beforeend', src);
+  });
+})();
+
+document.addEventListener('click', e => {
+  const z = e.target.closest('[data-reset]');
+  if (z) document.querySelector(z.dataset.reset).reset();
+});
+
+/* 事件用 Bootstrap alert 提示 */
+const note = text => {
+  const zone = document.getElementById('alert-zone');
+  const box = document.createElement('div');
+  box.className = 'alert alert-dismissible fade show';
+  box.innerHTML = '<span></span><button type="button" class="btn-close btn-close-white"></button>';
+  box.firstChild.textContent = text;
+  box.querySelector('.btn-close').addEventListener('click', () => box.remove());
+  zone.appendChild(box);
+  setTimeout(() => box.remove(), 3500);
+};
+document.addEventListener('ui-playlist:check', e => note('#' + e.target.id + ' 批改結果：' + e.detail.score + ' / ' + e.detail.total));
+document.addEventListener('ui-playlist:done', e => { if (e.target.id) note('#' + e.target.id + ' 整個清單播完了'); });
+</script>
+<script src="ui-playlist.js"></script>
+</body>
+</html>

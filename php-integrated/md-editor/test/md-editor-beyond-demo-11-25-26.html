@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>md-editor 留言測試頁</title>
+<style>
+  body { margin: 0; background: #0C0D0C; color: #C6C7BD; font-family: system-ui, "Noto Sans TC", sans-serif; font-size: 1rem; line-height: 1.7; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 38px 120px 38px; }
+  h1 { color: #5DBAE8; font-size: 1.8rem; margin: 0 0 8px 0; }
+  .lead-note { color: #86877F; margin: 0 0 18px 0; }
+  .links { display: flex; gap: 10px; margin: 0 0 32px 0; }
+  .links a { color: #0C0D0C; background: #51DBCF; border-radius: 6px; padding: 5px 16px; text-decoration: none; font-weight: 700; }
+  .layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; align-items: start; }
+  .sec { margin: 0 0 38px 0; }
+  .sec h2 { color: #E3D322; font-size: 1.3rem; margin: 0 0 6px 0; border-bottom: 1px solid #2D2D2D; padding: 0 0 8px 0; }
+  .desc { color: #86877F; font-size: 0.95rem; margin: 0 0 12px 0; }
+  pre { background: #2D2D2D; color: #DBEDD8; border-radius: 8px; padding: 16px; margin: 12px 0 0 0; font-size: 0.8rem; line-height: 1.6; white-space: pre-wrap; }
+  code { color: #FF91D7; }
+  .blank { border: 1px dashed #EF6661; border-radius: 8px; padding: 12px 18px; min-height: 88px; }
+  .side { position: sticky; top: 18px; }
+  .side h3 { color: #B484E8; font-size: 1.1rem; margin: 0 0 8px 0; }
+  #log { max-height: 680px; overflow: auto; }
+  #log .item { margin: 0 0 8px 0; padding: 8px 12px; font-size: 0.85rem; border-radius: 6px; border: 1px solid; }
+  #log .ok { background: #1F2E20; border-color: #71CD76; color: #DBEDD8; }
+  #log .bad { background: #3A1D1C; border-color: #EF6661; color: #DBEDD8; }
+  #log .warn { background: #33300F; border-color: #E3D322; color: #DBEDD8; }
+  #log .info { background: #161716; border-color: #2D2D2D; color: #86877F; }
+  table.attrs { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  table.attrs th, table.attrs td { border: 1px solid #2D2D2D; padding: 8px 12px; text-align: left; vertical-align: top; }
+  table.attrs th { background: #2D2D2D; color: #DBEDD8; }
+  table.attrs td:first-child { color: #51DBCF; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>md-editor 留言測試頁</h1>
+  <p class="lead-note">這一頁要放在有 PHP 的伺服器上開啟。先到 install.php 建立資料表，再回來留言；右邊會即時顯示每次送出的結果，「留言紀錄」頁可以看到實際寫入的資料。送出成功才會清空輸入框；失敗時內容留著。輸入的內容會自動存成草稿，重新整理後還在。同一個訪客 10 秒內只能送一篇。</p>
+  <nav class="links">
+    <a href="../install.php" target="_blank">install.php 建立資料表</a>
+    <a href="records.php" target="_blank">留言紀錄</a>
+  </nav>
+
+  <div class="layout">
+    <div>
+      <section class="sec">
+        <h2>1. 只送留言</h2>
+        <p class="desc">寫了 <code>send-url</code> 和 <code>topic</code>，md-editor 就會把留言送到後端。沒有回覆欄位，暱稱用 md-editor 本來的 <code>name</code>。</p>
+        <md-editor topic="demo-basic" send-url="../receive.php" name="訪客" rows="3" label-submit="留言給老師"
+                   placeholder="想對老師說什麼？"></md-editor>
+        <pre>&lt;md-editor topic="demo-basic" send-url="../receive.php" name="訪客" rows="3"
+           label-submit="留言給老師" placeholder="想對老師說什麼？"&gt;&lt;/md-editor&gt;</pre>
+      </section>
+
+      <section class="sec">
+        <h2>2. 回覆欄位（reply）</h2>
+        <p class="desc">加上 <code>reply</code>：出現暱稱欄位與「需要回覆」勾選框。勾選後才出現電郵欄位，而且電郵必填。暱稱與電郵會記住，下次自動填好。</p>
+        <md-editor topic="demo-reply" send-url="../receive.php" reply rows="5" label-submit="送出"
+                   placeholder-nickname="你的暱稱" placeholder-email="name@example.com"></md-editor>
+        <pre>&lt;md-editor topic="demo-reply" send-url="../receive.php" reply rows="5" label-submit="送出"
+           placeholder-nickname="你的暱稱" placeholder-email="name@example.com"&gt;&lt;/md-editor&gt;</pre>
+      </section>
+
+      <section class="sec">
+        <h2>3. 外觀調整</h2>
+        <p class="desc">回覆欄位先沿用 md-editor 的 <code>width</code>、<code>font-size</code>、<code>accent</code>、<code>border-color</code>；要和編輯器不一樣時，用 <code>reply-</code> 開頭的屬性。這裡欄位改成上下排列、放在送出按鈕之前，暱稱必填。</p>
+        <md-editor topic="demo-style" send-url="../receive.php" reply nickname-required rows="3"
+                   width="760" font-size="1.05" accent="yellow" border-color="indigo" label-submit="送出留言"
+                   reply-border="2 solid pink" reply-accent="pink" reply-bg="#161716"
+                   reply-padding="10 16" reply-gap="16" reply-radius="8"
+                   reply-layout="stack" reply-position="bottom"
+                   label-nickname="怎麼稱呼你" label-reply="請老師回信給我" reply-note="老師只會用這個信箱回覆你。"></md-editor>
+        <pre>&lt;md-editor topic="demo-style" send-url="../receive.php" reply nickname-required rows="3"
+           width="760" font-size="1.05" accent="yellow" border-color="indigo" label-submit="送出留言"
+           reply-border="2 solid pink" reply-accent="pink" reply-bg="#161716"
+           reply-padding="10 16" reply-gap="16" reply-radius="8"
+           reply-layout="stack" reply-position="bottom"
+           label-nickname="怎麼稱呼你" label-reply="請老師回信給我"
+           reply-note="老師只會用這個信箱回覆你。"&gt;&lt;/md-editor&gt;</pre>
+      </section>
+
+      <section class="sec">
+        <h2>4. 違反規則：整個 md-editor 不顯示</h2>
+        <p class="desc">第一個寫了 <code>reply</code> 卻沒有 <code>send-url</code>；第二個沒有 <code>topic</code>；第三個的 <code>reply-layout</code> 拼錯。三個都不顯示，紅字錯誤印在主控台，也會顯示在右邊。</p>
+        <div class="blank">
+          <md-editor reply rows="2"></md-editor>
+          <md-editor send-url="../receive.php" rows="2"></md-editor>
+          <md-editor topic="demo-bad" send-url="../receive.php" reply reply-layout="grid" rows="2"></md-editor>
+        </div>
+        <pre>&lt;md-editor reply&gt;&lt;/md-editor&gt;                                        沒有 send-url
+&lt;md-editor send-url="../receive.php"&gt;&lt;/md-editor&gt;                     沒有 topic
+&lt;md-editor topic="demo-bad" send-url="../receive.php" reply reply-layout="grid"&gt;&lt;/md-editor&gt;</pre>
+      </section>
+
+      <section class="sec">
+        <h2>屬性</h2>
+        <table class="attrs">
+          <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+          <tr><td>send-url</td><td>全域設定</td><td>接收端網址；省略時用 <code>window.MdEditorBeyondConfig.sendUrl</code>。</td></tr>
+          <tr><td>topic</td><td>必填</td><td>留言屬於哪一課、哪一段，最長 100 個字。</td></tr>
+          <tr><td>draft</td><td>開</td><td>草稿自動保存；<code>draft="false"</code> 關閉。</td></tr>
+          <tr><td>label-sending、label-success、label-fail</td><td>送出中…、已送出，謝謝你的留言。、送出失敗：</td><td>送出中的按鈕文字、成功訊息、失敗訊息開頭。</td></tr>
+          <tr><td>reply</td><td>關</td><td>顯示暱稱欄位與「需要回覆」勾選框；勾選後才出現電郵欄位，電郵必填。</td></tr>
+          <tr><td>nickname-required</td><td>關</td><td>暱稱必填。</td></tr>
+          <tr><td>label-nickname、label-reply、label-email</td><td>暱稱、需要回覆、回覆用電郵</td><td>欄位與勾選框的文字。</td></tr>
+          <tr><td>placeholder-nickname、placeholder-email</td><td>無</td><td>欄位提示文字。</td></tr>
+          <tr><td>reply-note</td><td>只用來回覆你，不會公開。</td><td>電郵欄位下方的小字，空字串隱藏。</td></tr>
+          <tr><td>remember</td><td>開</td><td>記住暱稱與電郵；<code>remember="false"</code> 關閉。</td></tr>
+          <tr><td>reply-font-size</td><td>同 font-size</td><td>欄位字級，純數字視為 rem。</td></tr>
+          <tr><td>reply-border</td><td>同 border-color</td><td>欄位框線，例如 <code>2 solid key</code>。</td></tr>
+          <tr><td>reply-accent、reply-bg</td><td>同 accent、bg</td><td>欄位主題色、底色。</td></tr>
+          <tr><td>reply-padding、reply-gap、reply-radius</td><td>8 12、12、6</td><td>欄位內距、間距、圓角（px）。</td></tr>
+          <tr><td>reply-layout</td><td>row</td><td><code>row</code> 並排、<code>stack</code> 上下排列。</td></tr>
+          <tr><td>reply-position</td><td>top</td><td><code>top</code> 編輯器上方、<code>bottom</code> 送出按鈕之前。</td></tr>
+        </table>
+      </section>
+    </div>
+
+    <aside class="side">
+      <h3>送出紀錄</h3>
+      <div id="log"><div class="item info">送出留言後，這裡會顯示伺服器的回應。</div></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  /* 測試頁用：把送出結果與錯誤顯示在右邊 */
+  (function () {
+    var log = document.getElementById('log');
+    var add = function (cls, text) {
+      var d = document.createElement('div');
+      d.className = 'item ' + cls;
+      d.textContent = new Date().toLocaleTimeString('zh-TW', { hour12: false }) + '　' + text;
+      log.insertBefore(d, log.firstChild);
+    };
+    document.addEventListener('md-sent', function (e) {
+      var d = e.detail, topic = e.target.getAttribute('topic');
+      if (d.ok) add('ok', '已寫入第 ' + d.id + ' 筆（' + topic + '）');
+      else add('bad', '送出失敗（HTTP ' + d.status + '）：' + (d.error || '連不到伺服器'));
+    });
+    var orig = console.error;
+    console.error = function (msg) {
+      orig.apply(console, arguments);
+      if (typeof msg === 'string' && msg.indexOf('[md-editor-beyond]') === 0) add('warn', msg);
+    };
+  })();
+</script>
+<script src="../../../editor/md-editor.js"></script>
+<script src="../../../editor/md-editor-beyond.js"></script>
+</body>
+</html>

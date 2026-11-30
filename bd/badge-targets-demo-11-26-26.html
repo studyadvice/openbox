@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-Hant" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>badge-targets 示範</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+<style>
+:root { font-size: 16px; }
+body { background: #0C0D0C; color: #C6C7BD; font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; min-width: 988px; }
+.page { padding: 32px 38px 80px 38px; }
+h1 { font-size: 1.8rem; color: #51DBCF; margin: 0 0 8px 0; }
+.sub { color: #A3C4BC; font-size: 1rem; line-height: 1.7; margin: 0 0 16px 0; }
+code { color: #FFA987; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 28px 0; }
+.toc a { color: #DBEDD8; border: 1px solid #86877F; border-radius: 20px; padding: 5px 16px; font-size: 0.9rem; text-decoration: none; }
+.toc a:hover { border-color: #51DBCF; color: #51DBCF; }
+.part { margin: 0 0 56px 0; }
+.part > h2 { font-size: 1.5rem; color: #E3D322; margin: 0 0 6px 0; padding: 0 0 8px 0; border-bottom: 1px solid #2D2D2D; }
+.part > .lead { color: #86877F; font-size: 0.95rem; margin: 0 0 20px 0; line-height: 1.7; }
+.demo { margin: 0 0 32px 0; }
+.demo h3 { font-size: 1.1rem; color: #B484E8; margin: 0 0 6px 0; }
+.demo .desc { color: #86877F; font-size: 0.9rem; margin: 0 0 12px 0; line-height: 1.7; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.stage { border: 1px solid #2D2D2D; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.cap { font-size: 0.8rem; color: #86877F; margin: 0 0 6px 0; }
+.code-box { border: 1px solid #2D2D2D; border-radius: 8px; padding: 16px; margin: 0; background: #0C0D0C; max-height: 560px; overflow: auto; }
+.code-box code { font-size: 0.8rem; white-space: pre; color: #A3C4BC; font-family: ui-monospace, monospace; }
+.box { background: #2D2D2D; border-radius: 8px; padding: 12px 16px; line-height: 1.7; }
+.box.old { border-left: 5px solid #EF6661; }
+.box.new { border-left: 5px solid #71CD76; }
+.ref { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.ref th, .ref td { border-bottom: 1px solid #2D2D2D; padding: 8px 12px; text-align: left; vertical-align: top; color: #DBEDD8; }
+.ref th { color: #51DBCF; }
+.reload { margin: 0 0 28px 0; }
+.alert { margin: 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>badge-targets 示範</h1>
+  <p class="sub">點擊 ui-stream、ui-post 的角標，或 ui-guide 說明卡的角標，一次顯示多個區塊、移除多個區塊。不修改 <code>ui-stream.js</code>、<code>ui-post.js</code>、<code>ui-guide.js</code>，也不需要寫 JavaScript。</p>
+  <p class="sub">載入順序：<code>badge-targets.js</code> 放在 <code>ui-stream.js</code> 之前，stream-item 上的屬性才讀得到；只用在 ui-post 或 ui-guide 時順序不拘。移除是一次性的，想重看請重新整理頁面。</p>
+  <div class="reload"><a class="btn btn-sm btn-outline-info" href="">重新整理，還原所有示範</a></div>
+  <nav class="toc">
+    <a href="#p1">一、ui-stream 多目標</a>
+    <a href="#p2">二、ui-post 多目標</a>
+    <a href="#pg">三、ui-guide 說明卡</a>
+    <a href="#p3">四、template 目標</a>
+    <a href="#pc">五、搭配 link-when 串接</a>
+    <a href="#pe">六、屬性速查</a>
+  </nav>
+
+  <section class="part" id="p1">
+    <h2>一、ui-stream：一顆角標，顯示兩個、移除兩個</h2>
+    <p class="lead">stream-item 寫 <code>badge</code> 與 <code>badge-click</code>，再加上 <code>badge-reveal-targets</code>、<code>badge-remove-targets</code>。id 用空白或逗號分隔，<code>#</code> 可省略。點過之後角標變灰，不能再點。</p>
+    <div class="demo">
+      <div class="grid2">
+        <div class="stage">
+          <ui-stream autoplay>
+            <stream-item from="student" name="Amy">I exercise every day. I go jogging in the park. It's good for my health.</stream-item>
+            <stream-item from="teacher" name="老師" badge="看延伸" badge-color="key" badge-click
+                         badge-reveal-targets="p1-note-a p1-note-b" badge-remove-targets="p1-old-a, p1-old-b">三句都是簡單句。點角標看改寫與重點，同時收掉舊提示。</stream-item>
+          </ui-stream>
+          <div id="p1-old-a" class="box old">舊提示甲：請先讀完 Amy 的回答。</div>
+          <div id="p1-old-b" class="box old">舊提示乙：等老師出現後再點角標。</div>
+          <div id="p1-note-a" class="box new" hidden>延伸甲：Going on a twenty-minute morning jog has been my daily routine for years.</div>
+          <div id="p1-note-b" class="box new" hidden>延伸乙：重點是把三句串成有邏輯的一段。</div>
+        </div>
+        <pre class="code-box"><code>&lt;ui-stream autoplay&gt;
+  &lt;stream-item from="student" name="Amy"&gt;……&lt;/stream-item&gt;
+  &lt;stream-item from="teacher" name="老師"
+               badge="看延伸" badge-color="key" badge-click
+               badge-reveal-targets="p1-note-a p1-note-b"
+               badge-remove-targets="p1-old-a, p1-old-b"&gt;……&lt;/stream-item&gt;
+&lt;/ui-stream&gt;
+
+&lt;div id="p1-old-a"&gt;……&lt;/div&gt;
+&lt;div id="p1-old-b"&gt;……&lt;/div&gt;
+&lt;div id="p1-note-a" hidden&gt;……&lt;/div&gt;
+&lt;div id="p1-note-b" hidden&gt;……&lt;/div&gt;
+
+&lt;script src="badge-targets.js"&gt;&lt;/script&gt;
+&lt;script src="../flow/ui-stream.js"&gt;&lt;/script&gt;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="part" id="p2">
+    <h2>二、ui-post：同樣的屬性寫在 post-item</h2>
+    <p class="lead">post-item 只需要 <code>badge</code>，不必寫 <code>badge-target</code>、<code>badge-content</code>、<code>badge-title</code>（那三個是 bp-popnote 的彈窗，兩者擇一）。角標預設在該則留言出現後就能點。</p>
+    <div class="demo">
+      <h3>2-1 留言出現後立刻可點</h3>
+      <div class="grid2">
+        <div class="stage">
+          <ui-post author="IELTS Examiner" badge="Part 1" time="2h">
+            How often do you exercise?
+            <post-item author="Amy" likes="3" low>I exercise almost every day.</post-item>
+            <post-item author="Ben" likes="128" best badge="語塊" badge-color="pink"
+                       badge-reveal-targets="p2-note-a, p2-note-b" badge-remove-targets="p2-old-a p2-old-b">I go jogging every day, rain or shine.</post-item>
+          </ui-post>
+          <div id="p2-old-a" class="box old">舊提示甲：Amy 照抄題目。</div>
+          <div id="p2-old-b" class="box old">舊提示乙：Ben 的回答比較好。</div>
+          <div id="p2-note-a" class="box new" hidden>延伸甲：rain or shine 讓頻率更有畫面。</div>
+          <div id="p2-note-b" class="box new" hidden>延伸乙：具體的運動名稱勝過 exercise。</div>
+        </div>
+        <pre class="code-box"><code>&lt;ui-post author="IELTS Examiner" badge="Part 1" time="2h"&gt;
+  How often do you exercise?
+  &lt;post-item author="Amy" likes="3" low&gt;……&lt;/post-item&gt;
+  &lt;post-item author="Ben" likes="128" best
+             badge="語塊" badge-color="pink"
+             badge-reveal-targets="p2-note-a, p2-note-b"
+             badge-remove-targets="p2-old-a p2-old-b"&gt;……&lt;/post-item&gt;
+&lt;/ui-post&gt;
+
+&lt;script src="badge-targets.js"&gt;&lt;/script&gt;
+&lt;script src="../post/ui-post.js"&gt;&lt;/script&gt;</code></pre>
+      </div>
+    </div>
+    <div class="demo">
+      <h3>2-2 badge-wait-end：整串貼文播完才可點</h3>
+      <p class="desc">貼文還在播的時候，角標是灰色且點不動；播完（最後一則留言出現）才解鎖。適合不想讓區塊比劇情先跑出來的情況。</p>
+      <div class="grid2">
+        <div class="stage">
+          <ui-post author="IELTS Examiner" badge="Part 1" time="3h">
+            Do you like reading?
+            <post-item author="Cindy" likes="5" low>Yes, I like reading.</post-item>
+            <post-item author="Dan" likes="96" best badge="先別點" badge-color="yellow" badge-wait-end
+                       badge-reveal-targets="p2w-note" badge-remove-targets="p2w-old">Quite a lot, mostly crime novels, usually on the train.</post-item>
+            <post-item author="Examiner" examiner>Dan's answer includes a personal detail.</post-item>
+          </ui-post>
+          <div id="p2w-old" class="box old">舊提示：播完之前，Dan 的角標是灰色的。</div>
+          <div id="p2w-note" class="box new" hidden>延伸：個人化的細節（crime novels、on the train）讓答案像真人說的。</div>
+        </div>
+        <pre class="code-box"><code>&lt;post-item author="Dan" likes="96" best
+           badge="先別點" badge-color="yellow" badge-wait-end
+           badge-reveal-targets="p2w-note"
+           badge-remove-targets="p2w-old"&gt;……&lt;/post-item&gt;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="part" id="pg">
+    <h2>三、ui-guide：說明卡的角標也能點</h2>
+    <p class="lead">guide-mark 本來就有 <code>badge</code> 可以在說明卡右上角放角標，再加上 <code>badge-reveal-targets</code>、<code>badge-remove-targets</code>，角標就變成可點。被移除的區塊如果正好被別的指引框框住，那個框、連線和說明卡會一起消失，不留空框。</p>
+    <div class="demo">
+      <div class="stage">
+        <div style="margin-right: 320px; display: flex; flex-direction: column; gap: 16px;">
+          <div id="pg-q" class="box">Do you like shopping online?</div>
+          <div id="pg-answer" class="box">Yes, one big plus is that online shopping saves me the trip.</div>
+          <div id="pg-old" class="box old">舊提示：這段會在你點角標之後被移除，框住它的第二個指引框也會一起消失。</div>
+          <div id="pg-note-a" class="box new" hidden>解析甲：一句話點出好處，比單說 I like it 有內容。</div>
+          <div id="pg-note-b" class="box new" hidden>解析乙：saves me the trip 是可以換題使用的說法。</div>
+        </div>
+        <ui-guide id="pg-guide" open color="key">
+            <guide-mark target="pg-answer" to="pg-q" label-pos="right"
+                        badge="看解析" badge-color="playful"
+                        badge-reveal-targets="pg-note-a pg-note-b" badge-remove-targets="pg-old">點右上角的角標，看解析並收掉舊提示。</guide-mark>
+            <guide-mark target="pg-old" color="red" label-pos="right">這個框住的區塊，會被第一個說明卡的角標移除。</guide-mark>
+        </ui-guide>
+      </div>
+      <pre class="code-box" style="margin-top: 16px;"><code>&lt;ui-guide id="pg-guide" open color="key"&gt;
+  &lt;guide-mark target="pg-answer" to="pg-q" label-pos="right"
+              badge="看解析" badge-color="playful"
+              badge-reveal-targets="pg-note-a pg-note-b"
+              badge-remove-targets="pg-old"&gt;
+    點右上角的角標……
+  &lt;/guide-mark&gt;
+  &lt;guide-mark target="pg-old" color="red" label-pos="right"&gt;
+    這個框住的區塊，會被第一個說明卡的角標移除。
+  &lt;/guide-mark&gt;
+&lt;/ui-guide&gt;
+
+&lt;div id="pg-answer"&gt;……&lt;/div&gt;
+&lt;div id="pg-old"&gt;……&lt;/div&gt;
+&lt;div id="pg-note-a" hidden&gt;……&lt;/div&gt;
+&lt;div id="pg-note-b" hidden&gt;……&lt;/div&gt;
+
+&lt;script src="badge-targets.js"&gt;&lt;/script&gt;
+&lt;script src="../guide/ui-guide.js"&gt;&lt;/script&gt;</code></pre>
+      <p class="desc" style="margin-top: 12px;">逐步模式（<code>mode="step"</code>）也一樣：說明卡出現後角標就能點。要小心的是，第一張卡就把後面要框的區塊移走，後面的框會因為找不到目標而不出現。</p>
+    </div>
+  </section>
+
+  <section class="part" id="p3">
+    <h2>四、template 目標：顯示 template 並移除 ui-frame</h2>
+    <p class="lead">reveal 的目標是 <code>&lt;template&gt;</code> 時，內容會渲染到緊接其後的 <code>div.btg-out</code> 並淡入；remove 的目標是 template 時，連渲染出來的內容一起移除。下面是「點一下，用範文取代提示框」的寫法。</p>
+    <div class="demo">
+      <div class="grid2">
+        <div class="stage">
+          <ui-stream autoplay>
+            <stream-item from="teacher" name="老師" badge="看範文" badge-color="playful" badge-click
+                         badge-reveal-targets="p3-msg" badge-remove-targets="p3-frame">先想想怎麼回答，再點角標。</stream-item>
+          </ui-stream>
+          <ui-frame id="p3-frame" frame="checker">
+            <p style="margin: 8px;">提示框：點了角標，這個框會被範文取代。</p>
+          </ui-frame>
+          <template id="p3-msg">
+            <div class="box new">範文：I've managed to stick to a morning jog for years. It keeps me fit, and that's why I recommend it to my friends.</div>
+          </template>
+        </div>
+        <pre class="code-box"><code>&lt;stream-item from="teacher" name="老師"
+             badge="看範文" badge-click
+             badge-reveal-targets="p3-msg"
+             badge-remove-targets="p3-frame"&gt;……&lt;/stream-item&gt;
+
+&lt;ui-frame id="p3-frame" frame="checker"&gt;……&lt;/ui-frame&gt;
+
+&lt;template id="p3-msg"&gt;
+  &lt;div class="box new"&gt;……&lt;/div&gt;
+&lt;/template&gt;
+
+&lt;script src="../ui-frame.js"&gt;&lt;/script&gt;</code></pre>
+      </div>
+      <p class="desc" style="margin-top: 12px;">注意：ui-frame 要有 id 才能被移除；template 上的 <code>frame</code> 屬性不會被套用，要外框請把 <code>&lt;ui-frame&gt;</code> 直接寫進 template 內容。</p>
+    </div>
+  </section>
+
+  <section class="part" id="pc">
+    <h2>五、搭配 link-when：點完角標再串下一步</h2>
+    <p class="lead">顯示與移除完成後，元件會在 ui-stream 或 ui-post 上發出 <code>badge-targets</code> 事件，<code>link-when</code> 可以直接接。下例用 Bootstrap 的 alert 提示結果，並顯示下一個區塊，全程不寫 JavaScript。</p>
+    <div class="demo">
+      <div class="grid2">
+        <div class="stage">
+          <ui-stream id="pc-stream" autoplay>
+            <stream-item from="teacher" name="老師" badge="我讀完了" badge-color="green" badge-click
+                         badge-reveal-targets="pc-answer" badge-remove-targets="pc-intro">先讀完下方的說明，再點角標。</stream-item>
+          </ui-stream>
+          <div id="pc-intro" class="box old">說明：點角標會收掉這段說明，並顯示答案。</div>
+          <div id="pc-answer" class="box new" hidden>答案：橫向練習，同一個句型換不同考題反覆使用。</div>
+          <div id="pc-alert" class="alert alert-success" role="alert" hidden>已顯示 1 個區塊，已移除 1 個區塊。</div>
+          <div id="pc-next" class="box" hidden>下一步：換一個考題，用同一個句型再說一次。</div>
+        </div>
+        <pre class="code-box"><code>&lt;ui-stream id="pc-stream" autoplay&gt;
+  &lt;stream-item from="teacher" name="老師"
+               badge="我讀完了" badge-click
+               badge-reveal-targets="pc-answer"
+               badge-remove-targets="pc-intro"&gt;……&lt;/stream-item&gt;
+&lt;/ui-stream&gt;
+
+&lt;div id="pc-alert" class="alert alert-success" hidden&gt;……&lt;/div&gt;
+&lt;div id="pc-next" hidden&gt;……&lt;/div&gt;
+
+&lt;link-when source="#pc-stream" event="badge-targets"
+           target="#pc-alert" do="show" enter="slide-up"&gt;&lt;/link-when&gt;
+&lt;link-when source="#pc-stream" event="badge-targets"
+           target="#pc-next" do="show" enter="slide-up"
+           delay="800"&gt;&lt;/link-when&gt;
+
+&lt;script src="../lw/link-when.js"&gt;&lt;/script&gt;</code></pre>
+      </div>
+      <link-when source="#pc-stream" event="badge-targets" target="#pc-alert" do="show" enter="slide-up"></link-when>
+      <link-when source="#pc-stream" event="badge-targets" target="#pc-next" do="show" enter="slide-up" delay="800"></link-when>
+    </div>
+  </section>
+
+  <section class="part" id="pe">
+    <h2>六、屬性速查</h2>
+    <table class="ref">
+      <thead><tr><th>屬性</th><th>寫在</th><th>說明</th></tr></thead>
+      <tbody>
+        <tr><td><code>badge-reveal-targets</code></td><td><code>stream-item</code>、<code>post-item</code>、<code>guide-mark</code></td><td>點擊後顯示的元素 id，可多個。目標是 template 時渲染到緊接其後的 div。</td></tr>
+        <tr><td><code>badge-remove-targets</code></td><td><code>stream-item</code>、<code>post-item</code>、<code>guide-mark</code></td><td>點擊後淡出並從頁面移除的元素 id，可多個。目標是 template 時連渲染內容一起移除。</td></tr>
+        <tr><td><code>badge-wait-end</code></td><td><code>post-item</code></td><td>整串貼文播完角標才可點。</td></tr>
+        <tr><td><code>badge</code>、<code>badge-click</code></td><td><code>stream-item</code></td><td>ui-stream 原有屬性，角標要可點必須兩個都寫。</td></tr>
+        <tr><td><code>badge</code></td><td><code>post-item</code></td><td>ui-post 原有屬性，不要同時寫彈窗用的 <code>badge-target</code> 等屬性。</td></tr>
+        <tr><td><code>badge</code>、<code>badge-color</code></td><td><code>guide-mark</code></td><td>ui-guide 原有屬性，說明卡右上角的角標，寫了上面兩個屬性就變成可點。</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<script src="badge-targets.js"></script>
+<script src="../flow/ui-stream.js"></script>
+<script src="../post/ui-post.js"></script>
+<script src="../guide/ui-guide.js"></script>
+<script src="../ui-frame.js"></script>
+<script src="../lw/link-when.js"></script>
+</body>
+</html>

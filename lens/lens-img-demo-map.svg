@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+  <!-- 示範用的 Task 1 地圖：小字標籤，適合用放大鏡看細節 -->
+  <rect width="1200" height="750" fill="#2D2D2D"/>
+  <!-- 河流 -->
+  <path d="M0 520 C 180 500, 330 590, 520 550 S 860 380, 1200 330 L 1200 395 C 880 500, 700 610, 520 615 S 170 550, 0 590 Z" fill="#5DBAE8" opacity="1"/>
+  <text x="1030" y="388" font-family="system-ui, sans-serif" font-size="13" fill="#0C0D0C" font-style="italic">River Avon</text>
+  <!-- 主要道路 -->
+  <path d="M110 0 L 110 750" stroke="#86877F" stroke-width="18"/>
+  <path d="M0 210 L 1200 210" stroke="#86877F" stroke-width="18"/>
+  <path d="M700 0 L 700 360" stroke="#86877F" stroke-width="12"/>
+  <text x="122" y="300" font-family="system-ui, sans-serif" font-size="11" fill="#DBEDD8">Main Road</text>
+  <text x="820" y="200" font-family="system-ui, sans-serif" font-size="11" fill="#DBEDD8">High Street</text>
+  <!-- 橋 -->
+  <rect x="95" y="505" width="30" height="95" fill="#C6C7BD"/>
+  <text x="135" y="568" font-family="system-ui, sans-serif" font-size="11" fill="#DBEDD8">new bridge</text>
+  <!-- 住宅區 -->
+  <g fill="#778CE1">
+    <rect x="170" y="60" width="60" height="50"/><rect x="250" y="60" width="60" height="50"/><rect x="330" y="60" width="60" height="50"/>
+    <rect x="170" y="130" width="60" height="55"/><rect x="250" y="130" width="60" height="55"/><rect x="330" y="130" width="60" height="55"/>
+  </g>
+  <text x="170" y="50" font-family="system-ui, sans-serif" font-size="12" fill="#DBEDD8">housing estate (2010)</text>
+  <!-- 學校 -->
+  <rect x="760" y="60" width="180" height="110" fill="#E3D322"/>
+  <text x="850" y="122" font-family="system-ui, sans-serif" font-size="13" fill="#0C0D0C" text-anchor="middle">Primary School</text>
+  <text x="850" y="160" font-family="system-ui, sans-serif" font-size="9" fill="#0C0D0C" text-anchor="middle">extended in 2015</text>
+  <!-- 公園 -->
+  <rect x="950" y="230" width="210" height="85" rx="12" fill="#71CD76"/>
+  <text x="1055" y="278" font-family="system-ui, sans-serif" font-size="12" fill="#0C0D0C" text-anchor="middle">Riverside Park</text>
+  <circle cx="985" cy="300" r="7" fill="#0C0D0C"/><circle cx="1010" cy="296" r="6" fill="#0C0D0C"/><circle cx="1130" cy="301" r="7" fill="#0C0D0C"/>
+  <!-- 購物中心 -->
+  <rect x="230" y="250" width="320" height="120" fill="#FF91D7"/>
+  <text x="390" y="313" font-family="system-ui, sans-serif" font-size="16" fill="#0C0D0C" text-anchor="middle">Shopping Centre</text>
+  <text x="390" y="333" font-family="system-ui, sans-serif" font-size="9" fill="#0C0D0C" text-anchor="middle">replaced the old factory</text>
+  <rect x="230" y="380" width="160" height="30" fill="#C6C7BD"/>
+  <text x="310" y="398" font-family="system-ui, sans-serif" font-size="10" fill="#0C0D0C" text-anchor="middle">car park (300 spaces)</text>
+  <!-- 火車站 -->
+  <rect x="760" y="260" width="130" height="70" fill="#FFA987"/>
+  <text x="825" y="300" font-family="system-ui, sans-serif" font-size="12" fill="#0C0D0C" text-anchor="middle">Train Station</text>
+  <!-- 南岸 -->
+  <rect x="620" y="650" width="190" height="80" fill="#B484E8"/>
+  <text x="715" y="695" font-family="system-ui, sans-serif" font-size="12" fill="#0C0D0C" text-anchor="middle">Sports Centre</text>
+  <rect x="880" y="610" width="230" height="110" fill="#A3C4BC"/>
+  <text x="995" y="660" font-family="system-ui, sans-serif" font-size="12" fill="#0C0D0C" text-anchor="middle">Farmland</text>
+  <text x="995" y="680" font-family="system-ui, sans-serif" font-size="9" fill="#0C0D0C" text-anchor="middle">to be developed by 2030</text>
+  <!-- 指北針 -->
+  <g transform="translate(1130 70)">
+    <circle r="26" fill="none" stroke="#DBEDD8" stroke-width="2"/>
+    <path d="M0 -20 L 7 8 L 0 3 L -7 8 Z" fill="#DBEDD8"/>
+    <text y="-30" font-family="system-ui, sans-serif" font-size="11" fill="#DBEDD8" text-anchor="middle">N</text>
+  </g>
+  <text x="30" y="730" font-family="system-ui, sans-serif" font-size="10" fill="#86877F">Map of Avonford, present day (not to scale)</text>
+</svg>

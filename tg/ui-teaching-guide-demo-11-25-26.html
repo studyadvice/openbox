@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-teaching-guide 範例</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #0C0D0C; color: #C6C7BD; font-family: system-ui, "Noto Sans TC", sans-serif; font-size: 1rem; line-height: 1.7; }
+  .page { max-width: 1680px; margin: 0; padding: 32px 380px 120px 38px; }
+  h1 { color: #5DBAE8; font-size: 1.8rem; margin: 0 0 8px 0; }
+  .lead { color: #86877F; margin: 0 0 32px 0; }
+  .sec { margin: 0 0 38px 0; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid #2D2D2D; padding: 0 0 8px 0; margin: 0 0 6px 0; }
+  .sec-head h2 { color: #E3D322; font-size: 1.3rem; margin: 0; }
+  .desc { color: #86877F; font-size: 0.95rem; margin: 0 0 16px 0; }
+  .cmp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .stage { background: #2D2D2D; border-radius: 8px; padding: 28px; min-width: 0; font-size: 1.15rem; display: flex; flex-direction: column; gap: 18px; }
+  .stage h3 { color: #DBEDD8; font-size: 1.2rem; margin: 0; }
+  .stage .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .stage input { background: #0C0D0C; color: #DBEDD8; border: 1px solid #86877F; border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 1rem; width: 320px; }
+  .stage details { border: 1px solid #86877F; border-radius: 6px; padding: 8px 12px; }
+  .stage summary { cursor: pointer; color: #51DBCF; }
+  .stage .tall { border: 1px dashed #86877F; border-radius: 6px; padding: 16px; min-height: 180px; }
+  pre { background: #2D2D2D; color: #DBEDD8; border-radius: 8px; padding: 16px; margin: 0; font-size: 0.8rem; line-height: 1.6; white-space: pre-wrap; overflow-x: auto; }
+  code { color: #FF91D7; }
+  .nb { background: #0C0D0C; color: #DBEDD8; border: 1px solid #86877F; border-radius: 6px; padding: 5px 16px; font: inherit; font-size: 0.9rem; cursor: pointer; }
+  .nb:hover { border-color: #5DBAE8; color: #5DBAE8; }
+  table.attrs { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  table.attrs th, table.attrs td { border: 1px solid #2D2D2D; padding: 8px 12px; text-align: left; vertical-align: top; }
+  table.attrs th { background: #2D2D2D; color: #DBEDD8; }
+  table.attrs td:first-child { color: #51DBCF; white-space: nowrap; }
+  h3.grp { color: #B484E8; font-size: 1.05rem; margin: 28px 0 8px 0; }
+</style>
+</head>
+<body>
+<ui-teaching-guide side="right" title="錄影指引" remove-self-when-complete="false"
+                   key-done="ctrl+f15 | ctrl+alt+1" key-undo="ctrl+f16 | ctrl+alt+2" key-toggle="ctrl+f17 | ctrl+alt+3"></ui-teaching-guide>
+
+<div class="page">
+  <h1>ui-teaching-guide</h1>
+  <p class="lead">螢幕錄影用的操作指引欄。頁面上任何標籤寫了 <code>data-teaching-step</code>，就會收錄到右側的指引欄，依數字排序。目前步驟最亮，未完成的一般亮度，已完成的調暗並打勾。完成條件會依元素自動判斷：text-fx 播完、mark-fx 等效果播完、按鈕被點擊、欄位填完、影片播完都會自動標記。指引欄不改變教材元素的外觀，也不攔截任何操作。</p>
+
+  <section class="sec">
+    <div class="sec-head"><h2>修訂一：導播按鍵</h2></div>
+    <p class="desc">快捷鍵的預設值改成一般鍵盤沒有的 Ctrl+F15、Ctrl+F16、Ctrl+F17，給實體導播裝置使用，不會和作業系統、瀏覽器或 OBS 衝突。按鍵屬性支援組合鍵，也能用 <code>|</code> 寫多組。本頁右側的指引欄加了備用按鍵，用一般鍵盤按 Ctrl+Alt+1 就能完成目前步驟。</p>
+    <pre>修改前：預設 ]、[、\，只能寫一個單鍵
+&lt;ui-teaching-guide key-done="]" key-undo="[" key-toggle="\"&gt;&lt;/ui-teaching-guide&gt;
+
+修改後：預設 ctrl+f15、ctrl+f16、ctrl+f17，支援組合鍵與多組
+&lt;ui-teaching-guide&gt;&lt;/ui-teaching-guide&gt;
+&lt;ui-teaching-guide key-done="ctrl+f15 | ctrl+alt+1" key-undo="ctrl+f16 | ctrl+alt+2"
+                   key-toggle="ctrl+f17 | ctrl+alt+3"&gt;&lt;/ui-teaching-guide&gt;
+&lt;ui-teaching-guide key-done="ctrl+alt+y+f6"&gt;&lt;/ui-teaching-guide&gt;      按住 Y 再按 F6</pre>
+  </section>
+
+  <section class="sec" data-demo>
+    <div class="sec-head"><h2>完整示範：照順序操作一次</h2><button type="button" class="nb replay">重新建立並重設</button></div>
+    <p class="desc">依右側指引操作。步驟 1 是一般元素，點一下標題就完成；也可以直接做步驟 2，前面的步驟會一起標成完成。步驟 3 是 <code>&lt;mark-fx&gt;</code>，圈選動畫播完時自動完成。步驟 3.5 示範小數插入步驟。步驟 6 有兩個按鈕共用同一個數字，兩個都點了才算完成。完成、退回、收合的預設按鍵是 <code>Ctrl+F15</code>、<code>Ctrl+F16</code>、<code>Ctrl+F17</code>；這個範例另外加了備用的 <code>Ctrl+Alt+1</code>、<code>Ctrl+Alt+2</code>、<code>Ctrl+Alt+3</code>。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<h3 data-teaching-step="1" data-teaching-note="介紹題目（點一下標題）">Part 1：Hometown</h3>
+
+<text-fx data-teaching-step="2" data-teaching-note="播放第一句">
+  <p autoplay="false">Where is your hometown?</p>
+  <p typing="1000">It is a small town by the sea.</p>
+</text-fx>
+
+<text-fx>
+  <p autoplay="false">I <mark-fx data-teaching-step="3" data-teaching-note="圈出 very" kind="circle" color="red" text="very"></mark-fx>very like it.</p>
+  <p delay="300">It is <note-fx data-teaching-step="3.5" data-teaching-note="註解 quiet" text="quiet">比 silent 自然</note-fx>quiet and peaceful.</p>
+  <p data-teaching-step="5" data-teaching-note="最後一句出現">I go back every summer.</p>
+</text-fx>
+
+<div data-teaching-step="5.5" data-teaching-note="說明修正方式">
+  <text-fx>
+    <p autoplay="false">I <swap-fx text="very like" to="really like"></swap-fx>very like it.</p>
+  </text-fx>
+</div>
+
+<div class="row">
+  <button type="button" class="nb" data-teaching-step="6" data-teaching-note="點兩個示範按鈕">按鈕 A</button>
+  <button type="button" class="nb" data-teaching-step="6">按鈕 B</button>
+</div>
+
+<input data-teaching-step="7" data-teaching-note="輸入自己的家鄉" placeholder="My hometown is ...">
+
+<details data-teaching-step="8" data-teaching-note="展開參考答案">
+  <summary>參考答案</summary>
+  <p>My hometown is a small town by the sea. I really like it.</p>
+</details>
+
+<div class="tall" data-teaching-step="9" data-teaching-done="view 1500" data-teaching-note="捲到這裡停 1.5 秒">
+  停留在畫面上 1.5 秒就自動完成。
+</div>
+
+<p data-teaching-step="10" data-teaching-done="manual" data-teaching-note="口頭總結（手動打勾）">總結：避免用 very 修飾動詞。</p>
+    </script>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>屬性</h2></div>
+    <p class="desc">頁面放一個 <code>&lt;ui-teaching-guide&gt;</code> 即可，位置不限。顏色可寫色票名稱或色碼。</p>
+    <pre>&lt;ui-teaching-guide side="left" width="360" current-color="key" pending-color="vanilla"
+                   done-color="#5F6059" check-color="green" collapsed persist&gt;&lt;/ui-teaching-guide&gt;</pre>
+
+    <h3 class="grp">&lt;ui-teaching-guide&gt;</h3>
+    <table class="attrs">
+      <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+      <tr><td>side</td><td>right</td><td>指引欄在右側或左側（left）。</td></tr>
+      <tr><td>width</td><td>320</td><td>指引欄寬度（px）。</td></tr>
+      <tr><td>title</td><td>操作指引</td><td>指引欄標題。</td></tr>
+      <tr><td>collapsed</td><td>關</td><td>一開始就收合。收合後只剩一條窄邊，顯示進度；點窄邊展開。</td></tr>
+      <tr><td>offset-top</td><td>0</td><td>距離視窗頂端（px），頁面有固定導覽列時使用。</td></tr>
+      <tr><td>current-color</td><td>yellow</td><td>目前步驟的顏色，底色由這個顏色和指引欄底色混出實色。</td></tr>
+      <tr><td>pending-color</td><td>shell</td><td>未完成步驟的文字顏色。</td></tr>
+      <tr><td>done-color</td><td>#5F6059</td><td>已完成步驟的文字顏色，數值越暗越不顯眼。</td></tr>
+      <tr><td>check-color</td><td>green</td><td>勾號與進度條的顏色。</td></tr>
+      <tr><td>panel-bg</td><td>bg-alternative</td><td>指引欄底色。</td></tr>
+      <tr><td>cascade</td><td>開</td><td><code>off</code>：完成某一步時，不把前面的步驟一起標成完成。</td></tr>
+      <tr><td>hotkeys</td><td>開</td><td><code>off</code>：關閉快捷鍵。在輸入框打字時快捷鍵不會作用。</td></tr>
+      <tr><td>key-done、key-undo、key-toggle</td><td>ctrl+f15、ctrl+f16、ctrl+f17</td><td>完成目前步驟、退回最後完成的步驟、收合或展開。寫法：單鍵 <code>f15</code>、輔助鍵組合 <code>ctrl+shift+f15</code>、非輔助鍵組合 <code>ctrl+alt+y+f6</code>，用 <code>|</code> 寫多組；<code>off</code> 停用。</td></tr>
+      <tr><td>remove-self-when-complete</td><td>true</td><td>全部步驟完成後，停留片刻再淡出並把指引欄從頁面移除，錄影畫面自動乾淨。寫 <code>false</code> 保留指引欄；移除後無法退回或重設，重新整理頁面才會重新建立。本範例頁因為有「重新建立並重設」按鈕，所以寫了 <code>false</code>。</td></tr>
+      <tr><td>persist</td><td>關</td><td>重新整理後保留進度與收合狀態。預設不保留，重錄時重新整理即可從頭開始。</td></tr>
+      <tr><td>scroll</td><td>開</td><td><code>off</code>：點步驟文字時不捲動到該元素。</td></tr>
+    </table>
+
+    <h3 class="grp">步驟元素</h3>
+    <table class="attrs">
+      <tr><th>屬性</th><th>值</th><th>說明</th></tr>
+      <tr><td>data-teaching-step</td><td>1、2、2.5 …</td><td>步驟數字，可寫小數。相同數字的元素合併成一步，全部完成才算完成。</td></tr>
+      <tr><td>data-teaching-note</td><td>文字</td><td>指引欄顯示的說明。省略時取元素開頭的文字。</td></tr>
+      <tr><td>data-teaching-done</td><td>見下表</td><td>完成條件，省略時自動判斷。可寫多個，以空白分隔，任一個成立就完成。</td></tr>
+    </table>
+
+    <h3 class="grp">自動判斷的完成條件</h3>
+    <table class="attrs">
+      <tr><th>元素</th><th>完成時機</th></tr>
+      <tr><td>&lt;text-fx&gt;</td><td>整段播完（text-fx:end）。</td></tr>
+      <tr><td>&lt;mark-fx&gt; 等效果標籤</td><td>這個效果播完。所屬的 text-fx 整段播完時也算完成。</td></tr>
+      <tr><td>text-fx 的虛擬段落</td><td>段落內有效果標籤：效果全部播完。沒有：下一段開始出現或整段播完。</td></tr>
+      <tr><td>內含 text-fx 的容器</td><td>裡面的 text-fx 全部播完。</td></tr>
+      <tr><td>&lt;video&gt;、&lt;audio&gt;</td><td>播放完畢。</td></tr>
+      <tr><td>&lt;input&gt;、&lt;textarea&gt;、&lt;select&gt;</td><td>內容改變後離開欄位（change）。按鈕類型的 input 是點擊。</td></tr>
+      <tr><td>&lt;details&gt;</td><td>展開。</td></tr>
+      <tr><td>&lt;form&gt;</td><td>送出或點擊表單裡的按鈕。</td></tr>
+      <tr><td>其他元素</td><td>在元素內點擊。</td></tr>
+    </table>
+
+    <h3 class="grp">data-teaching-done 可用的值</h3>
+    <table class="attrs">
+      <tr><th>值</th><th>說明</th></tr>
+      <tr><td>auto</td><td>自動判斷（預設）。</td></tr>
+      <tr><td>click、change、input、ended、toggle、submit</td><td>指定事件。</td></tr>
+      <tr><td>view、view 2000</td><td>元素停留在畫面上指定毫秒數（預設 1200）。</td></tr>
+      <tr><td>manual</td><td>只能手動完成：點指引欄的圓圈或按快捷鍵。</td></tr>
+      <tr><td>其他名稱</td><td>當成事件名稱，例如 <code>text-fx:end</code>、其他元件發出的自訂事件。</td></tr>
+    </table>
+  </section>
+</div>
+
+<script src="../tfx/text-fx.js"></script>
+<script src="ui-teaching-guide.js"></script>
+<script>
+  /* 範例頁用：同一份原始碼同時產生預覽與程式碼 */
+  document.querySelectorAll('section[data-demo]').forEach(function (sec) {
+    var src = sec.querySelector('script.demo-src').textContent.replace(/^\n+/, '').replace(/\s+$/, '');
+    var stage = sec.querySelector('.stage');
+    sec.querySelector('pre').textContent = src;
+    var build = function () { stage.innerHTML = src; };
+    sec.querySelector('.replay').addEventListener('click', function () {
+      build();
+      var g = document.querySelector('ui-teaching-guide');
+      if (g && g.reset) setTimeout(function () { g.reset(); }, 288);
+    });
+    build();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-connect 範例</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #0C0D0C; color: #C6C7BD; font-family: system-ui, "Noto Sans TC", sans-serif; font-size: 1rem; line-height: 1.7; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 38px 120px 38px; }
+  h1 { color: #5DBAE8; font-size: 1.8rem; margin: 0 0 8px 0; }
+  .lead { color: #86877F; margin: 0 0 18px 0; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 32px 0; }
+  .toc a { color: #51DBCF; border: 1px solid #2D2D2D; border-radius: 6px; padding: 3px 12px; text-decoration: none; font-size: 0.9rem; }
+  .toc a:hover { border-color: #51DBCF; }
+  .part { color: #B484E8; font-size: 1.5rem; margin: 56px 0 18px 0; padding: 0 0 8px 0; border-bottom: 2px solid #B484E8; }
+  .part:first-of-type { margin-top: 0; }
+  .sec { margin: 0 0 56px 0; }
+  .sec h2 { color: #E3D322; font-size: 1.3rem; margin: 0 0 6px 0; border-bottom: 1px solid #2D2D2D; padding: 0 0 8px 0; display: flex; align-items: center; gap: 16px; }
+  .sec h2 .nb { margin-left: auto; font-size: 0.85rem; }
+  .desc { color: #86877F; font-size: 0.95rem; margin: 0 0 16px 0; }
+  .desc b, ol.steps b { color: #DBEDD8; }
+  .cmp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .cmp.wide { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .stage { background: #161716; border: 1px solid #2D2D2D; border-radius: 8px; padding: 28px; min-width: 0; }
+  .stage.blank { border: 1px dashed #EF6661; }
+  iframe.frame { display: block; width: 100%; border: 1px solid #2D2D2D; border-radius: 8px; background: #0C0D0C; }
+  pre { background: #2D2D2D; color: #DBEDD8; border-radius: 8px; padding: 16px; margin: 0; font-size: 0.8rem; line-height: 1.6; white-space: pre-wrap; max-height: 560px; overflow: auto; }
+  code { color: #FF91D7; }
+  ol.steps { list-style: none; counter-reset: st; margin: 0 0 18px 0; padding: 0; display: grid; gap: 8px; }
+  ol.steps li { counter-increment: st; position: relative; background: #2D2D2D; border-radius: 8px; padding: 10px 16px 10px 88px; font-size: 0.95rem; }
+  ol.steps li::before { content: "步驟 " counter(st); position: absolute; left: 16px; top: 10px; color: #E3D322; font-weight: 700; }
+  .note { border-left: 3px solid #FFA987; background: #2D2D2D; border-radius: 0 8px 8px 0; padding: 10px 16px; margin: 0 0 18px 0; font-size: 0.95rem; }
+  .note b { color: #FFA987; }
+  .row { display: flex; gap: 72px; align-items: center; flex-wrap: wrap; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px 72px; }
+  .box { border: 2px solid #86877F; border-radius: 8px; padding: 12px 18px; background: #0C0D0C; color: #DBEDD8; text-align: center; }
+  .box.k { border-color: #51DBCF; } .box.y { border-color: #E3D322; } .box.p { border-color: #FF91D7; } .box.g { border-color: #71CD76; }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 18px 0; }
+  .nb { background: #0C0D0C; color: #DBEDD8; border: 1px solid #86877F; border-radius: 6px; padding: 5px 16px; font: inherit; font-size: 0.9rem; cursor: pointer; }
+  .nb:hover { border-color: #5DBAE8; color: #5DBAE8; }
+  table.attrs { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  table.attrs th, table.attrs td { border: 1px solid #2D2D2D; padding: 8px 12px; text-align: left; vertical-align: top; }
+  table.attrs th { background: #2D2D2D; color: #DBEDD8; }
+  table.attrs td:first-child { color: #51DBCF; white-space: nowrap; }
+  h3.grp { color: #B484E8; font-size: 1.05rem; margin: 28px 0 8px 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>ui-connect</h1>
+  <p class="lead">萬用連線：在頁面上任意兩個元素之間畫線，元素移動或視窗縮放時線會跟著走。上半部是和其他元件聯動的詳細步驟，每個範例都在獨立的框架裡，右上角的「重新載入」可以從頭再看一次；要用鍵盤時，先點一下框架裡的空白處。下半部是基本用法與屬性表。</p>
+  <nav class="toc">
+    <a href="#overview">聯動總覽</a>
+    <a href="#l1">A. ui-table 的格子</a>
+    <a href="#l2">B. ui-repeat 產生的卡片</a>
+    <a href="#l3">C. ui-tabs 頁籤切換</a>
+    <a href="#l4">D. link-when 指揮畫線</a>
+    <a href="#l5">E. 畫完再接下一個</a>
+    <a href="#l6">F. ui-storyboard 分鏡</a>
+    <a href="#trouble">線沒出現時</a>
+    <a href="#b1">1. 三種路徑</a>
+    <a href="#b2">2. 逐步畫出</a>
+    <a href="#b3">3. ui-cards</a>
+    <a href="#b4">4. 違反規則</a>
+    <a href="#attrs">屬性</a>
+  </nav>
+
+  <!-- ================= 與其他元件聯動 ================= -->
+  <div class="part">與其他元件聯動</div>
+
+  <section class="sec" id="overview">
+    <h2>聯動總覽</h2>
+    <p class="desc">ui-connect 和其他元件的關係分成兩種：一種是<b>把別的元件當端點</b>（線連到它產生的元素上），一種是<b>被別的元件指揮</b>（什麼時候畫、畫幾條）。下表先列出重點，後面每一節都有逐步說明。</p>
+    <table class="attrs">
+      <tr><th>元件</th><th>關係</th><th>端點或動作怎麼寫</th><th>要注意</th></tr>
+      <tr><td>ui-table</td><td>當端點</td><td><code>source='[data-uit-id="格子id"]'</code></td><td>不能寫 <code>#格子id</code>，那會選到被藏起來的 <code>&lt;ui-col&gt;</code>。</td></tr>
+      <tr><td>ui-repeat</td><td>當端點</td><td>樣板裡寫 <code>id="w-{#}"</code>，線連 <code>#w-1</code>、<code>#w-2</code></td><td>ui-connect 會等 ui-repeat 展開完才找元素。</td></tr>
+      <tr><td>ui-cards</td><td>當端點</td><td>給 <code>&lt;card-item&gt;</code> 加 id</td><td>搭配 ui-repeat 時，<code>ui-repeat.js</code> 要放在 <code>ui-cards.js</code> 前面。</td></tr>
+      <tr><td>ui-tabs</td><td>當端點</td><td>頁籤裡的元素照常加 id</td><td>端點看不到時線自動藏起來，切回來再出現；建議 <code>animation="fade"</code>。</td></tr>
+      <tr><td>link-when</td><td>指揮</td><td><code>target="#線組" do="next"</code>，或 <code>source="#線組" event="done"</code></td><td>指揮 ui-connect 時加 <code>enter="none"</code>；<code>done</code> 在全部線開始畫時就發出。</td></tr>
+      <tr><td>text-fx</td><td>指揮（經由 link-when）</td><td><code>event="text-fx:end"</code></td><td>text-fx 不在 <code>done</code> 對照表裡，要寫出事件名稱。</td></tr>
+      <tr><td>ui-storyboard</td><td>指揮</td><td><code>&lt;story-step target="#線組" do="next"&gt;</code></td><td>端點是隱藏的元素時，先顯示元素，再畫線。</td></tr>
+    </table>
+  </section>
+
+  <section class="sec" id="l1">
+    <h2>A. 連到 ui-table 的格子 <button type="button" class="nb" data-reload="f1"><i class="bi bi-arrow-clockwise"></i> 重新載入</button></h2>
+    <p class="desc">把表格裡的題目和關鍵字連起來，再拉一條線到表格外的提示方塊。</p>
+    <ol class="steps">
+      <li>給要連線的 <code>&lt;ui-col&gt;</code> 加上 <b>id</b>，整頁不能重複，例如 <code>id="t-qa"</code>。</li>
+      <li>了解 ui-table 的運作：載入時它會在原本的 <code>&lt;ui-table&gt;</code> 前面畫出新的表格，原本的 <code>&lt;ui-col&gt;</code> 被藏起來。畫面上看到的格子是新的 div，id 不會搬過去，而是寫在它的 <b>data-uit-id</b> 上。</li>
+      <li>所以 <code>source</code>、<code>target</code> 要寫屬性選擇器 <code>[data-uit-id="t-qa"]</code>。選擇器裡有雙引號，外層改用<b>單引號</b>：<code>source='[data-uit-id="t-qa"]'</code>。</li>
+      <li>兩個格子都在右欄、上下排列，用 <code>exit="right" enter="right"</code> 讓線從右邊繞出去再繞回來，像一個括號，不會穿過表格。</li>
+      <li>表格外的普通元素照常用 <code>#t-note</code>。這條改用 <code>path="curve"</code> 和 <code>line-style="dashed"</code>，跟上一條區分。</li>
+      <li>載入順序沒有限制：ui-table 在網頁讀完時就畫好表格，ui-connect 等整頁載入完才找元素，一定找得到。</li>
+    </ol>
+    <p class="note"><b>常見錯誤：</b>寫成 <code>source="#t-qa"</code> 時，元素找得到，所以不會有紅字錯誤，但它是被藏起來的 <code>&lt;ui-col&gt;</code>。端點看不到時線會自動藏起來，結果就是線永遠不出現。</p>
+    <div class="cmp wide"><iframe class="frame" id="f1" data-src="src-1" style="height:390px" title="ui-table"></iframe><pre data-code="src-1"></pre></div>
+  </section>
+
+  <section class="sec" id="l2">
+    <h2>B. 連到 ui-repeat 產生的 ui-cards 卡片 <button type="button" class="nb" data-reload="f2"><i class="bi bi-arrow-clockwise"></i> 重新載入</button></h2>
+    <p class="desc">三個元件串在一起：ui-repeat 用資料產生 <code>&lt;card-item&gt;</code>，ui-cards 把它們排成卡片，ui-connect 把卡片連成因果鏈。</p>
+    <ol class="steps">
+      <li>在 <code>&lt;ui-cards&gt;</code> 裡放 <code>&lt;ui-repeat&gt;</code>。<code>head="word | zh"</code> 定義兩個欄位，下面每一行是一筆資料，欄位用 <code>|</code> 分開。</li>
+      <li>樣板 <code>&lt;template&gt;</code> 裡的卡片寫 <code>id="w-{#}"</code>。<code>{#}</code> 是第幾筆，從 1 開始，所以會產生 <code>w-1</code>、<code>w-2</code>、<code>w-3</code>。</li>
+      <li><code>&lt;connect-line&gt;</code> 直接寫產生後的 id：<code>source="#w-1" target="#w-2"</code>。</li>
+      <li>載入順序：<b>ui-repeat.js 放在 ui-cards.js 前面</b>，卡片才會先產生、再被 ui-cards 排版。ui-connect.js 放哪裡都可以，它會等頁面上所有 ui-repeat 發出 <code>repeat:done</code> 才開始找元素。</li>
+      <li><code>stagger="588"</code> 讓兩條線之間間隔久一點，看得出先後順序。</li>
+    </ol>
+    <p class="note"><b>注意：</b>之後把資料刪成兩筆，<code>#w-3</code> 就不存在，整組線都不畫，並在主控台印出紅字錯誤。改資料時記得一起改線。</p>
+    <div class="cmp wide"><iframe class="frame" id="f2" data-src="src-2" style="height:230px" title="ui-repeat 與 ui-cards"></iframe><pre data-code="src-2"></pre></div>
+  </section>
+
+  <section class="sec" id="l3">
+    <h2>C. 線跟著 ui-tabs 頁籤藏起來、再出現 <button type="button" class="nb" data-reload="f3"><i class="bi bi-arrow-clockwise"></i> 重新載入</button></h2>
+    <p class="desc">左邊的題卡分別連到兩個頁籤裡的方塊。切換頁籤時，看不到的那一組線會自動收起來。</p>
+    <ol class="steps">
+      <li>頁籤裡的元素照常加 id。ui-tabs 是把內容「搬進」面板，不是複製，所以 id 和元素本身都不變，選擇器找得到。</li>
+      <li>兩個頁籤的線全部寫在同一個 <code>&lt;ui-connect open&gt;</code> 裡，不用分組。</li>
+      <li>ui-connect 每次重畫都會檢查兩端是否看得到。沒選中的面板是 <code>display:none</code>，裡面的元素看不到，連到它們的線就不畫。</li>
+      <li>點「作答」頁籤時，ui-tabs 改變面板的屬性，ui-connect 偵測到頁面變動就重畫：「構思」的線收起來，「作答」的線出現。</li>
+      <li>建議 <code>&lt;ui-tabs animation="fade"&gt;</code>。預設的 <code>slide</code> 會讓面板從旁邊滑進來，線要等滑完才會對齊，中間會跳一下；<code>fade</code> 只改透明度，位置不動。</li>
+    </ol>
+    <p class="note"><b>注意：</b>切換頁籤後重新出現的線不會再播放畫線動畫，而是直接出現。要每次都有動畫，可以在頁籤裡各放一組 <code>&lt;ui-connect&gt;</code>，由 link-when 或分鏡控制台呼叫 <code>show()</code>。</p>
+    <div class="cmp wide"><iframe class="frame" id="f3" data-src="src-3" style="height:260px" title="ui-tabs"></iframe><pre data-code="src-3"></pre></div>
+  </section>
+
+  <section class="sec" id="l4">
+    <h2>D. 用 link-when 指揮畫線（text-fx、按鈕） <button type="button" class="nb" data-reload="f4"><i class="bi bi-arrow-clockwise"></i> 重新載入</button></h2>
+    <p class="desc">點 ▶ 播放句子，句子打完自動畫出第一條線；下面兩個按鈕再一條一條畫出或收回。整個過程不用寫 JavaScript。</p>
+    <ol class="steps">
+      <li>ui-connect 不寫 <code>open</code>，改寫 <code>mode="step"</code>，載入時一條都不畫，每呼叫一次 <code>next()</code> 多畫一條。給它一個 id：<code>id="lw-lines"</code>。</li>
+      <li>text-fx 的第一段寫 <code>autoplay="false"</code>，畫面出現 ▶，點了才開始打字。</li>
+      <li>第一個 link-when：<code>source="#lw-s" event="text-fx:end"</code>。text-fx 不在 link-when 的 <code>done</code> 對照表裡，所以要寫出事件名稱。</li>
+      <li>同一個 link-when 寫 <code>target="#lw-lines" do="next"</code>：句子播完就對線組呼叫 <code>next()</code>。</li>
+      <li>加上 <code>enter="none"</code>。link-when 會先讓目標進場，ui-connect 本身沒有畫面，進場動畫只是白等，設成 <code>none</code> 線就會立刻開始畫。</li>
+      <li>按鈕也能當 A：<code>source="#lw-next" event="click"</code>。加上 <code>once="false"</code>，每按一次都執行；不寫的話只有第一次有用。</li>
+      <li>收回用 <code>do="prev"</code>，link-when 會呼叫 ui-connect 的 <code>prev()</code>。<code>do</code> 可以寫 ui-connect 的任何方法：<code>show</code>、<code>hide</code>、<code>toggle</code>、<code>next</code>、<code>prev</code>、<code>reset</code>。</li>
+      <li>需要的檔案：<code>text-fx.js</code>、<code>link-when.js</code>、<code>ui-connect.js</code>。link-when 只負責串接，兩端元件的 js 都要載入。</li>
+    </ol>
+    <div class="cmp wide"><iframe class="frame" id="f4" data-src="src-4" style="height:360px" title="link-when 指揮畫線"></iframe><pre data-code="src-4"></pre></div>
+  </section>
+
+  <section class="sec" id="l5">
+    <h2>E. 線畫完再接下一個（ui-connect 當 A） <button type="button" class="nb" data-reload="f5"><i class="bi bi-arrow-clockwise"></i> 重新載入</button></h2>
+    <p class="desc">按下按鈕，按鈕淡出，三個方塊依序連起來；全部畫完後，下方跳出總結。這次 ui-connect 是發出事件的一方。</p>
+    <ol class="steps">
+      <li>ui-connect 用預設的 <code>mode="all"</code>，不寫 <code>open</code>，一開始不畫。<code>stagger="588"</code> 是每條之間的間隔，<code>draw-speed="788"</code> 是每條畫出來的時間。</li>
+      <li>第一個 link-when：按鈕被點時對線組 <code>do="show"</code>。目標是 ui-connect 時，<code>show</code> 會呼叫它自己的 <code>show()</code>，把線全部畫出來。</li>
+      <li>同一個 link-when 加 <code>exit="fade"</code>，按鈕（A）淡出消失，避免重複按。</li>
+      <li>總結先寫 <code>hidden</code> 藏起來。第二個 link-when：<code>source="#d-lines" event="done"</code>。ui-connect 的 <code>done</code> 對應 <code>ui-connect:end</code>。</li>
+      <li><b>重點：</b><code>ui-connect:end</code> 在最後一條線「開始畫」時就發出，不會等動畫畫完。所以要用 <code>delay</code> 補上動畫時間：（線數 − 1）× stagger + draw-speed，這裡是 1 × 588 + 788 = 1376，取 <code>delay="1388"</code>。</li>
+      <li>總結用 <code>enter="pop"</code> 彈出。只想畫完立刻接，寫 <code>no-animation</code> 就不需要 delay。</li>
+    </ol>
+    <div class="cmp wide"><iframe class="frame" id="f5" data-src="src-5" style="height:230px" title="畫完再接下一個"></iframe><pre data-code="src-5"></pre></div>
+  </section>
+
+  <section class="sec" id="l6">
+    <h2>F. 用 ui-storyboard 一步一步講解 <button type="button" class="nb" data-reload="f6"><i class="bi bi-arrow-clockwise"></i> 重新載入</button></h2>
+    <p class="desc">按控制列的 ▶ 或 Ctrl+Alt+8 前進，Ctrl+Alt+9 退回。每一步先讓方塊出現，再把線畫過去。</p>
+    <ol class="steps">
+      <li>後面兩個方塊先寫 <code>hidden</code>。<code>&lt;connect-line&gt;</code> 照常連到它們：元素存在就不算錯誤，只是看不到時線不畫。</li>
+      <li>ui-connect 寫 <code>mode="step"</code> 和 id，讓分鏡控制台一條一條指揮。</li>
+      <li>第 1 步：<code>&lt;story-step target="#sb-2" do="show" enter="slide-up"&gt;</code>，先讓「Cause」出現。</li>
+      <li>第 2 步：<code>target="#sb-lines" do="next"</code>，畫出第一條線。方塊已經看得到，線會從起點一路畫過去。</li>
+      <li>第 3 步要做兩件事，改用兩個 <code>&lt;story-do&gt;</code>：先顯示「Solution」，再用 <code>delay="588"</code> 等它彈出來之後畫第二條線。</li>
+      <li><b>順序很重要：</b>要是先 <code>next</code> 再顯示方塊，線在方塊出現的那一刻直接冒出來，看不到畫線動畫。</li>
+      <li>退回一步時（預設 <code>back="replay"</code>），分鏡控制台會呼叫 ui-connect 的 <code>reset()</code> 收回所有線，把方塊藏回去，再快速執行到上一步，畫面一定正確。</li>
+      <li>需要的檔案：<code>ui-connect.js</code>、<code>ui-storyboard.js</code>。分鏡控制台的按鍵 Ctrl+F20 系列和 ui-connect 自己的 Ctrl+F18、Ctrl+F19 不衝突，可以同時使用。</li>
+    </ol>
+    <div class="cmp wide"><iframe class="frame" id="f6" data-src="src-6" style="height:330px" title="ui-storyboard"></iframe><pre data-code="src-6"></pre></div>
+  </section>
+
+  <section class="sec" id="trouble">
+    <h2>線沒出現時，依序檢查</h2>
+    <table class="attrs">
+      <tr><th>現象</th><th>原因</th><th>解法</th></tr>
+      <tr><td>整組都沒畫，主控台有紅字</td><td>違反規則，例如選擇器找不到元素、屬性值拼錯。</td><td>照紅字修正。ui-repeat 的資料筆數變少時特別容易發生。</td></tr>
+      <tr><td>沒有紅字，但某一條不見</td><td>端點看不到：被 <code>hidden</code>、在沒選中的頁籤裡，或是選到 ui-table 被藏起來的 <code>&lt;ui-col&gt;</code>。</td><td>讓端點顯示出來；ui-table 改用 <code>[data-uit-id="…"]</code>。</td></tr>
+      <tr><td>沒有紅字，一條都沒畫</td><td>沒寫 <code>open</code>，也沒有人呼叫 <code>show()</code> 或 <code>next()</code>。</td><td>加 <code>open</code>，或用 link-when、分鏡控制台指揮。</td></tr>
+      <tr><td>link-when 觸發後過一下才畫</td><td>link-when 先播放目標的進場動畫。</td><td>加 <code>enter="none"</code>。</td></tr>
+      <tr><td>「畫完」之後的動作太早出現</td><td><code>ui-connect:end</code> 在線開始畫時就發出。</td><td>link-when 加 <code>delay</code>，或 ui-connect 加 <code>no-animation</code>。</td></tr>
+      <tr><td>切換頁籤後線歪一下才對齊</td><td>面板滑進來的動畫還沒結束。</td><td><code>&lt;ui-tabs animation="fade"&gt;</code>。</td></tr>
+      <tr><td>快捷鍵沒反應</td><td>游標在輸入框裡，或框架沒有取得焦點。</td><td>先點一下頁面空白處。</td></tr>
+    </table>
+  </section>
+
+  <!-- ================= 基本用法 ================= -->
+  <div class="part">基本用法</div>
+
+  <section class="sec" id="b1" data-demo>
+    <h2>1. 三種路徑與線條樣式</h2>
+    <p class="desc"><code>path</code> 有 <code>elbow</code>（直角折線，預設）、<code>straight</code>、<code>curve</code>；<code>line-style</code> 有 <code>solid</code>、<code>dashed</code>、<code>dotted</code>。<code>label</code> 是線中央的文字。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<div class="grid3">
+  <div class="box k" id="a1">原因</div>
+  <div class="box y" id="a2">結果</div>
+  <div class="box p" id="a3">影響</div>
+  <div class="box g" id="a4">對策</div>
+</div>
+
+<ui-connect open color="key">
+  <connect-line source="#a1" target="#a2" label="導致"></connect-line>
+  <connect-line source="#a2" target="#a3" path="curve" line-style="dashed" color="yellow"></connect-line>
+  <connect-line source="#a1" target="#a4" path="straight" line-style="dotted" color="pink" arrow="both"></connect-line>
+</ui-connect>
+    </script>
+  </section>
+
+  <section class="sec" id="b2" data-demo>
+    <h2>2. 逐步畫出（mode="step"）</h2>
+    <p class="desc">按下一步，線一條一條畫出來，適合錄影時講解因果。預設按鍵是 Ctrl+F18（下一條）、Ctrl+F19（收回），這個範例另外加了 Ctrl+Alt+8、Ctrl+Alt+9 給一般鍵盤用。</p>
+    <div class="btns">
+      <button type="button" class="nb" data-act="next">下一條</button>
+      <button type="button" class="nb" data-act="prev">收回一條</button>
+      <button type="button" class="nb" data-act="show">全部顯示</button>
+      <button type="button" class="nb" data-act="reset">重設</button>
+    </div>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<div class="row">
+  <div class="box" id="s1">讀題</div>
+  <div class="box" id="s2">找關鍵字</div>
+  <div class="box" id="s3">定位段落</div>
+  <div class="box" id="s4">作答</div>
+</div>
+
+<ui-connect id="steps" mode="step" color="green" draw-speed="700" arrow-glow
+            key-next="ctrl+f18 | ctrl+alt+8" key-prev="ctrl+f19 | ctrl+alt+9">
+  <connect-line source="#s1" target="#s2"></connect-line>
+  <connect-line source="#s2" target="#s3"></connect-line>
+  <connect-line source="#s3" target="#s4" label="最後一步"></connect-line>
+</ui-connect>
+    </script>
+  </section>
+
+  <section class="sec" id="b3" data-demo>
+    <h2>3. 連接其他元件：ui-cards 的卡片</h2>
+    <p class="desc">給 <code>&lt;card-item&gt;</code> 加上 id，就能用選擇器連過去。<code>exit</code>、<code>enter</code> 指定線從哪一邊出去、從哪一邊進來；<code>lane</code> 錯開重疊的線。</p>
+    <div class="cmp">
+      <div class="stage"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-cards cols="3" gap="72">
+  <card-item id="c1" label="輸入" icon="keyboard">學生寫出答案</card-item>
+  <card-item id="c2" label="批改" icon="pencil">老師標出錯誤</card-item>
+  <card-item id="c3" label="回饋" icon="chat-dots">學生重寫一次</card-item>
+</ui-cards>
+
+<ui-connect open color="blue" line-width="3" arrow-tip="lg">
+  <connect-line source="#c1" target="#c2"></connect-line>
+  <connect-line source="#c2" target="#c3"></connect-line>
+  <connect-line source="#c3" target="#c1" exit="bottom" enter="bottom" lane="0"
+                line-style="dashed" color="playful" label="再寫一輪"></connect-line>
+</ui-connect>
+    </script>
+  </section>
+
+  <section class="sec" id="b4" data-demo>
+    <h2>4. 違反規則：整組線都不畫</h2>
+    <p class="desc">下面這組的第二條線找不到 <code>#nobody</code>，所以整組線都不畫，主控台會印出紅字錯誤。</p>
+    <div class="cmp">
+      <div class="stage blank"></div>
+      <pre></pre>
+    </div>
+    <script type="text/plain" class="demo-src">
+<div class="row">
+  <div class="box" id="e1">起點</div>
+  <div class="box" id="e2">終點</div>
+</div>
+
+<ui-connect open color="red">
+  <connect-line source="#e1" target="#e2"></connect-line>
+  <connect-line source="#e2" target="#nobody"></connect-line>
+</ui-connect>
+    </script>
+  </section>
+
+  <section class="sec" id="attrs">
+    <h2>屬性</h2>
+    <h3 class="grp">&lt;ui-connect&gt;（只寫在容器上）</h3>
+    <table class="attrs">
+      <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+      <tr><td>mode</td><td>all</td><td><code>all</code> 一次全部顯示或隱藏；<code>step</code> 一次多一條。同 ui-guide。</td></tr>
+      <tr><td>open</td><td>關</td><td>載入時就全部顯示。同 ui-guide。</td></tr>
+      <tr><td>stagger</td><td>300</td><td>全部顯示時，每條線之間的間隔（ms）。</td></tr>
+      <tr><td>draw-speed</td><td>600</td><td>線畫出來的時間（ms）。</td></tr>
+      <tr><td>no-animation</td><td>關</td><td>不播放畫線動畫。</td></tr>
+      <tr><td>key-next、key-prev</td><td>ctrl+f18、ctrl+f19</td><td>顯示下一條、收回最後一條。寫法：單鍵、輔助鍵組合、非輔助鍵組合，用 <code>|</code> 寫多組；<code>off</code> 停用。</td></tr>
+    </table>
+    <h3 class="grp">兩者皆可（容器是整組預設，單條線優先）</h3>
+    <table class="attrs">
+      <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+      <tr><td>color</td><td>shell</td><td>線、箭頭與圓點的顏色。</td></tr>
+      <tr><td>line-width</td><td>2</td><td>線的粗細（px）。</td></tr>
+      <tr><td>line-style</td><td>solid</td><td><code>solid</code>、<code>dashed</code>、<code>dotted</code>。</td></tr>
+      <tr><td>path</td><td>elbow</td><td><code>elbow</code> 直角折線、<code>straight</code> 直線、<code>curve</code> 曲線。</td></tr>
+      <tr><td>arrow</td><td>end</td><td>箭頭畫在哪一端：<code>end</code>、<code>start</code>、<code>both</code>、<code>none</code>。</td></tr>
+      <tr><td>arrow-tip</td><td>md</td><td>箭頭大小：<code>sm</code>、<code>md</code>、<code>lg</code>、<code>xl</code>。同 arrow-flow。</td></tr>
+      <tr><td>arrow-glow</td><td>關</td><td>線加上發光。同 arrow-flow。</td></tr>
+      <tr><td>dot-size</td><td>3</td><td>起點圓點的半徑（px），0 不畫。</td></tr>
+      <tr><td>gap</td><td>6</td><td>線離開元素邊緣的距離（px）。</td></tr>
+      <tr><td>label-color</td><td>同 color</td><td>線上文字的顏色。</td></tr>
+      <tr><td>label-bg</td><td>background</td><td>線上文字的底色。</td></tr>
+    </table>
+    <h3 class="grp">&lt;connect-line&gt;（只寫在單條線上）</h3>
+    <table class="attrs">
+      <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+      <tr><td>source</td><td>必填</td><td>起點元素的 CSS 選擇器。同 link-when 的 A。</td></tr>
+      <tr><td>target</td><td>必填</td><td>終點元素的 CSS 選擇器。同 link-when 的 B。</td></tr>
+      <tr><td>exit、enter</td><td>auto</td><td>從起點哪一邊出去、從終點哪一邊進來：<code>left</code>、<code>right</code>、<code>top</code>、<code>bottom</code>、<code>auto</code>。同 ui-guide。</td></tr>
+      <tr><td>lane</td><td>0</td><td>錯開距離，每加 1 多 12px。</td></tr>
+      <tr><td>label</td><td>無</td><td>線中央的文字，支援 HTML。</td></tr>
+    </table>
+    <p class="desc" style="margin-top:16px">方法：<code>show()</code>、<code>hide()</code>、<code>toggle()</code>、<code>next()</code>、<code>prev()</code>、<code>reset()</code>、<code>refresh()</code>，可以由 link-when 的 <code>do</code> 呼叫。事件：<code>ui-connect:change</code>、<code>ui-connect:end</code>。</p>
+  </section>
+</div>
+
+<!-- ================= 框架共用的樣式 ================= -->
+<script type="text/plain" id="common-head">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:#0C0D0C;color:#C6C7BD;font-family:system-ui,"Noto Sans TC",sans-serif;font-size:1rem;line-height:1.7}
+  .wrap{padding:28px 38px 38px 38px}
+  .row{display:flex;gap:72px;flex-wrap:wrap;align-items:center}
+  .box{border:2px solid #86877F;border-radius:8px;padding:10px 18px;background:#0C0D0C;color:#DBEDD8;text-align:center}
+  .box.k{border-color:#51DBCF}.box.y{border-color:#E3D322}.box.p{border-color:#FF91D7}.box.g{border-color:#71CD76}
+  .nb{background:#0C0D0C;color:#DBEDD8;border:1px solid #86877F;border-radius:6px;padding:5px 16px;font:inherit;font-size:.9rem;cursor:pointer}
+  .nb:hover{border-color:#5DBAE8;color:#5DBAE8}
+  .hint{color:#FF91D7;font-weight:700}
+  .big{font-size:1.38rem}
+  text-fx{display:block}
+</style>
+</script>
+
+<!-- A. ui-table -->
+<script type="text/plain" id="src-1">
+<div class="wrap">
+  <ui-table theme="key">
+    <ui-row col-widths="1:3" border="1px solid" col-border="1px solid" cell-padding="12px 16px">
+      <ui-col>題目</ui-col>
+      <ui-col id="t-qa">Describe a place you visited recently.</ui-col>
+    </ui-row>
+    <ui-row col-widths="1:3" border="1px solid" col-border="1px solid" cell-padding="12px 16px">
+      <ui-col>關鍵字</ui-col>
+      <ui-col id="t-ka">place、visited、recently</ui-col>
+    </ui-row>
+  </ui-table>
+  <div class="row" style="margin-top:72px;justify-content:center">
+    <div class="box p" id="t-note">visited 是過去式，全篇用過去式</div>
+  </div>
+</div>
+
+<ui-connect open color="yellow">
+  <connect-line source='[data-uit-id="t-qa"]' target='[data-uit-id="t-ka"]'
+                exit="right" enter="right" label="拆解"></connect-line>
+  <connect-line source='[data-uit-id="t-ka"]' target="#t-note"
+                path="curve" line-style="dashed" color="pink"></connect-line>
+</ui-connect>
+
+<script src="../tbl/ui-table.js"><\/script>
+<script src="ui-connect.js"><\/script>
+</script>
+
+<!-- B. ui-repeat + ui-cards -->
+<script type="text/plain" id="src-2">
+<div class="wrap">
+  <ui-cards cols="3" gap="72">
+    <ui-repeat head="word | zh">
+      cause    | 原因
+      effect   | 結果
+      solution | 對策
+      <template><card-item id="w-{#}" label="{word}">{zh}</card-item></template>
+    </ui-repeat>
+  </ui-cards>
+</div>
+
+<ui-connect open color="key" stagger="588">
+  <connect-line source="#w-1" target="#w-2" label="leads to"></connect-line>
+  <connect-line source="#w-2" target="#w-3" label="calls for" color="playful"></connect-line>
+</ui-connect>
+
+<script src="../rp/ui-repeat.js"><\/script>
+<script src="../layout/ui-cards.js"><\/script>
+<script src="ui-connect.js"><\/script>
+</script>
+
+<!-- C. ui-tabs -->
+<script type="text/plain" id="src-3">
+<div class="wrap" style="display:grid;grid-template-columns:220px minmax(0,1fr);gap:88px;align-items:end">
+  <div class="box y" id="tb-topic">Part 2: Describe a teacher who helped you.</div>
+  <ui-tabs theme-color="key" animation="fade">
+    <tab-item label="構思" icon="lightbulb">
+      <div class="row">
+        <div class="box k" id="tb-a">Who</div>
+        <div class="box k" id="tb-b">How</div>
+        <div class="box k" id="tb-c">Why</div>
+      </div>
+    </tab-item>
+    <tab-item label="作答" icon="mic" accent="pink">
+      <div class="row">
+        <div class="box p" id="tb-d">開場</div>
+        <div class="box p" id="tb-e">細節</div>
+        <div class="box p" id="tb-f">感想</div>
+      </div>
+    </tab-item>
+  </ui-tabs>
+</div>
+
+<ui-connect open color="key">
+  <!-- 「構思」頁籤 -->
+  <connect-line source="#tb-topic" target="#tb-a" line-style="dashed"></connect-line>
+  <connect-line source="#tb-a" target="#tb-b"></connect-line>
+  <connect-line source="#tb-b" target="#tb-c"></connect-line>
+  <!-- 「作答」頁籤 -->
+  <connect-line source="#tb-topic" target="#tb-d" line-style="dashed" color="pink"></connect-line>
+  <connect-line source="#tb-d" target="#tb-e" color="pink"></connect-line>
+  <connect-line source="#tb-e" target="#tb-f" color="pink"></connect-line>
+</ui-connect>
+
+<script src="../ui-tabs.js"><\/script>
+<script src="ui-connect.js"><\/script>
+</script>
+
+<!-- D. link-when 指揮畫線 -->
+<script type="text/plain" id="src-4">
+<div class="wrap">
+  <text-fx id="lw-s" class="big">
+    <p autoplay="false" typing="1500">Online learning is flexible, but it requires discipline.</p>
+  </text-fx>
+  <div class="row" style="margin-top:28px">
+    <div class="box k" id="lw-1">Online learning</div>
+    <div class="box g" id="lw-2">flexible</div>
+    <div class="box p" id="lw-3">requires discipline</div>
+  </div>
+  <div class="row" style="margin-top:38px;gap:12px">
+    <button type="button" class="nb" id="lw-next">再畫一條</button>
+    <button type="button" class="nb" id="lw-back">收回一條</button>
+  </div>
+</div>
+
+<ui-connect id="lw-lines" mode="step" color="green">
+  <connect-line source="#lw-1" target="#lw-2" label="is"></connect-line>
+  <connect-line source="#lw-2" target="#lw-3" label="but" color="pink"></connect-line>
+</ui-connect>
+
+<!-- 句子打完，畫出第一條 -->
+<link-when source="#lw-s" event="text-fx:end" target="#lw-lines" do="next" enter="none"></link-when>
+<!-- 按鈕：每按一次都執行 -->
+<link-when source="#lw-next" event="click" target="#lw-lines" do="next" enter="none" once="false"></link-when>
+<link-when source="#lw-back" event="click" target="#lw-lines" do="prev" enter="none" once="false"></link-when>
+
+<script src="../tfx/text-fx.js"><\/script>
+<script src="../lw/link-when.js"><\/script>
+<script src="ui-connect.js"><\/script>
+</script>
+
+<!-- E. 畫完再接下一個 -->
+<script type="text/plain" id="src-5">
+<div class="wrap">
+  <div class="row" style="gap:150px">
+    <div class="box k" id="d-1">Opinion</div>
+    <div class="box y" id="d-2">Reason</div>
+    <div class="box p" id="d-3">Example</div>
+  </div>
+  <div style="margin-top:38px">
+    <button type="button" class="nb" id="d-go">畫出結構</button>
+    <p class="hint" id="d-fin" hidden>結構完成：先表態，再給理由，最後舉例。</p>
+  </div>
+</div>
+
+<ui-connect id="d-lines" color="yellow" stagger="588" draw-speed="788">
+  <connect-line source="#d-1" target="#d-2" label="because"></connect-line>
+  <connect-line source="#d-2" target="#d-3" label="for example"></connect-line>
+</ui-connect>
+
+<!-- 1. 點按鈕：按鈕淡出，畫出全部的線 -->
+<link-when source="#d-go" event="click" target="#d-lines" do="show"
+           enter="none" exit="fade"></link-when>
+<!-- 2. 線畫完：等動畫時間，再彈出總結 -->
+<link-when source="#d-lines" event="done" target="#d-fin" do="show"
+           enter="pop" delay="1388"></link-when>
+
+<script src="../lw/link-when.js"><\/script>
+<script src="ui-connect.js"><\/script>
+</script>
+
+<!-- F. ui-storyboard -->
+<script type="text/plain" id="src-6">
+<div class="wrap" style="padding-bottom:96px">
+  <div class="row">
+    <div class="box k" id="sb-1">Problem: traffic jams</div>
+    <div class="box y" id="sb-2" hidden>Cause: too many cars</div>
+    <div class="box p" id="sb-3" hidden>Solution: better public transport</div>
+  </div>
+</div>
+
+<ui-connect id="sb-lines" mode="step" color="key">
+  <connect-line source="#sb-1" target="#sb-2" label="because"></connect-line>
+  <connect-line source="#sb-2" target="#sb-3" label="so" color="pink"></connect-line>
+</ui-connect>
+
+<ui-storyboard controls="always"
+               key-next="ctrl+f20 | ctrl+alt+8" key-prev="ctrl+f21 | ctrl+alt+9" key-reset="ctrl+f22 | ctrl+alt+0">
+  <story-step label="出現原因" target="#sb-2" do="show" enter="slide-up"></story-step>
+  <story-step label="連到原因" target="#sb-lines" do="next"></story-step>
+  <story-step label="對策與連線">
+    <story-do target="#sb-3" do="show" enter="pop"></story-do>
+    <story-do target="#sb-lines" do="next" delay="588"></story-do>
+  </story-step>
+</ui-storyboard>
+
+<script src="ui-connect.js"><\/script>
+<script src="../story/ui-storyboard.js"><\/script>
+</script>
+
+<script>
+  /* 範例頁用：同一份原始碼同時產生預覽與程式碼 */
+  (function () {
+    var head = document.getElementById('common-head').textContent;
+    var unesc = function (s) { return s.replace(/<\\\/script/g, '<' + '/script'); };
+    var trim = function (s) { return s.replace(/^\n+/, '').replace(/\s+$/, ''); };
+    document.querySelectorAll('iframe.frame').forEach(function (f) {
+      var src = trim(document.getElementById(f.dataset.src).textContent);
+      f.srcdoc = '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">' + head + '</head><body>' + unesc(src) + '</body></html>';
+    });
+    document.querySelectorAll('pre[data-code]').forEach(function (p) {
+      p.textContent = unesc(trim(document.getElementById(p.dataset.code).textContent));
+    });
+    document.querySelectorAll('[data-reload]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = document.getElementById(b.dataset.reload);
+        if (f && f.contentWindow) f.contentWindow.location.reload();
+      });
+    });
+    document.querySelectorAll('section[data-demo]').forEach(function (sec) {
+      var src = trim(sec.querySelector('script.demo-src').textContent);
+      sec.querySelector('pre').textContent = src;
+      sec.querySelector('.stage').innerHTML = src;
+    });
+    document.querySelectorAll('[data-act]').forEach(function (b) {
+      b.addEventListener('click', function () { var c = document.getElementById('steps'); if (c[b.dataset.act]) c[b.dataset.act](); });
+    });
+  })();
+</script>
+<script src="../layout/ui-cards.js"></script>
+<script src="ui-connect.js"></script>
+</body>
+</html>

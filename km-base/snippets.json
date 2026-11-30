@@ -1,0 +1,1013 @@
+{
+  "base": "../",
+  "head": [
+    "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css\">"
+  ],
+  "items": [
+    {
+      "id": "cards-image-top",
+      "title": "卡片圖片在上、內容在下",
+      "purpose": "最基本的圖文卡片：`image` 放圖，標題、說明、標籤與內文接在圖片下方。",
+      "components": [
+        "ui-cards"
+      ],
+      "tags": [
+        "卡片",
+        "圖片",
+        "版型"
+      ],
+      "scripts": [
+        "layout/ui-cards.js"
+      ],
+      "code": "<ui-cards cols=\"3\" gap=\"16\" media-height=\"160\">\n  <card-item image=\"msk/classroom_adult_illu.svg\" label=\"雅思口說\" note=\"Part 2 練習\" tags=\"口說,題庫\">\n    <p>三十題常考主題，附範例答案與用字建議。</p>\n  </card-item>\n  <card-item image=\"msk/classroom_adult_illu.svg\" label=\"雅思寫作\" note=\"Task 1 圖表\" tags=\"寫作\">\n    <p>長條圖、圓餅圖與流程圖的描述句型。</p>\n  </card-item>\n  <card-item image=\"msk/classroom_adult_illu.svg\" label=\"雅思閱讀\" note=\"是非題技巧\" footer=\"更新於本週\">\n    <p>True、False 與 Not Given 的判斷方法。</p>\n  </card-item>\n</ui-cards>",
+      "notes": [
+        "不寫 `media-position` 就是圖片在上；`left` 會放到左側，`inline` 會縮成小方框和標題同一行。",
+        "`media-height` 是圖片高度（px），預設 140，圖片用 cover 裁切填滿。",
+        "同時寫 `image` 和 `icon` 時只顯示圖片。",
+        "卡片用 `span-row` 跨列時，多出來的高度給圖片，文字區維持原本高度。",
+        "範例的圖片路徑以 repo 根目錄為準，複製到別的頁面時請改成實際路徑。"
+      ],
+      "related": [
+        "cards-chart-top",
+        "cards-basic-panel"
+      ]
+    },
+    {
+      "id": "cards-chart-top",
+      "title": "圖表當卡片上方的圖",
+      "purpose": "把 `<ui-chart>` 寫在卡片內文最前面，文字寫在後面，看起來就是圖表在上、內容在下。",
+      "components": [
+        "ui-cards",
+        "ui-chart"
+      ],
+      "tags": [
+        "卡片",
+        "圖表",
+        "版型"
+      ],
+      "scripts": [
+        "layout/ui-cards.js",
+        "charts/ui-charts.js"
+      ],
+      "code": "<ui-cards cols=\"3\" gap=\"16\">\n  <card-item footer=\"資料來源：2022 年統計\">\n    <ui-chart type=\"column\" height=\"180px\" series=\"Local,Overseas\">\n      <chart-row label=\"2020\" values=\"38,21\"></chart-row>\n      <chart-row label=\"2021\" values=\"51,36\"></chart-row>\n      <chart-row label=\"2022\" values=\"53,61\"></chart-row>\n    </ui-chart>\n    <h3>訪客人數</h3>\n    <p>海外訪客三年內成長將近三倍。</p>\n  </card-item>\n  <card-item>\n    <ui-chart type=\"donut\" height=\"180px\" show-values unit=\"%\">\n      <chart-row label=\"Agree\" value=\"68\"></chart-row>\n      <chart-row label=\"Disagree\" value=\"32\"></chart-row>\n    </ui-chart>\n    <h3>問卷結果</h3>\n    <p>多數受訪者同意這個說法。</p>\n  </card-item>\n  <card-item>\n    <ui-chart type=\"line\" height=\"180px\" series=\"Price\">\n      <chart-row label=\"Jan\" values=\"12\"></chart-row>\n      <chart-row label=\"Feb\" values=\"15\"></chart-row>\n      <chart-row label=\"Mar\" values=\"13\"></chart-row>\n      <chart-row label=\"Apr\" values=\"19\"></chart-row>\n    </ui-chart>\n    <h3>價格走勢</h3>\n    <p>第一季後半明顯上升。</p>\n  </card-item>\n</ui-cards>",
+      "notes": [
+        "`image` 只吃圖片網址，不能放元件，所以圖表要寫在卡片內文裡。",
+        "不要寫 `label`、`note`、`tags`：這三個一律排在內文上方，會跑到圖表上面。標題和說明直接寫在圖表下方。`footer` 在最底部，可以照常使用。",
+        "內文區有內距，圖表四周會留白，不會像 `image` 那樣貼齊卡片邊緣。",
+        "圖表高度用 `<ui-chart>` 的 `height`，`media-height` 管不到；寬度跟著卡片，卡片變寬時會自動重畫。",
+        "圓餅與甜甜圈圖每列用 `value`，長條與折線用 `values` 搭配 `series`。"
+      ],
+      "related": [
+        "cards-image-top"
+      ]
+    },
+    {
+      "id": "cards-mask-shorthand",
+      "title": "卡片內文用 [[ ]] 簡寫遮罩",
+      "purpose": "用 `<ui-mask-group>` 包住整組 `<ui-cards>`，卡片內文的 `[[ ]]` 自動變成遮罩，點一下揭曉答案，不必每處都寫完整的 `<ui-mask>`。",
+      "components": [
+        "ui-cards",
+        "ui-mask"
+      ],
+      "tags": [
+        "卡片",
+        "遮罩",
+        "簡寫",
+        "練習"
+      ],
+      "scripts": [
+        "msk/ui-mask.js",
+        "layout/ui-cards.js"
+      ],
+      "code": "<ui-mask-group mask-style=\"solid\" color=\"quiet\">\n  <ui-cards cols=\"3\" gap=\"16\">\n    <card-item label=\"通勤\" note=\"Part 1\">\n      <p>I usually leave home [[before seven]] to avoid the traffic.</p>\n    </card-item>\n    <card-item label=\"工作\" note=\"Part 1\">\n      <p>My boss is [[hard to please]], but I learn a lot from her.</p>\n    </card-item>\n    <card-item label=\"休閒\" note=\"Part 2\">\n      <p>It's hard [[to find a quiet café]] on weekends.</p>\n      <p>個別遮罩要不同設定時，照常寫完整標籤：<ui-mask color=\"pink\">like this</ui-mask>。</p>\n    </card-item>\n  </ui-cards>\n</ui-mask-group>",
+      "notes": [
+        "群組上的屬性（`color`、`mask-style`、`label` 等）套用到群組內每個遮罩；遮罩自己寫的屬性優先。",
+        "`<ui-mask-group>` 是 `display: contents`，包住 `<ui-cards>` 不影響排版。",
+        "`[[ ]]` 只能框住同一段純文字，不能跨過 `<b>` 等標籤；要遮含格式的內容時改寫完整的 `<ui-mask>`。",
+        "`<code>`、`<pre>`、`<template>` 裡的 `[[ ]]` 不會轉換。template 面板要在複製到群組內之後才轉換，不確定時在 template 內容外再包一層 `<ui-mask-group>`。",
+        "遮罩未揭曉時，點擊只用來揭曉，不會觸發卡片的展開或翻面。"
+      ],
+      "related": [
+        "cards-image-top"
+      ]
+    },
+    {
+      "id": "table-basic",
+      "title": "ui-table 基本表格",
+      "purpose": "用語意標籤做一張兩欄表格，第二列的答案先遮住，點一下才顯示。",
+      "components": [
+        "ui-table"
+      ],
+      "tags": [
+        "ui-table.js",
+        "表格",
+        "遮罩",
+        "基本用法"
+      ],
+      "scripts": [
+        "tbl/ui-table.js"
+      ],
+      "code": "<ui-table theme=\"blue\">\n  <ui-row col-widths=\"1:3\" border=\"1px solid\" col-border=\"1px solid\" cell-padding=\"12px 16px\">\n    <ui-col>題目</ui-col>\n    <ui-col>Describe a skill you learned as an adult.</ui-col>\n  </ui-row>\n  <ui-row col-widths=\"1:3\" border=\"1px solid\" col-border=\"1px solid\" cell-padding=\"12px 16px\">\n    <ui-col>提示</ui-col>\n    <ui-col mask-text=\"點我看提示\">先說是什麼技能，再說學習的契機。</ui-col>\n  </ui-row>\n</ui-table>",
+      "notes": [
+        "欄數以第一個有欄位的 `<ui-row>` 為準；每列欄數不同時改用 `<ui-row-enhance>`。",
+        "`col-widths` 寫比例，例如 `1:3`；`cell-padding` 寫 CSS 內距。",
+        "渲染後原本的 `<ui-table>` 會被隱藏，畫面是插在前面的 `div.uit-wrap`；事件與 API 仍掛在 `<ui-table>` 上。",
+        "`mask-text` 是儲存格遮罩的提示文字，點擊後揭曉。"
+      ],
+      "related": [
+        "tpl-ui-table"
+      ]
+    },
+    {
+      "id": "plus-basic",
+      "title": "ui-plus 閱讀標記與展開按鈕",
+      "purpose": "在文章段落裡圈重點字、標示搭配詞，再加一顆按鈕展開提示，最後用雙色線分段。",
+      "components": [
+        "chalk-mark",
+        "col-pair",
+        "ui-btn",
+        "dual-hr"
+      ],
+      "tags": [
+        "ui-plus.js",
+        "閱讀",
+        "標記",
+        "按鈕",
+        "分隔線",
+        "基本用法"
+      ],
+      "scripts": [
+        "ui-plus.js"
+      ],
+      "code": "<p>The government should <chalk-mark theme=\"yellow\">invest</chalk-mark> more in public transport.</p>\n\n<p>The <col-pair group=\"c1\">government</col-pair> announced that\n   <col-pair group=\"c1\">it</col-pair> would\n   <col-pair group=\"c2\" theme=\"pink\">raise</col-pair>\n   <col-pair group=\"c2\">taxes</col-pair>.</p>\n\n<ui-btn icon=\"bi-lightbulb\" icon-active=\"bi-lightbulb-fill\" theme=\"yellow\"\n        chevron label-open=\"收起提示\">看提示</ui-btn>\n<div style=\"display:none\">先找出題目中的關鍵字，再決定立場。</div>\n\n<dual-hr color-left=\"yellow\" color-right=\"blue\" ratio=\"3:7\"></dual-hr>",
+      "notes": [
+        "`ui-plus.js` 一個檔案包含多組獨立元件，只用其中一個也是載入同一支。",
+        "`chalk-mark` 點一下畫出粉筆弧線，再點一次擦掉。",
+        "`col-pair` 同一個 `group` 的字詞滑鼠移入時一起亮起。",
+        "`ui-btn` 沒寫 `target` 時控制緊接在後面的元素；要預設隱藏，目標加 `style=\"display:none\"`。",
+        "`ui-btn` 的圖示要載入 Bootstrap Icons。"
+      ]
+    },
+    {
+      "id": "post-basic",
+      "title": "ui-post 社群貼文留言動畫",
+      "purpose": "把題目做成社群貼文，留言一則則冒出，最佳回答愛心爆棚並置頂，最後接考官講評。",
+      "components": [
+        "ui-post"
+      ],
+      "tags": [
+        "ui-post.js",
+        "貼文",
+        "留言",
+        "動畫",
+        "錄影",
+        "基本用法"
+      ],
+      "scripts": [
+        "post/ui-post.js"
+      ],
+      "code": "<ui-post author=\"IELTS Examiner\" badge=\"Part 1\" time=\"2h\">\n  How often do you exercise?\n  <post-item author=\"Amy\" likes=\"3\" low tags=\"照抄題目:red\">I exercise almost every day.</post-item>\n  <post-item author=\"Ben\" likes=\"1280\" best tags=\"具體運動:green,慣用語:yellow\">\n    I go <c-key>jogging</c-key> every day, <c-yellow>rain or shine</c-yellow>.\n  </post-item>\n  <post-item author=\"Examiner\" examiner>Name the sport instead of repeating \"exercise\".</post-item>\n</ui-post>",
+      "notes": [
+        "元件完整進入畫面才開始播放；`autoplay=\"false\"` 改成按 ▶ 才播。",
+        "`best` 是最佳回答，會蓋徽章並置頂；`low` 是差的答案，會變灰或摺疊。",
+        "`tags` 是講評標籤，格式為 `文字:顏色`，逗號分隔。",
+        "`examiner` 的留言最後才出現。",
+        "`stamp-fx` 的 `icon` 要載入 Bootstrap Icons。"
+      ],
+      "related": [
+        "tpl-ui-post-badge",
+        "post-frame-features"
+      ]
+    },
+    {
+      "id": "play-basic",
+      "title": "ui-play 錄影用的修改示範",
+      "purpose": "在模擬視窗裡放一句話，按空白鍵逐步劃線、蓋印章，再把字改掉，適合錄影講解。",
+      "components": [
+        "ui-play"
+      ],
+      "tags": [
+        "ui-play.js",
+        "錄影",
+        "動畫",
+        "mark-fx",
+        "swap-fx",
+        "基本用法"
+      ],
+      "scripts": [
+        "flow/ui-play.js"
+      ],
+      "code": "<ui-play frame=\"win\" frame-title=\"Task 2 修改示範\">\n  <stage-item>\n    <p id=\"s1\">Technology is very good for society.</p>\n  </stage-item>\n  <script-item>\n    <mark-fx target=\"#s1\" text=\"very good\" kind=\"underline\" color=\"red\"></mark-fx>\n    <stamp-fx target=\"#s1\" text=\"very good\" start=\"with\">大錯特錯</stamp-fx>\n    <pause-fx></pause-fx>\n    <swap-fx target=\"#s1\" text=\"very good\" to=\"indispensable\"></swap-fx>\n  </script-item>\n</ui-play>",
+      "notes": [
+        "按空白鍵或右方向鍵推進；`next-by=\"click\"` 改成點畫面推進。",
+        "畫面上有還沒播完的 `<ui-play>` 時，空白鍵和右方向鍵會被它接收，不會捲動頁面。",
+        "`start` 的觀念同 PowerPoint：`click` 等按鍵、`with` 與上一個同時、`after` 接在上一個之後。",
+        "`<pause-fx>` 讓下一個效果改為等按鍵。",
+        "要重錄就重新整理頁面。"
+      ]
+    },
+    {
+      "id": "cards-basic-panel",
+      "title": "ui-cards 點卡片看細節",
+      "purpose": "一排卡片，點任一張就在下方內容區顯示這張卡片的細節。",
+      "components": [
+        "ui-cards"
+      ],
+      "tags": [
+        "ui-cards.js",
+        "卡片",
+        "內容區",
+        "card-detail",
+        "基本用法"
+      ],
+      "scripts": [
+        "layout/ui-cards.js"
+      ],
+      "code": "<ui-cards cols=\"3\" gap=\"16\" panel-title=\"{label}\" placeholder=\"請點選一張卡片。\">\n  <card-item label=\"Part 1\" note=\"簡短問答\">\n    <p>日常生活話題，每題回答兩三句。</p>\n    <card-detail>\n      <p>Do you work or are you a student?</p>\n      <p>先直接回答，再補一個理由或例子。</p>\n    </card-detail>\n  </card-item>\n  <card-item label=\"Part 2\" note=\"個人陳述\">\n    <p>拿到題卡後準備一分鐘，說一到兩分鐘。</p>\n    <card-detail>\n      <p>Describe a place you would like to visit.</p>\n      <p>照題卡的提示依序說，最後一點要多發揮。</p>\n    </card-detail>\n  </card-item>\n  <card-item label=\"Part 3\" note=\"深入討論\">\n    <p>延伸 Part 2 的主題，談社會層面的看法。</p>\n    <card-detail>\n      <p>Why do people like to travel abroad?</p>\n      <p>先給立場，再用對比或因果展開。</p>\n    </card-detail>\n  </card-item>\n</ui-cards>",
+      "notes": [
+        "`<card-detail>` 要寫在 `<card-item>` 的第一層；網格裡有它時才會建立內容區。",
+        "`panel` 可設 `below`（預設）、`right`、`none`；`right` 時用 `panel-columns` 調比例。",
+        "`panel-title` 可用 `{label}` 代入卡片標題。",
+        "`<card-back>` 會讓卡片變成翻面卡片，和內容區是不同功能。",
+        "`reveal` 的目標一律用 `<div hidden>`，不要用 `<template>`。"
+      ],
+      "related": [
+        "cards-image-top",
+        "tpl-ui-cards"
+      ]
+    },
+    {
+      "id": "stream-basic",
+      "title": "ui-stream 聊天室回放",
+      "purpose": "把師生對話做成聊天室，訊息逐則出現，停在問題處等按繼續，再揭露參考答案。",
+      "components": [
+        "ui-stream"
+      ],
+      "tags": [
+        "ui-stream.js",
+        "對話",
+        "聊天",
+        "口說",
+        "基本用法"
+      ],
+      "scripts": [
+        "flow/ui-stream.js"
+      ],
+      "code": "<ui-stream title=\"Speaking Part 2：Describe a river\" controls progress autoplay>\n  <stream-item from=\"student\" name=\"Amy\">I think the river is very beautiful.</stream-item>\n  <stream-item from=\"teacher\" name=\"老師\" typed pause=\"先想想：老師會先改哪個字？\" reveal=\"ans-1\">\n    beautiful 太籠統了。\n  </stream-item>\n  <stream-item from=\"system\">字彙資源 6.0 → 6.5</stream-item>\n</ui-stream>\n\n<template id=\"ans-1\">The river <mark>winds through</mark> the valley.</template>",
+      "notes": [
+        "內建三個角色：`teacher` 靠右實心、`student` 靠左外框、`system` 置中虛線。",
+        "`typed` 讓這一則逐字打出；`pause` 播到這則停下，顯示問題，按了才繼續。",
+        "`reveal` 指向 `<template>` 的 id，暫停後揭露參考答案。",
+        "訊息內可用 `<mark>` 和 `<c-key>` 等色名標籤，元件已內建樣式。",
+        "`controls` 顯示控制列，`progress` 顯示進度條。"
+      ],
+      "related": [
+        "tpl-ui-stream"
+      ]
+    },
+    {
+      "id": "stepper-basic",
+      "title": "bp-stepper 步驟流程圖",
+      "purpose": "把寫作或作答流程畫成一排步驟卡片，自動加連接線、編號，並標出已完成和進行中。",
+      "components": [
+        "bp-stepper"
+      ],
+      "tags": [
+        "bp-stepper.js",
+        "步驟",
+        "流程",
+        "基本用法"
+      ],
+      "scripts": [
+        "bp-stepper.js"
+      ],
+      "code": "<bp-stepper data-theme=\"blue\" data-ui-title=\"<strong>Task 2 寫作流程</strong>\">\n  <bp-step data-state=\"done\">\n    <span class=\"bp-step-icon\">🔍</span>\n    <bp-step-title>審題</bp-step-title>\n    <bp-step-content>找出題目要求的立場與範圍。</bp-step-content>\n  </bp-step>\n  <bp-step data-state=\"active\">\n    <bp-step-title>列大綱</bp-step-title>\n    <bp-step-content>決定兩個主體段的主題句。</bp-step-content>\n  </bp-step>\n  <bp-step>\n    <bp-step-title>寫作與檢查</bp-step-title>\n    <bp-step-content>預留五分鐘檢查文法與拼字。</bp-step-content>\n  </bp-step>\n</bp-stepper>",
+      "notes": [
+        "屬性都寫成 `data-*`，例如 `data-theme`、`data-layout`。",
+        "`data-state` 可設 `done`、`active`、`error`，沒寫是一般狀態。",
+        "編號圓圈自動插入，不用手寫；`data-auto-number=\"false\"` 可關閉。",
+        "`data-layout=\"vertical\"` 改成垂直；`data-wrap=\"3\"` 前三張排第一列，其餘排第二列。"
+      ]
+    },
+    {
+      "id": "popnote-basic",
+      "title": "bp-popnote 單字提示框與公告列",
+      "purpose": "滑過或點單字跳出解釋框，重點字用金色電流框；頁面上方再加一條可關閉的公告列。",
+      "components": [
+        "bp-popnote",
+        "bp-notice"
+      ],
+      "tags": [
+        "bp-popnote.js",
+        "提示框",
+        "popover",
+        "公告",
+        "基本用法"
+      ],
+      "scripts": [
+        "note/bp-popnote.js"
+      ],
+      "code": "<p>A <span data-popover-title=\"resilient\" data-popover-content=\"adj. 有復原力的\">resilient</span> economy\n  recovers quickly from a\n  <span data-popover-theme=\"gold\" data-popover-color=\"gold\" data-popover-title=\"重點\"\n        data-popover-content=\"downturn：經濟衰退，常和 economic 搭配。\">downturn</span>.</p>\n\n<bp-notice type=\"announcement\" color=\"gold\" icon=\"bi-stars\" dismissible notice-id=\"demo-notice\">\n  <b>本週練習</b>　Part 2 新題卡已上線。\n</bp-notice>",
+      "notes": [
+        "任何元素只要有 `data-popover-title`、`data-popover-content` 或 `data-popover-target` 其中之一，就會變成提示觸發器。",
+        "`data-popover-target` 指向 `<template>` 或元素，適合放長內容，優先於 `content`。",
+        "`data-popover-theme=\"gold\"` 是金色電流主題。",
+        "`<bp-notice>` 的 `dismissible` 可關閉，關閉狀態依 `notice-id` 記住，換內容時記得換 id。",
+        "公告列的 `icon` 要載入 Bootstrap Icons。Modal、Offcanvas 模式才需要 Bootstrap 的 JS。"
+      ]
+    },
+    {
+      "id": "textfx-basic",
+      "title": "text-fx 文字逐段出現",
+      "purpose": "一句話分成幾段依序淡入，最後一段用打字效果，適合講解句子怎麼延伸。",
+      "components": [
+        "text-fx"
+      ],
+      "tags": [
+        "text-fx.js",
+        "文字動畫",
+        "打字",
+        "基本用法"
+      ],
+      "scripts": [
+        "tfx/text-fx.js"
+      ],
+      "code": "<text-fx>\n  <span autoplay=\"false\">I enjoy traveling</span>\n  <span delay=\"600\">, which is why</span>\n  <span typing=\"1200\">I save up for a <c-key>luxury trip</c-key> abroad ...</span>\n  <p delay=\"500\">這一段自成一行。</p>\n</text-fx>",
+      "notes": [
+        "`<text-fx>` 的每個直接子元素是一個虛擬段落，依序出現。",
+        "`autoplay` 只寫在第一段：不寫時進入畫面自動開始；`false` 時出現 ▶，點了才開始。",
+        "`delay` 是開始前等待的毫秒數，`typing` 是打字總時間。",
+        "區塊標籤（`<p>`、`<div>`）自成一行，行內標籤（`<span>`）接在上一段後面。",
+        "容器的 `effect` 可換出現效果，例如 `slide-up`、`words`、`scramble`；屬性只在載入時讀一次。"
+      ]
+    },
+    {
+      "id": "inkpen-basic",
+      "title": "ink-pen 觸控筆手寫與填空",
+      "purpose": "在頁面上開啟觸控筆畫重點，題目的空格可以手寫，點小圓點看解答。",
+      "components": [
+        "ui-ink-layer",
+        "ui-ink-bar",
+        "ink-handwrite"
+      ],
+      "tags": [
+        "ink-pen.js",
+        "手寫",
+        "觸控筆",
+        "畫筆",
+        "填空",
+        "基本用法"
+      ],
+      "scripts": [
+        "pen/ink-pen.js"
+      ],
+      "code": "<ui-ink-layer></ui-ink-layer>\n<ui-ink-bar></ui-ink-bar>\n\n<p>Describe a time when you <ink-handwrite answer=\"helped\">________</ink-handwrite> someone.</p>\n<p>I was <ink-handwrite answer=\"particularly\">____________</ink-handwrite> proud of it.</p>",
+      "notes": [
+        "`<ui-ink-layer>` 是全頁繪圖層，`<ui-ink-bar>` 是迷你工具列，各放一個即可。",
+        "快捷鍵：`Ctrl+Shift+1` 觸控筆，`Ctrl+Shift+2` 雷射筆，`Ctrl+Shift+反引號` 回到一般點選。",
+        "`<ink-handwrite>` 的底線數量決定空格寬度；`answer` 設定後右側出現小圓點，點擊顯示解答。",
+        "顯示解答會覆蓋該空格的手寫筆跡。",
+        "跳轉圓點 `<dot-go>` 在另一支 `dot-go.js`，只用畫筆時不必載入。"
+      ]
+    },
+    {
+      "id": "inputs-basic",
+      "title": "ui-inputs 驗證碼與填充題",
+      "purpose": "做一個六格驗證碼輸入，以及附送出按鈕的單行填充題，前端直接比對答案。",
+      "components": [
+        "ui-otp",
+        "ui-blank"
+      ],
+      "tags": [
+        "ui-inputs.js",
+        "輸入",
+        "驗證碼",
+        "填空",
+        "基本用法"
+      ],
+      "scripts": [
+        "ui-inputs.js"
+      ],
+      "code": "<ui-otp length=\"6\" groups=\"3,3\" expected-value=\"275931\"\n        label-valid=\"驗證成功\" clear-on-invalid accent-color=\"violet\"></ui-otp>\n\n<p>The capital of Taiwan is\n  <ui-blank expected-value=\"Taipei|Taipei City\" button-icon=\"bi-send\" width=\"180px\"\n            message-style=\"icon-banner\" label-valid=\"答對了！\" normalize-width></ui-blank>\n</p>",
+      "notes": [
+        "`expected-value` 是前端比對的答案，`|` 分隔多個可接受的答案；要後端驗證時改用事件，見元件 README。",
+        "`ui-otp` 的 `type` 預設只收數字，英數混合用 `type=\"alnum\"`。",
+        "`ui-otp` 設 `mode=\"generate\"` 改成產生一組碼讓人複製。",
+        "`ui-blank` 設 `mode=\"cli\"` 會變成模擬 CLI 畫面的對話播放器。",
+        "按鈕圖示要載入 Bootstrap Icons。"
+      ]
+    },
+    {
+      "id": "tetris-basic",
+      "title": "tetris-quiz 俄羅斯方塊填空",
+      "purpose": "俄羅斯方塊落下消行，棋盤清空後答案飛進題目的空格，當作揭曉答案的動畫。",
+      "components": [
+        "tetris-quiz"
+      ],
+      "tags": [
+        "tetris-quiz.js",
+        "遊戲",
+        "動畫",
+        "填空",
+        "基本用法"
+      ],
+      "scripts": [
+        "tetris/tetris-quiz.js"
+      ],
+      "code": "<tetris-quiz question=\"I go _____ every day.\" answer=\"jogging\" rows=\"8\" board-width=\"300px\"></tetris-quiz>",
+      "notes": [
+        "題目用兩個以上的底線標示空格；沒有底線時空格接在句尾。",
+        "元件幾乎完全進入畫面時自動播放；`autoplay=\"false\"` 改成按開始。",
+        "`rows` 範圍 4 到 16，寬度固定 8 欄；`seed` 可固定劇本。",
+        "`<tetris-quiz-panel>` 可以把題目區拆到頁面其他位置。"
+      ],
+      "related": [
+        "tpl-tetris"
+      ]
+    },
+    {
+      "id": "tpl-frame",
+      "title": "<template frame> 內容自動加外框",
+      "purpose": "在元件要複製的 `<template>` 上寫 `frame`，內容顯示時自動包進 `<ui-frame>` 外框，不必改內容本身。",
+      "components": [
+        "ui-frame",
+        "ui-btn"
+      ],
+      "tags": [
+        "ui-frame.js",
+        "template",
+        "外框",
+        "frame"
+      ],
+      "scripts": [
+        "ui-frame.js",
+        "ui-plus.js"
+      ],
+      "code": "<ui-btn target=\"tpl-model\" theme=\"yellow\" icon=\"bi-journal-text\" chevron label-open=\"收起範文\">看範文</ui-btn>\n\n<template id=\"tpl-model\" frame=\"icons\" frame-icon=\"star-fill\" frame-color=\"yellow\" frame-width=\"16\">\n  <p>Many cities have introduced bike-sharing schemes, and I believe the benefits clearly outweigh the drawbacks.</p>\n</template>",
+      "notes": [
+        "`frame` 可用 `map`、`hatch`、`cross`、`dots`、`checker`、`icons`；寫在 `<ui-frame>` 或 `<template>` 上寫法相同。",
+        "頁面要載入 `ui-frame.js`；沒載入時內容照常顯示，只是沒有外框，主控台提示一次。",
+        "只有 `<template>` 上的 `frame` 有作用，指向 `<div hidden>` 時不加外框。",
+        "支援的元件：ui-btn、ui-tabs、bp-popnote、ui-cards、ui-steps、ui-insight、ui-timeline、ui-reading2、ui-stream、ui-scroll-scene、ui-table、tetris-quiz、maze-quiz、link-when、lens-read、ui-guide。",
+        "`icons` 需要 Bootstrap Icons；`lens-read`、`ui-guide` 是小視窗，建議用較窄的 `frame-width`。",
+        "badge-targets 不套用 template 上的 `frame`，要外框就把 `<ui-frame>` 直接寫進 template 內容。"
+      ],
+      "related": [
+        "post-frame-features"
+      ]
+    },
+    {
+      "id": "tpl-ui-btn",
+      "title": "ui-btn 按鈕展開 template",
+      "purpose": "一顆按鈕依序展開好幾個區塊，其中的 `<template>` 第一次按下時才渲染。",
+      "components": [
+        "ui-btn"
+      ],
+      "tags": [
+        "ui-plus.js",
+        "template",
+        "展開",
+        "按鈕"
+      ],
+      "scripts": [
+        "ui-plus.js"
+      ],
+      "code": "<ui-btn targets=\"hint-a, tpl-model\" stagger=\"380\" animation=\"fade\" theme=\"key\"\n        icon=\"bi-lightbulb\" chevron label-open=\"收起\">看提示與範文</ui-btn>\n\n<div id=\"hint-a\" style=\"display:none\">提示：先寫立場，再給兩個理由。</div>\n<template id=\"tpl-model\">\n  <p>範文：I strongly agree that <chalk-mark theme=\"yellow\">public transport</chalk-mark> should be free.</p>\n</template>",
+      "notes": [
+        "`<template>` 第一次展開時渲染到緊接其後的 `div.ubtn-tpl-out`，之後的開合都作用在這個 div，輸入過的內容會保留。",
+        "template 的 `class`、`style` 會帶到輸出的 div；內容裡的 ui-plus 元件（例如 `chalk-mark`）會自動初始化。",
+        "多顆按鈕指向同一個 template 時共用同一份輸出。",
+        "`targets` 依順序展開，用逗號或空白分隔；`stagger` 是每個目標之間的間隔毫秒數。"
+      ],
+      "related": [
+        "tpl-frame"
+      ]
+    },
+    {
+      "id": "tpl-ui-tabs",
+      "title": "ui-tabs 頁籤內容放在 template",
+      "purpose": "頁籤內容很長或要重複使用時，寫在 `<template>`，用 `source` 指過去。",
+      "components": [
+        "ui-tabs"
+      ],
+      "tags": [
+        "ui-tabs.js",
+        "template",
+        "頁籤",
+        "source"
+      ],
+      "scripts": [
+        "ui-tabs.js"
+      ],
+      "code": "<ui-tabs shape=\"trapezoid\" gap=\"-10px\" theme-color=\"blue\">\n  <tab-item label=\"口說\" icon=\"mic\" source=\"tab-speak\"></tab-item>\n  <tab-item label=\"寫作\" icon=\"pencil\" accent=\"violet\" source=\"tab-write\"></tab-item>\n  <tab-item label=\"閱讀\" icon=\"book\">直接寫在標籤裡的內容。</tab-item>\n</ui-tabs>\n\n<template id=\"tab-speak\"><p>Part 2 準備一分鐘，說一到兩分鐘。</p></template>\n<template id=\"tab-write\" frame=\"dots\" frame-color=\"violet\"><p>Task 2 至少 250 字。</p></template>",
+      "notes": [
+        "`source` 指向 `<template>` 時複製內容；指向一般元素時把元素搬進面板，保留輸入內容與已初始化的元件。",
+        "template 上可以寫 `frame` 加外框（要載入 `ui-frame.js`，範例沒載入所以第二頁不會有框）。",
+        "圖示用 Bootstrap Icons 名稱，不用寫 `bi-`。"
+      ],
+      "related": [
+        "tpl-frame"
+      ]
+    },
+    {
+      "id": "tpl-popnote",
+      "title": "bp-popnote 提示框內容放在 template，多頁輪播",
+      "purpose": "提示框內容較長或要分好幾頁輪播時，寫在 `<template>`，用 `data-popover-target` 指過去。",
+      "components": [
+        "bp-popnote"
+      ],
+      "tags": [
+        "bp-popnote.js",
+        "template",
+        "提示框",
+        "輪播",
+        "popover"
+      ],
+      "scripts": [
+        "note/bp-popnote.js"
+      ],
+      "code": "<p>回答 Part 1 的時候，可以照這個\n  <span data-popover-title=\"三步驟\" data-popover-target=\"#tpl-steps\">三步驟</span> 來說。</p>\n\n<template id=\"tpl-steps\">\n  <section>第一步：先直接回答。</section>\n  <section>第二步：補一個理由。</section>\n  <section>第三步：用例子收尾。</section>\n</template>",
+      "notes": [
+        "`data-popover-target` 寫選擇器，要加 `#`；它優先於 `data-popover-content`。",
+        "template 裡放多個 `<section>` 就自動變成輪播；每一張可以各自加 `frame` 外框。",
+        "摺角便條 `data-popover-fold` 也能用 `data-popover-target` 讀 template。"
+      ],
+      "related": []
+    },
+    {
+      "id": "tpl-ui-cards",
+      "title": "ui-cards 卡片內容與細節放在 template",
+      "purpose": "卡片內文用 `source` 讀 template，細節按鈕用 `detail` 讀另一個 template，多張卡片可共用同一份內容。",
+      "components": [
+        "ui-cards"
+      ],
+      "tags": [
+        "ui-cards.js",
+        "template",
+        "卡片",
+        "source",
+        "detail",
+        "內容區"
+      ],
+      "scripts": [
+        "layout/ui-cards.js"
+      ],
+      "code": "<ui-cards cols=\"3\" gap=\"16\" panel-title=\"{label}\">\n  <card-item label=\"規則一\" source=\"rule-quiet\"></card-item>\n  <card-item label=\"規則二\" source=\"rule-share\">\n    <card-detail source=\"rule-share-more\"></card-detail>\n  </card-item>\n  <card-item label=\"規則三\">\n    <p>直接寫的內文。</p>\n    <button detail=\"rule-quiet\">看規則一</button>\n  </card-item>\n</ui-cards>\n\n<template id=\"rule-quiet\"><p>晚上十點後保持安靜。</p></template>\n<template id=\"rule-share\"><p>公共空間用完請歸位。</p></template>\n<template id=\"rule-share-more\"><p>廚房用品洗好放回原位，冰箱食物寫上名字。</p></template>",
+      "notes": [
+        "`source`、細節按鈕的 `detail`、`<card-detail source>`、`<card-back source>` 都可以指向 `<template>`。",
+        "內容一律複製，同一份 template 可以給多張卡片共用；找不到 id 時顯示紅框警告。",
+        "`reveal` 例外：目標一律用 `<div hidden>`，指向 `<template>` 時畫面會是空的。",
+        "細節直接寫在 `<card-detail>` 也可以，不一定要另外寫 template。"
+      ],
+      "related": [
+        "cards-basic-panel"
+      ]
+    },
+    {
+      "id": "tpl-ui-steps",
+      "title": "ui-steps 每一步的內容放在 template",
+      "purpose": "垂直步驟列，點每一步在右側顯示對應的 template；內容裡的按鈕還能再打開另一個 template。",
+      "components": [
+        "ui-steps"
+      ],
+      "tags": [
+        "ui-steps.js",
+        "template",
+        "步驟",
+        "source",
+        "detail"
+      ],
+      "scripts": [
+        "layout/ui-steps.js"
+      ],
+      "code": "<ui-steps direction=\"vertical\" columns=\"3,9\" line=\"dashed\" panel-title=\"{label}\" active=\"s-1\" toggle>\n  <step-item label=\"審題\" icon=\"search\" source=\"s-1\"></step-item>\n  <step-item label=\"列大綱\" icon=\"list-ol\" source=\"s-2\"></step-item>\n  <step-item label=\"寫作\" icon=\"pencil\" source=\"s-3\"></step-item>\n</ui-steps>\n\n<template id=\"s-1\"><p>找出題目要求的立場。</p><button detail=\"s-1-more\">看範例</button></template>\n<template id=\"s-1-more\"><p>To what extent do you agree or disagree?</p></template>\n<template id=\"s-2\"><p>決定兩個主體段的主題句。</p></template>\n<template id=\"s-3\"><p>預留五分鐘檢查。</p></template>",
+      "notes": [
+        "`source` 建議用 `<template>` 或加上 `hidden` 的 `div`；找不到 id 時顯示紅框警告。",
+        "內容區裡帶 `detail` 的按鈕可以再開另一個 template。",
+        "只要有任何步驟帶 `source` 或 `detail` 才會建立內容區；橫向時在下方，直向時在右側。",
+        "`columns` 是直向時步驟列與內容區的寬度比例。"
+      ],
+      "related": []
+    },
+    {
+      "id": "tpl-ui-insight",
+      "title": "ui-insight 選到句子時顯示 template 補充，並自動分欄",
+      "purpose": "句子卡片選到時，在右側解說下方加一段 template 補充；template 每行寫 `|` 就自動分成兩欄。",
+      "components": [
+        "ui-insight"
+      ],
+      "tags": [
+        "ui-insight.js",
+        "template",
+        "亮點",
+        "補充",
+        "分欄",
+        "extra-info"
+      ],
+      "scripts": [
+        "ladder/ui-insight.js"
+      ],
+      "code": "<ui-insight extra-info-style=\"label\" extra-info-label=\"中文翻譯\">\n  <ins-line heading=\"Where do you live?\" extra-info=\"tpl-home\">\n    I live in a flat <hl why=\"比 hidden 更口語\">tucked away</hl> <hl why=\"具體說出位置\">in an alley</hl> near the station.\n  </ins-line>\n  <ins-line extra-info=\"tpl-commute\" extra-info-style=\"dashed\">\n    It's <hl why=\"用具體時間取代 very close\">a five-minute walk</hl> to the MRT.\n  </ins-line>\n</ui-insight>\n\n<template id=\"tpl-home\" cols=\"auto 1fr\" col-divider=\"solid\">\n  tucked away | 藏在不起眼的地方\n  in an alley | 在一條小巷裡\n</template>\n<template id=\"tpl-commute\"><p>走到捷運站只要五分鐘。</p></template>",
+      "notes": [
+        "`extra-info` 寫在 `<ins-line>` 上，填 template 的 id；id 指向的不是 template 時改用該元素的 innerHTML。",
+        "template 裡一行寫 `|` 就自動分欄；`cols`、`col-divider`、`split` 寫在 template 上。要顯示直線本身請寫 `\\|`。",
+        "`extra-info-style` 可用 `outline`、`dashed`、`divider`、`label`，寫在 `<ins-line>` 會覆蓋整體設定。"
+      ],
+      "related": []
+    },
+    {
+      "id": "tpl-ui-timeline",
+      "title": "ui-timeline 查看全部時才載入 template",
+      "purpose": "時間軸底部的「查看全部」連結，第一次點才把 template 內容放到下方，裡面的元件這時才初始化。",
+      "components": [
+        "ui-timeline"
+      ],
+      "tags": [
+        "ui-timeline.js",
+        "template",
+        "時間軸",
+        "查看全部",
+        "more-target"
+      ],
+      "scripts": [
+        "tl/ui-timeline.js"
+      ],
+      "code": "<ui-timeline heading=\"最新更新紀錄\" theme=\"arc\" play-mode=\"reveal\" autoplay=\"visible\"\n             more-text=\"查看全部紀錄\" more-target=\"#all-log\">\n  <tl-item sub-heading=\"2 小時前\">ui-play 新增<c-key>小畫家外框</c-key></tl-item>\n  <tl-item sub-heading=\"5 小時前\">稿紙外框改為深色</tl-item>\n  <tl-item sub-heading=\"昨天\" color=\"pink\">內容可寫任何 HTML</tl-item>\n</ui-timeline>\n\n<template id=\"all-log\">\n  <ui-timeline heading=\"更早的紀錄\" theme=\"arc\">\n    <tl-item sub-heading=\"三天前\">新增 ui-cards 翻面卡片</tl-item>\n    <tl-item sub-heading=\"上週\">ui-table 支援 toggle</tl-item>\n  </ui-timeline>\n</template>",
+      "notes": [
+        "`more-target` 指向 `<template>` 時，第一次展開才把內容放到元件正下方，之後只切換顯示並保留狀態。",
+        "指向 `<div>` 時載入就自動隱藏，展開時在原位置出現。",
+        "需要量尺寸的元件（圖表、相框）建議放在 template 裡，展開後才排版。",
+        "`more-mode=\"once\"` 展開後連結消失。標題用 `heading`，不要用 `title`。"
+      ],
+      "related": []
+    },
+    {
+      "id": "tpl-layer-switch",
+      "title": "layer-switch 每一層的說明放在 template",
+      "purpose": "句子裡標出不同成分，按按鈕切換標記，每一層的說明與單字的細節都從 template 讀取。",
+      "components": [
+        "layer-switch"
+      ],
+      "tags": [
+        "ui-reading2.js",
+        "template",
+        "分層標記",
+        "句子結構",
+        "閱讀"
+      ],
+      "scripts": [
+        "r2/ui-reading2.js"
+      ],
+      "code": "<layer-switch title=\"句子結構\" active=\"c1\" panel-title=\"{label}\" bordered>\n  <ls-text>\n    <ls-mark layer=\"c1\" detail=\"note-c1\">Like their peers,</ls-mark>\n    <ls-mark layer=\"c2\">adults</ls-mark> often report high levels of stress.\n  </ls-text>\n  <ls-layer name=\"c1\" label=\"介系詞片語\" source=\"tip-c1\" color=\"blue\"></ls-layer>\n  <ls-layer name=\"c2\" label=\"主詞\" source=\"tip-c2\" color=\"yellow\"></ls-layer>\n</layer-switch>\n\n<template id=\"tip-c1\"><p>介系詞片語當副詞，修飾整個主句。</p></template>\n<template id=\"tip-c2\"><p>主詞是 adults。</p></template>\n<template id=\"note-c1\"><p>Like 在這裡是介系詞，意思是「如同」。</p></template>",
+      "notes": [
+        "`<ls-layer source>` 是這一層的說明，`<ls-mark detail>` 是點這段標記時的細節，都可以指向 template。",
+        "內容一律複製，同一份 template 可被多個元件共用；找不到 id 時顯示警告框。",
+        "ui-reading2 的元件放進其他元件的 template（例如 ui-cards 的細節）時會自動建立。"
+      ],
+      "related": []
+    },
+    {
+      "id": "tpl-ui-stream",
+      "title": "ui-stream 暫停後揭露 template 答案",
+      "purpose": "聊天室回放停在老師的問題上，按繼續後插入 template 裡的參考答案；某一則訊息也能整則從 template 讀取。",
+      "components": [
+        "ui-stream"
+      ],
+      "tags": [
+        "ui-stream.js",
+        "template",
+        "對話",
+        "reveal",
+        "source"
+      ],
+      "scripts": [
+        "flow/ui-stream.js"
+      ],
+      "code": "<ui-stream title=\"Speaking Part 2：Describe a river\" controls autoplay>\n  <stream-item from=\"student\" name=\"Amy\">I think the river is very beautiful.</stream-item>\n  <stream-item from=\"teacher\" name=\"老師\" pause=\"先想想怎麼改\" reveal=\"ans-1\">beautiful 太籠統了。</stream-item>\n  <stream-item from=\"teacher\" name=\"老師\" source=\"tip-1\"></stream-item>\n</ui-stream>\n\n<template id=\"ans-1\">The river <mark>winds through</mark> the valley.</template>\n<template id=\"tip-1\">用動詞描寫畫面，比形容詞更生動。</template>",
+      "notes": [
+        "`reveal` 在這一則之後插入 template 內容；有 `pause` 時在按下繼續之後。",
+        "`source` 讓這一則的內容整則從 template 複製。",
+        "`stage` 畫面區可寫 `#id` 顯示 template；`data-chart` 可把 template 選擇器交給 link-when。",
+        "badge-targets 要放在 `ui-stream.js` 之前載入，因為 ui-stream 建好畫面後會清掉原始的 `<stream-item>`。"
+      ],
+      "related": [
+        "stream-basic",
+        "tpl-badge-targets"
+      ]
+    },
+    {
+      "id": "tpl-ui-table",
+      "title": "ui-table 格子按鈕展開 template",
+      "purpose": "表格格子右側出現按鈕，按下後在這一列下方展開 template 裡的例句。",
+      "components": [
+        "ui-table"
+      ],
+      "tags": [
+        "ui-table.js",
+        "template",
+        "表格",
+        "toggle",
+        "展開"
+      ],
+      "scripts": [
+        "tbl/ui-table.js"
+      ],
+      "code": "<ui-table theme=\"blue\" toggle-icon=\"bi-plus-circle\" toggle-icon-open=\"bi-dash-circle\">\n  <ui-row col-widths=\"1:2\" border=\"1px solid\" col-border=\"1px solid\" cell-padding=\"12px 16px\">\n    <ui-col>a double-edged sword</ui-col>\n    <ui-col toggle=\"ex-sword\">一把雙面刃</ui-col>\n  </ui-row>\n  <ui-row col-widths=\"1:2\" border=\"1px solid\" col-border=\"1px solid\" cell-padding=\"12px 16px\">\n    <ui-col>a blessing in disguise</ui-col>\n    <ui-col toggle=\"ex-blessing\">塞翁失馬</ui-col>\n  </ui-row>\n</ui-table>\n\n<template id=\"ex-sword\"><p>Social media is a double-edged sword.</p></template>\n<template id=\"ex-blessing\"><p>Losing that job was a blessing in disguise.</p></template>",
+      "notes": [
+        "來源建議用 `<template>`；一般元素也可以，載入時會自動隱藏。內容在按下當下才讀取。",
+        "同一列有多個 toggle 格子時共用一個展開區。",
+        "圖示寫 Bootstrap Icons 名稱，`bi-` 可省略；優先順序 `ui-col` > `ui-table` > 預設。",
+        "`hover-source`、`extra-info` 也建議用 template 當來源。"
+      ],
+      "related": [
+        "table-basic"
+      ]
+    },
+    {
+      "id": "tpl-tetris",
+      "title": "tetris-quiz 播完顯示 template 解說",
+      "purpose": "方塊消除、答案飛進空格後，把 template 裡的文法解說顯示在 template 所在的位置。",
+      "components": [
+        "tetris-quiz"
+      ],
+      "tags": [
+        "tetris-quiz.js",
+        "template",
+        "show-template",
+        "解說",
+        "遊戲"
+      ],
+      "scripts": [
+        "tetris/tetris-quiz.js"
+      ],
+      "code": "<tetris-quiz show-template=\"tpl-if\" rows=\"6\" board-width=\"300px\"\n             question=\"If I _____ more time, I would learn to play the piano.\" answer=\"had\"></tetris-quiz>\n\n<template id=\"tpl-if\">\n  <p>If 子句用過去式，主要子句用 would + 原形動詞。</p>\n</template>",
+      "notes": [
+        "內容插在 `<template>` 的正後方，所以 template 放在哪裡，解說就出現在哪裡。",
+        "不包額外容器；按「重播」或「換一局」時先移除這次插入的內容，播完再顯示。",
+        "可寫 `tpl-if` 或 `#tpl-if`；找不到或不是 template 時主控台提示。",
+        "內容顯示後觸發 `template-shown` 事件，link-when 可用 `event=\"done\"` 串接。"
+      ],
+      "related": [
+        "tetris-basic",
+        "tpl-maze"
+      ]
+    },
+    {
+      "id": "tpl-maze",
+      "title": "maze-quiz 播完顯示 template 解說",
+      "purpose": "迷宮走完、答案填入空格後，把 template 裡的解說顯示在 template 所在的位置。",
+      "components": [
+        "maze-quiz"
+      ],
+      "tags": [
+        "maze-quiz.js",
+        "template",
+        "show-template",
+        "解說",
+        "遊戲"
+      ],
+      "scripts": [
+        "maze/maze-quiz.js"
+      ],
+      "code": "<maze-quiz show-template=\"tpl-maze-if\"\n           question=\"If I _____ more time, I would learn to play the piano.\" answer=\"had\"></maze-quiz>\n\n<template id=\"tpl-maze-if\">\n  <p>If 子句用過去式，主要子句用 would + 原形動詞。</p>\n</template>",
+      "notes": [
+        "用法和 tetris-quiz 的 `show-template` 相同：內容插在 template 正後方。",
+        "按「重播」或「換一個迷宮」時先移除這次插入的內容，播完再顯示。",
+        "內容顯示後觸發 `template-shown` 事件。"
+      ],
+      "related": [
+        "tpl-tetris"
+      ]
+    },
+    {
+      "id": "tpl-link-when-feed",
+      "title": "link-when 把作答內容代入 template",
+      "purpose": "學生在填充題送出答案後，把答案代入 template 的 `{text}`，填進指定的區塊。",
+      "components": [
+        "link-when",
+        "ui-blank"
+      ],
+      "tags": [
+        "link-when.js",
+        "ui-inputs.js",
+        "template",
+        "feed",
+        "代入"
+      ],
+      "scripts": [
+        "ui-inputs.js",
+        "lw/link-when.js"
+      ],
+      "code": "<p>Describe your hometown in one word:\n  <ui-blank id=\"hw\" button-text=\"送出\" width=\"200px\"></ui-blank>\n</p>\n<div id=\"hw-out\"></div>\n\n<link-when source=\"#hw\" event=\"blank-submit\" target=\"#hw-out\" do=\"feed\" template=\"#tpl-hw\" feed-mode=\"append\"></link-when>\n\n<template id=\"tpl-hw\">\n  <p>你寫的是 <c-key>{text}</c-key>，試著用一整句說明為什麼。</p>\n</template>",
+      "notes": [
+        "`do=\"feed\"` 加上 `template` 時，代入 `{html}`、`{text}`、`{markdown}`、`{value}`、`{name}`；除 `{html}` 外一律跳脫成純文字，可以放進屬性。",
+        "`feed-mode` 預設 `replace` 先清空再填，`append` 接在後面。",
+        "`template` 必須指向 `<template>`；沒寫 `template` 時，事件 `detail.data` 若是選擇器會直接複製它指向的 template。",
+        "template 上的 `frame` 在資料代入後才加框。"
+      ],
+      "related": []
+    },
+    {
+      "id": "tpl-lens-read",
+      "title": "lens-read 放大鏡標註放在 template",
+      "purpose": "放大鏡標註的上下文字與說明框較長時，分別寫在 template，用 `above-template`、`below-template`、`extra-template` 讀取。",
+      "components": [
+        "lens-read",
+        "lens-word"
+      ],
+      "tags": [
+        "lens-read.js",
+        "template",
+        "放大鏡",
+        "標註"
+      ],
+      "scripts": [
+        "lens/lens-read.js"
+      ],
+      "code": "<lens-read radius=\"110\" zoom=\"1.5\">\n  <p>Many people believe that working from home\n    <lens-word above-template=\"lw-above\" below-template=\"lw-below\" extra-template=\"lw-extra\">boosts</lens-word>\n    productivity.</p>\n</lens-read>\n\n<template id=\"lw-above\">提高</template>\n<template id=\"lw-below\"><b>V</b> ＋ productivity</template>\n<template id=\"lw-extra\"><p><b>boost</b> 比 increase 更口語，常和 productivity、morale 搭配。</p></template>",
+      "notes": [
+        "`above-template`、`below-template`、`extra-template` 優先於同名的 `above`、`below`、`extra-info` 屬性。",
+        "找不到 template 時主控台提示，改用屬性。",
+        "三種標註可以只寫其中幾個。點字開鏡，Esc 或點鏡面關閉。"
+      ],
+      "related": []
+    },
+    {
+      "id": "tpl-ui-guide",
+      "title": "ui-guide 說明卡內容放在 template",
+      "purpose": "指引框框住段落並連線到另一段，說明卡內容較長時寫在 template，用 `source` 讀取。",
+      "components": [
+        "ui-guide",
+        "guide-mark"
+      ],
+      "tags": [
+        "ui-guide.js",
+        "template",
+        "指引",
+        "說明卡",
+        "source"
+      ],
+      "scripts": [
+        "guide/ui-guide.js"
+      ],
+      "code": "<button class=\"btn btn-sm btn-outline-light\" guide-for=\"g1\">顯示指引</button>\n\n<p id=\"intro\">My flat is a stone's throw from the station.</p>\n<p id=\"note\" style=\"margin-top:110px\">That's why I never need to drive.</p>\n\n<ui-guide id=\"g1\" color=\"key\">\n  <guide-mark target=\"intro\" to=\"note\" exit=\"bottom\" enter=\"top\" label-pos=\"right\" source=\"tpl-guide\"></guide-mark>\n</ui-guide>\n\n<template id=\"tpl-guide\">\n  第一句直接給畫面，<b>a stone's throw from</b> 一次用上。\n</template>",
+      "notes": [
+        "`<guide-mark>` 的內容可以直接寫在標籤裡，或用 `source` 指向 template。",
+        "按帶 `guide-for` 的按鈕顯示指引；`open` 讓指引一載入就顯示。",
+        "說明卡是小視窗，template 加 `frame` 時建議用較窄的 `frame-width`。"
+      ],
+      "related": []
+    },
+    {
+      "id": "tpl-mini-table",
+      "title": "mini-table 表頭與資料放在 template",
+      "purpose": "小表格的表頭和每一列資料都寫在 template，一行一列、用 `|` 分欄。",
+      "components": [
+        "mini-table"
+      ],
+      "tags": [
+        "mini-table.js",
+        "template",
+        "表格",
+        "source",
+        "head-source"
+      ],
+      "scripts": [
+        "mini/mini-table.js"
+      ],
+      "code": "<mini-table pre-theme=\"score\" head-source=\"mock-head\" source=\"mock-rows\"></mini-table>\n\n<template id=\"mock-head\">Name | Fluency | Lexical</template>\n<template id=\"mock-rows\">\n  Amy | 7 | 6.5\n  Ben | 6 | 6\n  Cleo | 7.5 | 7\n</template>",
+      "notes": [
+        "`head-source` 是表頭，內容是一行 `|` 分欄文字，優先於 `head`。",
+        "`source` 是內容，一行一列，優先於標籤內的文字。",
+        "放進 ui-cards 的卡片就是一張資料卡片。"
+      ],
+      "related": []
+    },
+    {
+      "id": "tpl-ui-repeat",
+      "title": "ui-repeat 用 template 樣板產生卡片",
+      "purpose": "寫一個 `<template>` 樣板，再給一份 `|` 分欄的資料，自動產生多張卡片。",
+      "components": [
+        "ui-repeat",
+        "ui-cards"
+      ],
+      "tags": [
+        "ui-repeat.js",
+        "ui-cards.js",
+        "template",
+        "樣板",
+        "資料"
+      ],
+      "scripts": [
+        "rp/ui-repeat.js",
+        "layout/ui-cards.js"
+      ],
+      "code": "<ui-cards cols=\"3\" gap=\"16\">\n  <ui-repeat head=\"word | zh | ex\">\n    mitigate  | 減輕     | mitigate the impact\n    resilient | 有韌性的 | a resilient economy\n    tackle    | 處理     | tackle the problem\n    <template><card-item label=\"{word}\" note=\"{zh}\"><p>{ex}</p></card-item></template>\n  </ui-repeat>\n</ui-cards>",
+      "notes": [
+        "樣板可以直接寫在 `<ui-repeat>` 裡，或用 `template` 屬性指向別處的 template，兩者二選一。",
+        "`head` 定義欄位名稱，樣板用 `{欄位}` 代入。",
+        "`ui-repeat.js` 要放在其他元件的 js 之前載入。",
+        "資料也可以用 `source`（template 或元素）、`src`（JSON 網址）或 `data-id`（全域變數）提供。"
+      ],
+      "related": [
+        "cards-basic-panel"
+      ]
+    },
+    {
+      "id": "tpl-ui-post-badge",
+      "title": "ui-post 徽章點開 template 窗格",
+      "purpose": "留言名字旁的徽章變成按鈕，點擊後由 bp-popnote 跳出 template 裡的說明。",
+      "components": [
+        "ui-post",
+        "bp-popnote"
+      ],
+      "tags": [
+        "ui-post.js",
+        "bp-popnote.js",
+        "template",
+        "徽章",
+        "popover"
+      ],
+      "scripts": [
+        "note/bp-popnote.js",
+        "post/ui-post.js"
+      ],
+      "code": "<ui-post author=\"IELTS Examiner\" badge=\"Part 1\" time=\"2h\">\n  Describe your daily routine.\n  <post-item author=\"Ben\" likes=\"1280\" best badge=\"語塊\" badge-color=\"pink\" badge-target=\"tip-jog\"\n             badge-popover-placement=\"bottom\">I go jogging every day.</post-item>\n</ui-post>\n\n<template id=\"tip-jog\"><b>go jogging</b>：go + 動名詞，表示從事某項活動。</template>",
+      "notes": [
+        "ui-post 不自己做窗格，頁面必須另外載入 `bp-popnote.js`。",
+        "`badge-target` 填 template 的 id，純 id 會自動補 `#`。",
+        "`badge-popover-xxx` 原樣轉成 `data-popover-xxx`，例如 `badge-popover-placement`。",
+        "貼文作者的頭像可用 `profile-target` 指向 template，點了在頭像旁跳出小視窗。"
+      ],
+      "related": [
+        "post-basic",
+        "tpl-popnote"
+      ]
+    },
+    {
+      "id": "tpl-badge-targets",
+      "title": "badge-targets 點角標顯示 template",
+      "purpose": "聊天室訊息的角標點一下，就顯示 template 裡的延伸內容，同時移除舊的提示。",
+      "components": [
+        "ui-stream",
+        "badge-targets"
+      ],
+      "tags": [
+        "badge-targets.js",
+        "ui-stream.js",
+        "template",
+        "角標",
+        "reveal"
+      ],
+      "scripts": [
+        "bd/badge-targets.js",
+        "flow/ui-stream.js"
+      ],
+      "code": "<ui-stream title=\"點角標看延伸\" controls autoplay>\n  <stream-item from=\"teacher\" name=\"老師\" badge=\"延伸\" badge-click\n               badge-reveal-targets=\"tpl-more\" badge-remove-targets=\"old-tip\">試著把 very big 換掉。</stream-item>\n</ui-stream>\n\n<div id=\"old-tip\">舊提示：先想想有哪些形容詞。</div>\n<template id=\"tpl-more\"><p>可以用 <c-key>enormous</c-key>、<c-key>vast</c-key> 或 <c-key>massive</c-key>。</p></template>",
+      "notes": [
+        "目標是 `<template>` 時，內容渲染到緊接其後的 `div.btg-out` 並淡入；移除時連渲染出來的內容一起移除。",
+        "`stream-item` 要同時寫 `badge` 與 `badge-click` 角標才可點；角標只能點一次。",
+        "`badge-targets.js` 要放在 `ui-stream.js` 之前載入。",
+        "template 上的 `frame` 不會套用；要外框就把 `<ui-frame>` 寫進 template 內容。"
+      ],
+      "related": [
+        "tpl-ui-stream"
+      ]
+    },
+    {
+      "id": "post-frame-features",
+      "title": "ui-post 貼文用 ui-frame 外框列出課程特色，留言附圖片",
+      "purpose": "把課程介紹做成社群貼文：貼文內文用棋盤格外框列出課程特色，最佳回答留言附一張圖片。",
+      "components": [
+        "ui-post",
+        "ui-frame"
+      ],
+      "tags": [
+        "ui-post.js",
+        "ui-frame.js",
+        "貼文",
+        "圖片",
+        "外框",
+        "課程介紹",
+        "特色"
+      ],
+      "scripts": [
+        "ui-frame.js",
+        "post/ui-post.js"
+      ],
+      "code": "<ui-post author=\"Nelson\" badge=\"IELTS Speaking Tutorial Series\"\n  avatar=\"msk/classroom_adult_illu.svg\" width=\"388\" controls=\"false\" time=\"剛剛\" item-delay=\"500\" typing=\"700\" likes=\"168\" shares=\"99\">\n  <ui-frame frame=\"checker\" frame-width=\"8\">\n    <div class=\"fs-6\">雅思口說起步走課程，橫向練習、亮點管理。特色：\n      <ol class=\"fs-7\">\n        <li>拆透範例，看懂門道</li>\n        <li>戒掉照抄，搶下首分</li>\n        <li>串起語塊，撐起長句</li>\n        <li>打通話題，用活素材</li>\n      </ol>\n    </div>\n  </ui-frame>\n  <post-item author=\"Nelson\" avatar=\"msk/classroom_adult_illu.svg\" best>\n    這不是配飯、通勤當背景的影片；想真的開口拿分的，準備好停下來、動腦、燒腦<br>\n    <img src=\"msk/classroom_adult_illu.svg\" alt=\"雅思口說課堂插圖\" style=\"display:block;width:168px;margin:12px 0 0 0;border-radius:18px;\">\n  </post-item>\n</ui-post>",
+      "notes": [
+        "`fs-6`、`fs-7` 來自 `bp-styles.css`，查詢台預覽沒有載入，字級會不同；實際頁面要另外載入 `bp-styles.css`。",
+        "頭像與留言圖片目前用 `msk/classroom_adult_illu.svg` 示範，請換成自己的檔案。",
+        "`<ui-frame>` 可以直接放在貼文內文，外框跟著貼文一起出現。",
+        "留言裡的圖片沒有預設樣式，要自己寫 `width`，否則以原圖大小顯示。",
+        "`controls=\"false\"` 隱藏控制列後就不能重播。",
+        "`best` 那則沒設 `likes`，只顯示實心愛心，不顯示數字。"
+      ],
+      "related": [
+        "post-basic",
+        "tpl-frame"
+      ]
+    }
+  ]
+}

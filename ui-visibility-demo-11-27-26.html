@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隱藏與顯示：元件統一寫法範例</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="bp-styles.css">
+<style>
+  :root { --bg: #0C0D0C; --alt: #2D2D2D; --shell: #C6C7BD; --vanilla: #DBEDD8; --yellow: #E3D322; --blue: #5DBAE8;
+          --gray: #86877F; --line: #3B2A20; --key: #51DBCF; --green: #71CD76; }
+  html, body { background: var(--bg); color: var(--shell); }
+  body { font-family: "微軟正黑體", "Inter", sans-serif; font-size: 1rem; margin: 0; min-width: 988px; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 50px 80px 50px; }
+  h1 { color: var(--vanilla); font-size: 2rem; font-weight: 700; margin: 0 0 8px 0; }
+  .lead-note { color: var(--gray); margin: 0 0 28px 0; line-height: 1.7; }
+  code { color: var(--yellow); background: transparent; }
+  .demo { border: 1px solid var(--line); border-radius: 10px; padding: 28px; margin: 0 0 28px 0; background: #121312; }
+  .demo h2 { font-size: 1.35rem; color: var(--blue); margin: 0 0 6px 0; }
+  .demo .desc { font-size: 0.95rem; margin: 0 0 16px 0; line-height: 1.7; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 28px; align-items: start; }
+  .pair-label { font-size: 0.8rem; color: var(--gray); margin: 0 0 8px 0; }
+  pre.code { margin: 0; padding: 16px; border-radius: 8px; background: #1A1B1A; color: var(--vanilla); font-size: 0.82rem; line-height: 1.6; white-space: pre-wrap; }
+  table.grid { width: 100%; border-collapse: collapse; }
+  table.grid th, table.grid td { border: 1px solid var(--line); padding: 12px; vertical-align: top; }
+  table.grid thead th { color: var(--key); font-weight: 600; font-size: 0.9rem; }
+  .cell { background: var(--alt); color: var(--vanilla); border-radius: 6px; padding: 8px 12px; margin: 10px 6px 0 6px; text-align: center; }
+  .vbtn { background: transparent; color: var(--key); border: 1px solid var(--key); border-radius: 6px; padding: 5px 12px; font-size: 0.9rem; cursor: pointer; }
+  .rule { margin: 0; padding: 0 0 0 22px; line-height: 1.9; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>隱藏與顯示：元件統一寫法</h1>
+  <p class="lead-note">頁面上要先藏起來、之後由元件顯示的區塊，可以用四種寫法隱藏。所有負責顯示的元件都認得這四種，顯示時一律清掉，版型（例如 <code>row</code> 的橫排）不會被改掉。</p>
+
+  <section class="demo">
+    <h2>規則</h2>
+    <ul class="rule">
+      <li>顯示：<code>bp-hidden</code>、<code>d-none</code>、<code>hidden</code> 屬性、行內 <code>display: none</code> 四種全部清掉。</li>
+      <li>隱藏：一律加上 <code>bp-hidden</code>；仍看得見時（例如 Bootstrap 的 <code>d-flex</code>），再補行內 <code>display: none !important</code>。</li>
+      <li>自己寫頁面時，建議固定用 <code>bp-hidden</code>。但要藏的區塊若同時有 <code>d-flex</code>、<code>d-block</code> 這類 Bootstrap 顯示類別，請改用 <code>d-none</code>，因為它們都是 <code>!important</code>，<code>bp-hidden</code> 蓋不過。</li>
+    </ul>
+  </section>
+
+  <section class="demo">
+    <h2>1. 四種隱藏寫法乘上四種元件</h2>
+    <p class="desc">每一格的 A、B 原本都是藏起來的。點按鈕後兩塊會橫排出現，表示寫法被正確清掉、<code>row</code> 的版型也保留。<code>ui-btn</code> 與 <code>card-badge 摺疊</code> 再點一次會收合。</p>
+    <div class="pair">
+      <div>
+        <p class="pair-label">範例</p>
+        <table class="grid">
+          <thead><tr><th>隱藏寫法</th><th>ui-btn</th><th>link-when</th><th>card-badge 揭曉</th><th>card-badge 摺疊</th></tr></thead>
+          <tbody><tr><th><code>bp-hidden</code></th><td><ui-btn target="s1-btn" theme="key">ui-btn 開合</ui-btn><div id="s1-btn" class="row bp-hidden"><div class="col cell">A</div><div class="col cell">B</div></div></td><td><button type="button" class="vbtn" id="s1-lwa">link-when 顯示</button><link-when source="#s1-lwa" event="click" target="#s1-lw" do="show"></link-when><div id="s1-lw" class="row bp-hidden"><div class="col cell">A</div><div class="col cell">B</div></div></td><td><card-badge theme="calm" text="card-badge 揭曉" reveal-targets="s1-cbr"></card-badge><div id="s1-cbr" class="row bp-hidden"><div class="col cell">A</div><div class="col cell">B</div></div></td><td><card-badge theme="quiet" icon="bi-chevron-down" text="card-badge 摺疊" toggle-target="s1-cbt"></card-badge><div id="s1-cbt" class="row bp-hidden"><div class="col cell">A</div><div class="col cell">B</div></div></td></tr><tr><th><code>d-none</code></th><td><ui-btn target="s2-btn" theme="key">ui-btn 開合</ui-btn><div id="s2-btn" class="row d-none"><div class="col cell">A</div><div class="col cell">B</div></div></td><td><button type="button" class="vbtn" id="s2-lwa">link-when 顯示</button><link-when source="#s2-lwa" event="click" target="#s2-lw" do="show"></link-when><div id="s2-lw" class="row d-none"><div class="col cell">A</div><div class="col cell">B</div></div></td><td><card-badge theme="calm" text="card-badge 揭曉" reveal-targets="s2-cbr"></card-badge><div id="s2-cbr" class="row d-none"><div class="col cell">A</div><div class="col cell">B</div></div></td><td><card-badge theme="quiet" icon="bi-chevron-down" text="card-badge 摺疊" toggle-target="s2-cbt"></card-badge><div id="s2-cbt" class="row d-none"><div class="col cell">A</div><div class="col cell">B</div></div></td></tr><tr><th><code>hidden 屬性</code></th><td><ui-btn target="s3-btn" theme="key">ui-btn 開合</ui-btn><div id="s3-btn" class="row" hidden><div class="col cell">A</div><div class="col cell">B</div></div></td><td><button type="button" class="vbtn" id="s3-lwa">link-when 顯示</button><link-when source="#s3-lwa" event="click" target="#s3-lw" do="show"></link-when><div id="s3-lw" class="row" hidden><div class="col cell">A</div><div class="col cell">B</div></div></td><td><card-badge theme="calm" text="card-badge 揭曉" reveal-targets="s3-cbr"></card-badge><div id="s3-cbr" class="row" hidden><div class="col cell">A</div><div class="col cell">B</div></div></td><td><card-badge theme="quiet" icon="bi-chevron-down" text="card-badge 摺疊" toggle-target="s3-cbt"></card-badge><div id="s3-cbt" class="row" hidden><div class="col cell">A</div><div class="col cell">B</div></div></td></tr><tr><th><code>行內 display: none</code></th><td><ui-btn target="s4-btn" theme="key">ui-btn 開合</ui-btn><div id="s4-btn" class="row" style="display: none;"><div class="col cell">A</div><div class="col cell">B</div></div></td><td><button type="button" class="vbtn" id="s4-lwa">link-when 顯示</button><link-when source="#s4-lwa" event="click" target="#s4-lw" do="show"></link-when><div id="s4-lw" class="row" style="display: none;"><div class="col cell">A</div><div class="col cell">B</div></div></td><td><card-badge theme="calm" text="card-badge 揭曉" reveal-targets="s4-cbr"></card-badge><div id="s4-cbr" class="row" style="display: none;"><div class="col cell">A</div><div class="col cell">B</div></div></td><td><card-badge theme="quiet" icon="bi-chevron-down" text="card-badge 摺疊" toggle-target="s4-cbt"></card-badge><div id="s4-cbt" class="row" style="display: none;"><div class="col cell">A</div><div class="col cell">B</div></div></td></tr></tbody>
+        </table>
+      </div>
+      <div>
+        <p class="pair-label">程式碼</p>
+        <pre class="code">&lt;!-- 四種寫法都可以，元件一律認得 --&gt;
+&lt;div id=&quot;a&quot; class=&quot;row bp-hidden&quot;&gt;…&lt;/div&gt;
+&lt;div id=&quot;b&quot; class=&quot;row d-none&quot;&gt;…&lt;/div&gt;
+&lt;div id=&quot;c&quot; class=&quot;row&quot; hidden&gt;…&lt;/div&gt;
+&lt;div id=&quot;d&quot; class=&quot;row&quot; style=&quot;display: none;&quot;&gt;…&lt;/div&gt;
+
+&lt;ui-btn target=&quot;a&quot;&gt;展開&lt;/ui-btn&gt;
+&lt;card-badge text=&quot;揭曉&quot; reveal-targets=&quot;b&quot;&gt;&lt;/card-badge&gt;
+&lt;card-badge text=&quot;摺疊&quot; toggle-target=&quot;c&quot;&gt;&lt;/card-badge&gt;
+&lt;link-when source=&quot;#btn&quot; event=&quot;click&quot; target=&quot;#d&quot; do=&quot;show&quot;&gt;&lt;/link-when&gt;</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo">
+    <h2>2. 隱藏：遇到 d-flex 也藏得住</h2>
+    <p class="desc"><code>link-when</code> 的 <code>do="hide"</code>、<code>ui-btn</code> 收合等「隱藏」動作，一律加上 <code>bp-hidden</code>；目標有 <code>d-flex</code> 時再補 <code>!important</code>，之後由任何元件顯示都會一併清掉。</p>
+    <div class="pair">
+      <div>
+        <p class="pair-label">範例</p>
+        <button type="button" class="vbtn" id="hide-a">link-when 隱藏</button>
+        <link-when source="#hide-a" event="click" target="#hide-box" do="hide"></link-when>
+        <div id="hide-box" class="d-flex"><div class="cell">A</div><div class="cell">B</div></div>
+      </div>
+      <div>
+        <p class="pair-label">程式碼</p>
+        <pre class="code">&lt;button type=&quot;button&quot; class=&quot;vbtn&quot; id=&quot;hide-a&quot;&gt;link-when 隱藏&lt;/button&gt;
+&lt;link-when source=&quot;#hide-a&quot; event=&quot;click&quot; target=&quot;#hide-box&quot; do=&quot;hide&quot;&gt;&lt;/link-when&gt;
+&lt;div id=&quot;hide-box&quot; class=&quot;d-flex&quot;&gt;…&lt;/div&gt;
+
+&lt;!-- 隱藏後：加上 bp-hidden；遇到 d-flex 這類 !important 的樣式，
+     再補行內 display: none !important --&gt;
+&lt;div id=&quot;hide-box&quot; class=&quot;d-flex bp-hidden&quot; style=&quot;display: none !important;&quot;&gt;…&lt;/div&gt;</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo">
+    <h2>3. 套用這套規則的元件</h2>
+    <p class="desc">
+      直接顯示或隱藏頁面區塊：<code>ui-btn</code>（ui-plus.js）、<code>ui-play</code> 的 <code>end-target</code> 與 <code>show-fx</code>、<code>link-when</code>、<code>card-badge</code>、<code>badge-targets</code>、<code>ui-list</code> 的 fab 面板、<code>ui-timeline</code> 的 <code>more-target</code>、<code>ui-storyboard</code>、<code>ui-shelf</code>、<code>mini-table</code>、<code>ui-cards</code> 的 <code>reveal</code>、<code>ui-stream</code> 的 <code>reveal-target</code>，以及 extras 的 <code>treasure-chest</code>、<code>cycling-sprint</code>。<br>
+      複製頁面上的來源區塊（<code>source</code> 等）：<code>ui-cards</code>、<code>ui-steps</code>、<code>ui-stream</code>、<code>ui-post</code>、<code>link-when</code>、<code>mini-table</code>。來源用任何一種寫法藏起來，複製出來的內容都會顯示。
+    </p>
+  </section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js"></script>
+<script src="lw/link-when.js"></script>
+<script src="ui-plus.js"></script>
+<script src="bd/card-badge.js"></script>
+</body>
+</html>

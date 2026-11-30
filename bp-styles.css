@@ -1,0 +1,558 @@
+/* ── 品牌色票（20 色）
+   底色 2 色：base（別名 background）、bg-alternative
+   品牌色 18 色：shell vanilla yellow pink red green blue indigo violet gray key calm quiet playful urgent energetic dreamy salmon
+   輔助色（不屬於品牌色票，只用於元件內部深色底與滑過狀態）：fill、fill-hover ── */
+:root {
+  --bp-base:       #0C0D0C;
+  --bp-background: var(--bp-base);  /* base 的別名 */
+  /* 輔助色 */
+  --bp-fill:       #333333;
+  --bp-fill-hover: #3a3a3a;
+  /* 品牌色 */
+  --bp-shell:       #C6C7BD;
+  --bp-vanilla:     #DBEDD8;
+  --bp-yellow:      #E3D322;
+  --bp-pink:        #FF91D7;
+  --bp-red:         #EF6661;
+  --bp-energetic:      #B6FF00;
+  --bp-dreamy:      #C394CD;
+  --bp-salmon:     #FFC88A;
+  --bp-green:       #71CD76;
+  --bp-blue:        #5DBAE8;
+  --bp-indigo:      #778CE1;
+  --bp-violet:      #B484E8;
+  --bp-gray:        #86877F;
+  --bp-key:           #51DBCF;
+  --bp-bg-alternative:      #2D2D2D;
+  --bp-calm:          #A3C4BC;
+  --bp-quiet:         #8EA4DE;
+  --bp-playful:       #FFA987;
+  --bp-urgent:        #FF2E63;
+}
+
+/* ── 文字色 ── */
+.bp-text-base       { color: var(--bp-base); }
+.bp-text-background { color: var(--bp-background); }
+.bp-text-fill       { color: var(--bp-fill); }
+.bp-text-fill-hover { color: var(--bp-fill-hover); }
+.bp-text-shell    { color: var(--bp-shell); }
+.bp-text-vanilla  { color: var(--bp-vanilla); }
+.bp-text-yellow   { color: var(--bp-yellow); }
+.bp-text-pink     { color: var(--bp-pink); }
+.bp-text-red      { color: var(--bp-red); }
+.bp-text-energetic   { color: var(--bp-energetic); }
+.bp-text-dreamy   { color: var(--bp-dreamy); }
+.bp-text-salmon  { color: var(--bp-salmon); }
+.bp-text-green    { color: var(--bp-green); }
+.bp-text-blue     { color: var(--bp-blue); }
+.bp-text-indigo   { color: var(--bp-indigo); }
+.bp-text-violet   { color: var(--bp-violet); }
+.bp-text-gray     { color: var(--bp-gray); }
+.bp-text-key      { color: var(--bp-key); }
+.bp-text-bg-alternative { color: var(--bp-bg-alternative); }
+.bp-text-calm     { color: var(--bp-calm); }
+.bp-text-quiet    { color: var(--bp-quiet); }
+.bp-text-playful  { color: var(--bp-playful); }
+.bp-text-urgent   { color: var(--bp-urgent); }
+
+/* ── 背景色 ── */
+.bp-bg-background { background-color: var(--bp-background); }
+.bp-bg-base       { background-color: var(--bp-base); }
+.bp-bg-fill       { background-color: var(--bp-fill); }
+.bp-bg-fill-hover { background-color: var(--bp-fill-hover); }
+.bp-bg-shell    { background-color: var(--bp-shell); }
+.bp-bg-vanilla  { background-color: var(--bp-vanilla); }
+.bp-bg-yellow   { background-color: var(--bp-yellow); }
+.bp-bg-pink     { background-color: var(--bp-pink); }
+.bp-bg-red      { background-color: var(--bp-red); }
+.bp-bg-energetic   { background-color: var(--bp-energetic); }
+.bp-bg-dreamy   { background-color: var(--bp-dreamy); }
+.bp-bg-salmon  { background-color: var(--bp-salmon); }
+.bp-bg-green    { background-color: var(--bp-green); }
+.bp-bg-blue     { background-color: var(--bp-blue); }
+.bp-bg-indigo   { background-color: var(--bp-indigo); }
+.bp-bg-violet   { background-color: var(--bp-violet); }
+.bp-bg-gray     { background-color: var(--bp-gray); }
+.bp-bg-key      { background-color: var(--bp-key); }
+.bp-bg-bg-alternative { background-color: var(--bp-bg-alternative); color: #FFFFFF; }
+.bp-bg-calm     { background-color: var(--bp-calm); }
+.bp-bg-quiet    { background-color: var(--bp-quiet); }
+.bp-bg-playful  { background-color: var(--bp-playful); }
+.bp-bg-urgent   { background-color: var(--bp-urgent); }
+
+/* ── 邊框色 ── */
+.bp-border-base       { border: 1px solid var(--bp-base); }
+.bp-border-background { border: 1px solid var(--bp-background); }
+.bp-border-fill       { border: 1px solid var(--bp-fill); }
+.bp-border-fill-hover { border: 1px solid var(--bp-fill-hover); }
+.bp-border-shell    { border: 1px solid var(--bp-shell); }
+.bp-border-vanilla  { border: 1px solid var(--bp-vanilla); }
+.bp-border-yellow   { border: 1px solid var(--bp-yellow); }
+.bp-border-pink     { border: 1px solid var(--bp-pink); }
+.bp-border-red      { border: 1px solid var(--bp-red); }
+.bp-border-energetic   { border: 1px solid var(--bp-energetic); }
+.bp-border-dreamy   { border: 1px solid var(--bp-dreamy); }
+.bp-border-salmon  { border: 1px solid var(--bp-salmon); }
+.bp-border-green    { border: 1px solid var(--bp-green); }
+.bp-border-blue     { border: 1px solid var(--bp-blue); }
+.bp-border-indigo   { border: 1px solid var(--bp-indigo); }
+.bp-border-violet   { border: 1px solid var(--bp-violet); }
+.bp-border-gray     { border: 1px solid var(--bp-gray); }
+.bp-border-key      { border: 1px solid var(--bp-key); }
+.bp-border-bg-alternative { border: 1px solid var(--bp-bg-alternative); }
+.bp-border-calm     { border: 1px solid var(--bp-calm); }
+.bp-border-quiet    { border: 1px solid var(--bp-quiet); }
+.bp-border-playful  { border: 1px solid var(--bp-playful); }
+.bp-border-urgent   { border: 1px solid var(--bp-urgent); }
+
+/* ── Font sizes ──────────────────────────── */
+.fs-largest        { font-size: 5.25rem; }
+.fs-superlarge        { font-size: 4.5rem; }
+.fs-extralarge        { font-size: 3.6rem; }
+.fs-xlarge            { font-size: 2.75rem; }
+.fs-larger            { font-size: 2rem; }
+.fs-large             { font-size: 1.5rem; }
+.fs-regular           { font-size: 1rem; }
+.fs-small,  .fs-7     { font-size: 0.8rem; }
+.fs-smaller,.fs-8     { font-size: 0.7rem; }
+.fs-xsmall, .fs-9     { font-size: 0.55rem; }
+.fs-extrasmall,.fs-10  { font-size: 0.4rem; }
+
+/* ── Widths ──────────────────────────────── */
+.w-90 { width: 90%; }
+.w-80 { width: 80%; }
+.w-70 { width: 70%; }
+.w-60 { width: 60%; }
+.w-40 { width: 40%; }
+.w-30 { width: 33%; }
+.w-20 { width: 20%; }
+
+/* ── Margin utilities (level 6–8) ────────── */
+.m-6                { margin: 4.75rem !important; }
+.mt-6, .my-6        { margin-top: 4.75rem !important; }
+.mb-6, .my-6        { margin-bottom: 4.75rem !important; }
+.ms-6, .mx-6        { margin-left: 4.75rem !important; }
+.me-6, .mx-6        { margin-right: 4.75rem !important; }
+
+.m-7                { margin: 6rem !important; }
+.mt-7, .my-7        { margin-top: 6rem !important; }
+.mb-7, .my-7        { margin-bottom: 6rem !important; }
+.ms-7, .mx-7        { margin-left: 6rem !important; }
+.me-7, .mx-7        { margin-right: 6rem !important; }
+
+.m-8                { margin: 8rem !important; }
+.mt-8, .my-8        { margin-top: 8rem !important; }
+.mb-8, .my-8        { margin-bottom: 8rem !important; }
+.ms-8, .mx-8        { margin-left: 8rem !important; }
+.me-8, .mx-8        { margin-right: 8rem !important; }
+
+/* ── Padding utilities (level 6–8) ──────── */
+.p-6                { padding: 4.75rem !important; }
+.pt-6, .py-6        { padding-top: 4.75rem !important; }
+.pb-6, .py-6        { padding-bottom: 4.75rem !important; }
+.ps-6, .px-6        { padding-left: 4.75rem !important; }
+.pe-6, .px-6        { padding-right: 4.75rem !important; }
+
+.p-7                { padding: 6rem !important; }
+.pt-7, .py-7        { padding-top: 6rem !important; }
+.pb-7, .py-7        { padding-bottom: 6rem !important; }
+.ps-7, .px-7        { padding-left: 6rem !important; }
+.pe-7, .px-7        { padding-right: 6rem !important; }
+
+.p-8                { padding: 8rem !important; }
+.pt-8, .py-8        { padding-top: 8rem !important; }
+.pb-8, .py-8        { padding-bottom: 8rem !important; }
+.ps-8, .px-8        { padding-left: 8rem !important; }
+.pe-8, .px-8        { padding-right: 8rem !important; }
+
+.bp-ind-1 { padding-left: 0.5em; }
+.bp-ind-2 { padding-left: 1.0em; }
+.bp-ind-3 { padding-left: 1.5em; }
+.bp-ind-4 { padding-left: 2.0em; }
+.bp-ind-5 { padding-left: 2.5em; }
+.bp-ind-6 { padding-left: 3.0em; }
+.bp-ind-7 { padding-left: 3.5em; }
+.bp-ind-8 { padding-left: 4.0em; }
+
+.bp-lnh-1 { line-height: 5.5em; }
+.bp-lnh-2 { line-height: 4.75em; }
+.bp-lnh-3 { line-height: 4em; }
+.bp-lnh-4 { line-height: 3.25em; }
+.bp-lnh-5 { line-height: 2.5em; }
+.bp-lnh-6 { line-height: 2em; }
+.bp-lnh-7 { line-height: 1.6em; }
+.bp-lnh-8 { line-height: 1.25em; }
+.bp-lnh-9 { line-height: 1em; }
+.bp-lnh-10 { line-height: 0.9em; }
+.bp-lnh-11 { line-height: 0.75em; }
+.bp-lnh-12 { line-height: 0.6em; }
+
+blockquote {
+    margin: 18px 0;
+    font-size: 1.4rem;
+    padding: 16px 28px 16px 60px;
+    background: var(--bp-fill);
+    color: var(--bp-shell);
+    line-height: 1.75;
+    position: relative;
+    overflow: hidden;
+}
+
+blockquote::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 30px;
+    background-image: radial-gradient(#FFF 30%, transparent 30%);
+    background-size: 10px 10px;
+    opacity: 0.5;
+}
+
+.bp-hidden { display: none; }
+
+.bp-annotation {
+    position: relative;
+    display: inline-block;
+    border-bottom: 1px dashed var(--note-color, var(--bp-blue));
+    padding-bottom: 1px;
+    margin-bottom: 24px;
+}
+
+.bp-annotation::after {
+    content: attr(data-note);
+    position: absolute;
+    left: 50%;
+    bottom: -1.25rem;
+    transform: translateX(-50%);
+    font-size: 0.7rem;
+    white-space: nowrap;
+    color: var(--note-color, var(--bp-shell));
+}
+
+/* ── bp-hatch：45° 斜線框（不支援 border-radius） ────────── */
+.bp-hatch {
+  --hatch-color: var(--bp-yellow);
+  --hatch-line:  3px;
+  --hatch-gap:   7px;
+  border: 14px solid transparent;
+  border-image: repeating-linear-gradient(
+    45deg,
+    var(--hatch-color) 0px,
+    var(--hatch-color) var(--hatch-line),
+    transparent        var(--hatch-line),
+    transparent        calc(var(--hatch-line) + var(--hatch-gap))
+  ) 14;
+}
+
+/* 粗細（border-width 和 slice 要一起改，且 slice 必須無單位） */
+.bp-hatch-sm { border-width: 8px;  border-image-slice: 8;  }
+.bp-hatch-lg { border-width: 20px; border-image-slice: 20; }
+
+/* 密度 */
+.bp-hatch-tight { --hatch-line: 2px; --hatch-gap:  4px; }
+.bp-hatch-loose { --hatch-line: 4px; --hatch-gap: 12px; }
+
+/* 色票（全部品牌色） */
+.bp-hatch-shell    { --hatch-color: var(--bp-shell); }
+.bp-hatch-vanilla  { --hatch-color: var(--bp-vanilla); }
+.bp-hatch-yellow   { --hatch-color: var(--bp-yellow); }
+.bp-hatch-pink     { --hatch-color: var(--bp-pink); }
+.bp-hatch-red      { --hatch-color: var(--bp-red); }
+.bp-hatch-energetic   { --hatch-color: var(--bp-energetic); }
+.bp-hatch-dreamy   { --hatch-color: var(--bp-dreamy); }
+.bp-hatch-salmon  { --hatch-color: var(--bp-salmon); }
+.bp-hatch-green    { --hatch-color: var(--bp-green); }
+.bp-hatch-blue     { --hatch-color: var(--bp-blue); }
+.bp-hatch-indigo   { --hatch-color: var(--bp-indigo); }
+.bp-hatch-violet   { --hatch-color: var(--bp-violet); }
+.bp-hatch-gray     { --hatch-color: var(--bp-gray); }
+.bp-hatch-key      { --hatch-color: var(--bp-key); }
+.bp-hatch-bg-alternative { --hatch-color: var(--bp-bg-alternative); }
+.bp-hatch-calm     { --hatch-color: var(--bp-calm); }
+.bp-hatch-quiet    { --hatch-color: var(--bp-quiet); }
+.bp-hatch-playful  { --hatch-color: var(--bp-playful); }
+.bp-hatch-urgent   { --hatch-color: var(--bp-urgent); }
+
+.bd-blue { font-weight: 800; color: var(--bp-blue); }
+
+.custom-list {
+  list-style: none;
+  padding-left: 0;
+}
+.custom-list li {
+  display: flex;
+  align-items: flex-start; /* 確保圖示與第一行文字頂端對齊 */
+  margin-bottom: 10px; /* 項目之間的間距 */
+}
+
+/* ── 按鈕：搭配 Bootstrap 5.3 的 .btn 使用，例如 <button class="btn btn-calm">、<button class="btn btn-calm-outline"> ──
+   實心：品牌色底配深色字（bg-alternative 配白字），滑過變亮、按下變暗。
+   外框：透明底、品牌色框與字，滑過與按下時變成實心（bg-alternative 外框版的字用白色才看得清楚）。 ── */
+.btn-shell {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #C6C7BD; --bs-btn-border-color: #C6C7BD;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #CFCFC7; --bs-btn-hover-border-color: #CFCFC7;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #A8A9A1; --bs-btn-active-border-color: #A8A9A1;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #C6C7BD; --bs-btn-disabled-border-color: #C6C7BD;
+  --bs-btn-focus-shadow-rgb: 198, 199, 189;
+}
+.btn-shell-outline {
+  --bs-btn-color: #C6C7BD; --bs-btn-bg: transparent; --bs-btn-border-color: #C6C7BD;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #C6C7BD; --bs-btn-hover-border-color: #C6C7BD;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #A8A9A1; --bs-btn-active-border-color: #A8A9A1;
+  --bs-btn-disabled-color: #C6C7BD; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #C6C7BD;
+  --bs-btn-focus-shadow-rgb: 198, 199, 189;
+}
+.btn-vanilla {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #DBEDD8; --bs-btn-border-color: #DBEDD8;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #E0F0DE; --bs-btn-hover-border-color: #E0F0DE;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #BAC9B8; --bs-btn-active-border-color: #BAC9B8;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #DBEDD8; --bs-btn-disabled-border-color: #DBEDD8;
+  --bs-btn-focus-shadow-rgb: 219, 237, 216;
+}
+.btn-vanilla-outline {
+  --bs-btn-color: #DBEDD8; --bs-btn-bg: transparent; --bs-btn-border-color: #DBEDD8;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #DBEDD8; --bs-btn-hover-border-color: #DBEDD8;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #BAC9B8; --bs-btn-active-border-color: #BAC9B8;
+  --bs-btn-disabled-color: #DBEDD8; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #DBEDD8;
+  --bs-btn-focus-shadow-rgb: 219, 237, 216;
+}
+.btn-yellow {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #E3D322; --bs-btn-border-color: #E3D322;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #E7DA43; --bs-btn-hover-border-color: #E7DA43;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #C1B31D; --bs-btn-active-border-color: #C1B31D;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #E3D322; --bs-btn-disabled-border-color: #E3D322;
+  --bs-btn-focus-shadow-rgb: 227, 211, 34;
+}
+.btn-yellow-outline {
+  --bs-btn-color: #E3D322; --bs-btn-bg: transparent; --bs-btn-border-color: #E3D322;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #E3D322; --bs-btn-hover-border-color: #E3D322;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #C1B31D; --bs-btn-active-border-color: #C1B31D;
+  --bs-btn-disabled-color: #E3D322; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #E3D322;
+  --bs-btn-focus-shadow-rgb: 227, 211, 34;
+}
+.btn-pink {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #FF91D7; --bs-btn-border-color: #FF91D7;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #FFA2DD; --bs-btn-hover-border-color: #FFA2DD;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #D97BB7; --bs-btn-active-border-color: #D97BB7;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #FF91D7; --bs-btn-disabled-border-color: #FF91D7;
+  --bs-btn-focus-shadow-rgb: 255, 145, 215;
+}
+.btn-pink-outline {
+  --bs-btn-color: #FF91D7; --bs-btn-bg: transparent; --bs-btn-border-color: #FF91D7;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #FF91D7; --bs-btn-hover-border-color: #FF91D7;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #D97BB7; --bs-btn-active-border-color: #D97BB7;
+  --bs-btn-disabled-color: #FF91D7; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #FF91D7;
+  --bs-btn-focus-shadow-rgb: 255, 145, 215;
+}
+.btn-red {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #EF6661; --bs-btn-border-color: #EF6661;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #F17D79; --bs-btn-hover-border-color: #F17D79;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #CB5752; --bs-btn-active-border-color: #CB5752;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #EF6661; --bs-btn-disabled-border-color: #EF6661;
+  --bs-btn-focus-shadow-rgb: 239, 102, 97;
+}
+.btn-red-outline {
+  --bs-btn-color: #EF6661; --bs-btn-bg: transparent; --bs-btn-border-color: #EF6661;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #EF6661; --bs-btn-hover-border-color: #EF6661;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #CB5752; --bs-btn-active-border-color: #CB5752;
+  --bs-btn-disabled-color: #EF6661; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #EF6661;
+  --bs-btn-focus-shadow-rgb: 239, 102, 97;
+}
+.btn-energetic {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #B6FF00; --bs-btn-border-color: #B6FF00;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #C1FF26; --bs-btn-hover-border-color: #C1FF26;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #9BD900; --bs-btn-active-border-color: #9BD900;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #B6FF00; --bs-btn-disabled-border-color: #B6FF00;
+  --bs-btn-focus-shadow-rgb: 182, 255, 0;
+}
+.btn-dreamy {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #C394CD; --bs-btn-border-color: #C394CD;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #CCA4D4; --bs-btn-hover-border-color: #CCA4D4;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #A67EAE; --bs-btn-active-border-color: #A67EAE;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #C394CD; --bs-btn-disabled-border-color: #C394CD;
+  --bs-btn-focus-shadow-rgb: 195, 148, 205;
+}
+.btn-energetic-outline {
+  --bs-btn-color: #B6FF00; --bs-btn-bg: transparent; --bs-btn-border-color: #B6FF00;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #B6FF00; --bs-btn-hover-border-color: #B6FF00;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #9BD900; --bs-btn-active-border-color: #9BD900;
+  --bs-btn-disabled-color: #B6FF00; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #B6FF00;
+  --bs-btn-focus-shadow-rgb: 182, 255, 0;
+}
+.btn-dreamy-outline {
+  --bs-btn-color: #C394CD; --bs-btn-bg: transparent; --bs-btn-border-color: #C394CD;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #C394CD; --bs-btn-hover-border-color: #C394CD;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #A67EAE; --bs-btn-active-border-color: #A67EAE;
+  --bs-btn-disabled-color: #C394CD; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #C394CD;
+  --bs-btn-focus-shadow-rgb: 195, 148, 205;
+}
+.btn-salmon {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #FFC88A; --bs-btn-border-color: #FFC88A;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #FFD09C; --bs-btn-hover-border-color: #FFD09C;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #D9AA75; --bs-btn-active-border-color: #D9AA75;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #FFC88A; --bs-btn-disabled-border-color: #FFC88A;
+  --bs-btn-focus-shadow-rgb: 255, 200, 138;
+}
+.btn-salmon-outline {
+  --bs-btn-color: #FFC88A; --bs-btn-bg: transparent; --bs-btn-border-color: #FFC88A;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #FFC88A; --bs-btn-hover-border-color: #FFC88A;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #D9AA75; --bs-btn-active-border-color: #D9AA75;
+  --bs-btn-disabled-color: #FFC88A; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #FFC88A;
+  --bs-btn-focus-shadow-rgb: 255, 200, 138;
+}
+.btn-green {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #71CD76; --bs-btn-border-color: #71CD76;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #86D48B; --bs-btn-hover-border-color: #86D48B;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #60AE64; --bs-btn-active-border-color: #60AE64;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #71CD76; --bs-btn-disabled-border-color: #71CD76;
+  --bs-btn-focus-shadow-rgb: 113, 205, 118;
+}
+.btn-green-outline {
+  --bs-btn-color: #71CD76; --bs-btn-bg: transparent; --bs-btn-border-color: #71CD76;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #71CD76; --bs-btn-hover-border-color: #71CD76;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #60AE64; --bs-btn-active-border-color: #60AE64;
+  --bs-btn-disabled-color: #71CD76; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #71CD76;
+  --bs-btn-focus-shadow-rgb: 113, 205, 118;
+}
+.btn-blue {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #5DBAE8; --bs-btn-border-color: #5DBAE8;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #75C4EB; --bs-btn-hover-border-color: #75C4EB;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #4F9EC5; --bs-btn-active-border-color: #4F9EC5;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #5DBAE8; --bs-btn-disabled-border-color: #5DBAE8;
+  --bs-btn-focus-shadow-rgb: 93, 186, 232;
+}
+.btn-blue-outline {
+  --bs-btn-color: #5DBAE8; --bs-btn-bg: transparent; --bs-btn-border-color: #5DBAE8;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #5DBAE8; --bs-btn-hover-border-color: #5DBAE8;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #4F9EC5; --bs-btn-active-border-color: #4F9EC5;
+  --bs-btn-disabled-color: #5DBAE8; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #5DBAE8;
+  --bs-btn-focus-shadow-rgb: 93, 186, 232;
+}
+.btn-indigo {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #778CE1; --bs-btn-border-color: #778CE1;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #8B9DE6; --bs-btn-hover-border-color: #8B9DE6;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #6577BF; --bs-btn-active-border-color: #6577BF;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #778CE1; --bs-btn-disabled-border-color: #778CE1;
+  --bs-btn-focus-shadow-rgb: 119, 140, 225;
+}
+.btn-indigo-outline {
+  --bs-btn-color: #778CE1; --bs-btn-bg: transparent; --bs-btn-border-color: #778CE1;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #778CE1; --bs-btn-hover-border-color: #778CE1;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #6577BF; --bs-btn-active-border-color: #6577BF;
+  --bs-btn-disabled-color: #778CE1; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #778CE1;
+  --bs-btn-focus-shadow-rgb: 119, 140, 225;
+}
+.btn-violet {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #B484E8; --bs-btn-border-color: #B484E8;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #BF96EB; --bs-btn-hover-border-color: #BF96EB;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #9970C5; --bs-btn-active-border-color: #9970C5;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #B484E8; --bs-btn-disabled-border-color: #B484E8;
+  --bs-btn-focus-shadow-rgb: 180, 132, 232;
+}
+.btn-violet-outline {
+  --bs-btn-color: #B484E8; --bs-btn-bg: transparent; --bs-btn-border-color: #B484E8;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #B484E8; --bs-btn-hover-border-color: #B484E8;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #9970C5; --bs-btn-active-border-color: #9970C5;
+  --bs-btn-disabled-color: #B484E8; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #B484E8;
+  --bs-btn-focus-shadow-rgb: 180, 132, 232;
+}
+.btn-gray {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #86877F; --bs-btn-border-color: #86877F;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #989992; --bs-btn-hover-border-color: #989992;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #72736C; --bs-btn-active-border-color: #72736C;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #86877F; --bs-btn-disabled-border-color: #86877F;
+  --bs-btn-focus-shadow-rgb: 134, 135, 127;
+}
+.btn-gray-outline {
+  --bs-btn-color: #86877F; --bs-btn-bg: transparent; --bs-btn-border-color: #86877F;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #86877F; --bs-btn-hover-border-color: #86877F;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #72736C; --bs-btn-active-border-color: #72736C;
+  --bs-btn-disabled-color: #86877F; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #86877F;
+  --bs-btn-focus-shadow-rgb: 134, 135, 127;
+}
+.btn-key {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #51DBCF; --bs-btn-border-color: #51DBCF;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #6BE0D6; --bs-btn-hover-border-color: #6BE0D6;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #45BAB0; --bs-btn-active-border-color: #45BAB0;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #51DBCF; --bs-btn-disabled-border-color: #51DBCF;
+  --bs-btn-focus-shadow-rgb: 81, 219, 207;
+}
+.btn-key-outline {
+  --bs-btn-color: #51DBCF; --bs-btn-bg: transparent; --bs-btn-border-color: #51DBCF;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #51DBCF; --bs-btn-hover-border-color: #51DBCF;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #45BAB0; --bs-btn-active-border-color: #45BAB0;
+  --bs-btn-disabled-color: #51DBCF; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #51DBCF;
+  --bs-btn-focus-shadow-rgb: 81, 219, 207;
+}
+.btn-bg-alternative {
+  --bs-btn-color: #FFFFFF; --bs-btn-bg: #2D2D2D; --bs-btn-border-color: #2D2D2D;
+  --bs-btn-hover-color: #FFFFFF; --bs-btn-hover-bg: #4D4D4D; --bs-btn-hover-border-color: #4D4D4D;
+  --bs-btn-active-color: #FFFFFF; --bs-btn-active-bg: #262626; --bs-btn-active-border-color: #262626;
+  --bs-btn-disabled-color: #FFFFFF; --bs-btn-disabled-bg: #2D2D2D; --bs-btn-disabled-border-color: #2D2D2D;
+  --bs-btn-focus-shadow-rgb: 45, 45, 45;
+}
+.btn-bg-alternative-outline {
+  --bs-btn-color: #FFFFFF; --bs-btn-bg: transparent; --bs-btn-border-color: #2D2D2D;
+  --bs-btn-hover-color: #FFFFFF; --bs-btn-hover-bg: #2D2D2D; --bs-btn-hover-border-color: #2D2D2D;
+  --bs-btn-active-color: #FFFFFF; --bs-btn-active-bg: #262626; --bs-btn-active-border-color: #262626;
+  --bs-btn-disabled-color: #FFFFFF; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #2D2D2D;
+  --bs-btn-focus-shadow-rgb: 45, 45, 45;
+}
+.btn-calm {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #A3C4BC; --bs-btn-border-color: #A3C4BC;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #B1CDC6; --bs-btn-hover-border-color: #B1CDC6;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #8BA7A0; --bs-btn-active-border-color: #8BA7A0;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #A3C4BC; --bs-btn-disabled-border-color: #A3C4BC;
+  --bs-btn-focus-shadow-rgb: 163, 196, 188;
+}
+.btn-calm-outline {
+  --bs-btn-color: #A3C4BC; --bs-btn-bg: transparent; --bs-btn-border-color: #A3C4BC;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #A3C4BC; --bs-btn-hover-border-color: #A3C4BC;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #8BA7A0; --bs-btn-active-border-color: #8BA7A0;
+  --bs-btn-disabled-color: #A3C4BC; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #A3C4BC;
+  --bs-btn-focus-shadow-rgb: 163, 196, 188;
+}
+.btn-quiet {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #8EA4DE; --bs-btn-border-color: #8EA4DE;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #9FB2E3; --bs-btn-hover-border-color: #9FB2E3;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #798BBD; --bs-btn-active-border-color: #798BBD;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #8EA4DE; --bs-btn-disabled-border-color: #8EA4DE;
+  --bs-btn-focus-shadow-rgb: 142, 164, 222;
+}
+.btn-quiet-outline {
+  --bs-btn-color: #8EA4DE; --bs-btn-bg: transparent; --bs-btn-border-color: #8EA4DE;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #8EA4DE; --bs-btn-hover-border-color: #8EA4DE;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #798BBD; --bs-btn-active-border-color: #798BBD;
+  --bs-btn-disabled-color: #8EA4DE; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #8EA4DE;
+  --bs-btn-focus-shadow-rgb: 142, 164, 222;
+}
+.btn-playful {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #FFA987; --bs-btn-border-color: #FFA987;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #FFB699; --bs-btn-hover-border-color: #FFB699;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #D99073; --bs-btn-active-border-color: #D99073;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #FFA987; --bs-btn-disabled-border-color: #FFA987;
+  --bs-btn-focus-shadow-rgb: 255, 169, 135;
+}
+.btn-playful-outline {
+  --bs-btn-color: #FFA987; --bs-btn-bg: transparent; --bs-btn-border-color: #FFA987;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #FFA987; --bs-btn-hover-border-color: #FFA987;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #D99073; --bs-btn-active-border-color: #D99073;
+  --bs-btn-disabled-color: #FFA987; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #FFA987;
+  --bs-btn-focus-shadow-rgb: 255, 169, 135;
+}
+.btn-urgent {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #FF2E63; --bs-btn-border-color: #FF2E63;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #FF4D7A; --bs-btn-hover-border-color: #FF4D7A;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #D92754; --bs-btn-active-border-color: #D92754;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #FF2E63; --bs-btn-disabled-border-color: #FF2E63;
+  --bs-btn-focus-shadow-rgb: 255, 46, 99;
+}
+.btn-urgent-outline {
+  --bs-btn-color: #FF2E63; --bs-btn-bg: transparent; --bs-btn-border-color: #FF2E63;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #FF2E63; --bs-btn-hover-border-color: #FF2E63;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #D92754; --bs-btn-active-border-color: #D92754;
+  --bs-btn-disabled-color: #FF2E63; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #FF2E63;
+  --bs-btn-focus-shadow-rgb: 255, 46, 99;
+}

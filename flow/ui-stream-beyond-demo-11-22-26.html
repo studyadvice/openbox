@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-stream-beyond：內建頭像、聊天室外框、頭像光暈、reveal 後再暫停、醒目與不醒目的泡泡</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  body{background:#0C0D0C;color:#C6C7BD;font-size:1rem;}
+  .wrap{max-width:1600px;margin:0 auto;padding:24px 32px 64px 32px;}
+  h1{font-size:1.7rem;font-weight:800;color:#DBEDD8;margin:0 0 6px 0;}
+  h1 code{color:#51DBCF;font-size:1.2rem;}
+  .sub{color:#86877F;font-size:0.95rem;margin:0 0 28px 0;}
+  h2.part{font-size:1.45rem;font-weight:800;color:#E3D322;margin:48px 0 20px 0;padding:0 0 10px 0;border-bottom:2px solid #3B2A20;}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
+  .two h3{font-size:1rem;font-weight:700;margin:0 0 10px 0;}
+  .two h3.old{color:#EF6661;}
+  .two h3.new{color:#71CD76;}
+  pre{background:#161716;border:1px solid #3B2A20;border-radius:8px;padding:14px 18px;color:#C6C7BD;font-size:0.78rem;margin:12px 0 0 0;white-space:pre-wrap;}
+  pre code{color:inherit;font-size:inherit;}
+  p.note{font-size:0.9rem;color:#C6C7BD;margin:0 0 16px 0;}
+  p.note code{color:#51DBCF;}
+  table.attr{width:100%;border-collapse:collapse;font-size:0.88rem;margin:0 0 28px 0;}
+  table.attr th{text-align:left;color:#0C0D0C;background:#C6C7BD;padding:6px 12px;font-weight:700;}
+  table.attr td{padding:7px 12px;border-bottom:1px solid #3B2A20;vertical-align:top;color:#DBEDD8;}
+  table.attr td:first-child{color:#51DBCF;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;}
+  table.attr td:nth-child(2){color:#E3D322;white-space:nowrap;}
+  .alert{font-size:0.9rem;}
+  .two.narrow{grid-template-columns:auto 1fr;}
+  h3.ex{font-size:1.05rem;font-weight:700;color:#5DBAE8;margin:36px 0 12px 0;}
+  .stage-card{padding:24px;font-size:1.1rem;color:#DBEDD8;text-align:center;}
+  .stage-card b{color:#E3D322;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><code>ui-stream-beyond.js</code> ui-stream 的相依增強</h1>
+  <p class="sub">不修改 ui-stream.js，另外掛上五項功能：三男三女的內建頭像、模仿聊天軟體的裝飾外框、單一則訊息的頭像光暈、reveal 顯示完再暫停一次，以及醒目與不醒目的泡泡樣式。</p>
+
+  <div class="alert alert-warning" role="alert">
+    載入順序：請把 <code>ui-stream-beyond.js</code> 放在 <code>ui-stream.js</code> 之前，<code>avatar-glow</code> 與 <code>reveal-pause</code> 才讀得到屬性。只用 <code>frame</code> 或 <code>data-style</code> 的話，順序不拘。
+  </div>
+
+  <!-- ===== 一、內建頭像 ===== -->
+  <h2 class="part">一、內建頭像：三男三女，加上 Lucas、Vivian</h2>
+  <p class="note">訊息的 <code>name</code> 是 Tom、Jack、David、Emma、Lucy、Sophie、Lucas、Vivian 其中一個時（英文不分大小寫），頭像自動換成對應的線條頭像。沒寫 <code>name</code> 時改比對角色的 <code>label</code> 或角色名稱。線條是深色，底色仍是角色色。</p>
+
+  <div class="two">
+    <div>
+      <ui-stream controls counter controls-position="bottom" student-color="gray" animation="fade" avatar-size="44" start="9">
+        <stream-item from="teacher" name="Tom">Hi, I'm Tom.</stream-item>
+        <stream-item from="student" name="Emma">Hello, I'm Emma.</stream-item>
+        <stream-item from="teacher" name="Jack" color="green">I'm Jack.</stream-item>
+        <stream-item from="student" name="Lucy" color="pink">Nice to meet you. I'm Lucy.</stream-item>
+        <stream-item from="teacher" name="David" color="blue">David here.</stream-item>
+        <stream-item from="student" name="Sophie" color="violet">And I'm Sophie.</stream-item>
+        <stream-item from="teacher" name="Lucas" color="blue">Hi, I'm Lucas.</stream-item>
+        <stream-item from="student" name="Vivian" color="playful">And I'm Vivian.</stream-item>
+        <stream-item from="teacher" name="Nelson">名字不在清單裡，維持原本的圖示</stream-item>
+      </ui-stream>
+    </div>
+    <div>
+      <pre><code>&lt;stream-item from="teacher" name="Tom"&gt;Hi, I'm Tom.&lt;/stream-item&gt;
+&lt;stream-item from="student" name="Emma"&gt;Hello, I'm Emma.&lt;/stream-item&gt;
+&lt;stream-item from="teacher" name="Lucas"&gt;Hi, I'm Lucas.&lt;/stream-item&gt;
+
+&lt;!-- 整個角色套用：用 label 比對 --&gt;
+&lt;stream-role name="b1" label="Lucy" color="pink"&gt;&lt;/stream-role&gt;
+
+&lt;!-- 外框頭像也能用 --&gt;
+&lt;ui-stream frame="phone" frame-title="Sophie" frame-avatar="Sophie"&gt;…&lt;/ui-stream&gt;
+
+&lt;!-- 整個元件關閉 --&gt;
+&lt;ui-stream preset-avatar="false"&gt;…&lt;/ui-stream&gt;</code></pre>
+      <p class="note" style="margin:12px 0 0 0;">已經寫了 <code>image</code>、<code>initials</code>，或 <code>stream-item</code> 自己寫了 <code>icon</code>，就不替換。新增或覆寫頭像：<code>UiStreamBeyond.avatars.mom = '&lt;svg …&gt;…&lt;/svg&gt;'</code>，名稱用小寫；之後新出現的訊息就會套用，已顯示的可呼叫 <code>UiStreamBeyond.applyAvatars()</code>。</p>
+    </div>
+  </div>
+
+  <!-- ===== 二、frame ===== -->
+  <h2 class="part">二、frame：聊天室外框（純裝飾，預設不顯示）</h2>
+  <p class="note">在 <code>&lt;ui-stream&gt;</code> 加上 <code>frame</code> 就會包上聊天軟體的外觀，內容流、<code>layout</code>、<code>data-style</code> 都照常運作。輸入框只是裝飾，不能打字。控制列與進度條會移到外框外面，錄影時方便裁切。外框底色用 <code>frame-theme</code> 指定，預設 <code>bg-alternative</code>（#2D2D2D），文字色依底色亮度自動選深或淺。</p>
+
+  <h3 class="ex">phone：手機聊天畫面</h3>
+  <div class="two narrow">
+    <ui-stream frame="phone" frame-title="Nelson" frame-subtitle="上線中" layout="tail" height="420" controls counter controls-position="bottom" student-color="gray" animation="pop">
+      <stream-item from="teacher" name="Nelson">Do you work or are you a student?</stream-item>
+      <stream-item from="student" name="考生">I'm a student.</stream-item>
+      <stream-item from="teacher" name="Nelson">回答太短了，試著加一個細節。</stream-item>
+      <stream-item from="student" name="考生">I'm a third-year design student at an art school, working part-time as a convenience store clerk.</stream-item>
+      <stream-item from="teacher" name="Nelson">很好，這樣就有延伸了。</stream-item>
+    </ui-stream>
+    <div>
+      <pre><code>&lt;ui-stream frame="phone" frame-title="Nelson" frame-subtitle="上線中"
+           layout="tail" height="420" controls counter controls-position="bottom"&gt;
+  &lt;stream-item from="teacher"&gt;Do you work or are you a student?&lt;/stream-item&gt;
+  &lt;stream-item from="student"&gt;I'm a student.&lt;/stream-item&gt;
+&lt;/ui-stream&gt;</code></pre>
+      <p class="note" style="margin:12px 0 0 0;">寬度預設 390px，用 <code>frame-width</code> 改。頭像沒寫 <code>frame-avatar</code> 時用 <code>frame-title</code> 的第一個字；可寫圖片網址或 Bootstrap Icons 類別（例如 <code>bi-person-fill</code>）。狀態列時間用 <code>frame-time</code> 改，預設 9:41。</p>
+    </div>
+  </div>
+
+  <h3 class="ex">phone + frame-members：群組聊天，並示範 frame-theme</h3>
+  <div class="two narrow">
+    <ui-stream frame="phone" frame-title="口說練習群" frame-members="5" frame-theme="vanilla" height="380" controls counter controls-position="bottom" student-color="gray" animation="fade">
+      <stream-item from="teacher" name="Nelson">今天的題目：Describe a place you like to visit.</stream-item>
+      <stream-item from="student" name="小美">I like visiting the night market near my home.</stream-item>
+      <stream-item from="student" name="阿哲">There's a small bookstore I go to every weekend.</stream-item>
+      <stream-item from="teacher" name="Nelson">兩位都記得說明「為什麼喜歡」。</stream-item>
+    </ui-stream>
+    <div>
+      <pre><code>&lt;ui-stream frame="phone" frame-title="口說練習群" frame-members="5"
+           frame-theme="vanilla" height="380"&gt;
+  …
+&lt;/ui-stream&gt;</code></pre>
+      <p class="note" style="margin:12px 0 0 0;"><code>frame-members</code> 讓標題列變成「群組名稱 (5)」，頭像換成三個重疊的人像，副標題預設「5 位成員」。<code>frame-theme="vanilla"</code> 是亮色，外框文字自動改成深色；內容流的底色仍由 ui-stream 的 <code>background</code> 決定。</p>
+    </div>
+  </div>
+
+  <h3 class="ex">desktop：桌面聊天軟體視窗</h3>
+  <ui-stream frame="desktop" frame-title="口說練習" frame-channels="公告, 口說練習, 寫作批改, 閒聊" frame-members="28" frame-workspace="雅思教室" layout="flat" height="360" controls counter controls-position="bottom" student-color="gray" animation="fade">
+    <stream-item from="teacher" name="Nelson">Part 1 練習：What do you usually do on weekends?</stream-item>
+    <stream-item from="student" name="小美">I usually stay at home and watch some movies.</stream-item>
+    <stream-item from="teacher" name="Nelson">可以加上頻率和原因，例如 most weekends, because…</stream-item>
+    <stream-item from="student" name="小美">Most weekends I stay in and catch up on films, because my weekdays are packed.</stream-item>
+  </ui-stream>
+  <pre><code>&lt;ui-stream frame="desktop" frame-title="口說練習" frame-channels="公告, 口說練習, 寫作批改, 閒聊"
+           frame-members="28" frame-workspace="雅思教室" layout="flat" height="360"&gt;
+  …
+&lt;/ui-stream&gt;</code></pre>
+  <p class="note" style="margin:12px 0 0 0;">左側是頻道清單裝飾欄，<code>frame-title</code> 那一個會反白；<code>frame-channels</code> 沒寫時顯示「標題、公告、閒聊」。搭配 <code>layout="flat"</code> 最像團隊聊天軟體。</p>
+
+  <h3 class="ex">widget：網站客服小視窗</h3>
+  <div class="two narrow">
+    <ui-stream frame="widget" frame-title="報名諮詢" frame-avatar="bi-headset" accent="key" height="320" controls counter controls-position="bottom" student-color="gray" animation="slide">
+      <stream-item from="student" name="訪客">請問口說模考可以線上進行嗎？</stream-item>
+      <stream-item from="teacher" name="客服">可以，我們用視訊進行，時間大約 15 分鐘。</stream-item>
+      <stream-item from="student" name="訪客">需要先準備什麼嗎？</stream-item>
+      <stream-item from="teacher" name="客服">只要有鏡頭和麥克風就可以了。</stream-item>
+    </ui-stream>
+    <div>
+      <pre><code>&lt;ui-stream frame="widget" frame-title="報名諮詢" frame-avatar="bi-headset"
+           accent="key" height="320"&gt;
+  …
+&lt;/ui-stream&gt;</code></pre>
+      <p class="note" style="margin:12px 0 0 0;">頂部色帶與右下角的圓形按鈕用 ui-stream 的 <code>accent</code> 顏色。寬度預設 380px，副標題預設「通常幾分鐘內回覆」。</p>
+    </div>
+  </div>
+
+  <h3 class="ex">meeting + stage：視訊會議，畫面區當會議畫面</h3>
+  <template id="fm-cue"><div class="stage-card"><b>Part 2</b><br>Describe a skill you learned as a child.<br><small>You have one minute to prepare.</small></div></template>
+  <template id="fm-tip"><div class="stage-card">先講 <b>what</b>，再講 <b>who taught you</b>，最後講 <b>why it matters</b>。</div></template>
+  <ui-stream frame="meeting" stage="left" stage-start="#fm-cue" height="360" controls counter controls-position="bottom" student-color="gray" animation="fade">
+    <stream-item from="teacher" name="Examiner" stage="#fm-cue">Here is your topic. You have one minute to prepare.</stream-item>
+    <stream-item from="student" name="Candidate">Okay, thank you.</stream-item>
+    <stream-item from="teacher" name="Nelson" stage="#fm-tip">提示：用三段式組織你的答案。</stream-item>
+    <stream-item from="student" name="Candidate">I'd like to talk about riding a bike, which my father taught me when I was six.</stream-item>
+  </ui-stream>
+  <pre><code>&lt;ui-stream frame="meeting" stage="left" stage-start="#fm-cue" height="360"&gt;
+  &lt;stream-item from="teacher" name="Examiner" stage="#fm-cue"&gt;Here is your topic.&lt;/stream-item&gt;
+  …
+&lt;/ui-stream&gt;</code></pre>
+  <p class="note" style="margin:12px 0 0 0;">有 <code>stage</code> 時，畫面區變成會議畫面，聊天面板在另一邊（寬度預設 340px，用 <code>frame-width</code> 改），底部加上麥克風、鏡頭、分享與離開按鈕。沒有 <code>stage</code> 時只有聊天面板。「傳送給：」後面的文字用 <code>frame-subtitle</code> 改，預設「所有人」。</p>
+
+  <h3 class="ex">terminal：終端機</h3>
+  <ui-stream frame="terminal" frame-title="ielts@speaking: ~/part1" frame-placeholder="type your answer" layout="flat" height="300" controls counter controls-position="bottom" student-color="gray" animation="fade">
+    <stream-item from="teacher" name="examiner">Let's talk about your hometown. Where is it?</stream-item>
+    <stream-item from="student" name="candidate">It's Tainan, a city in the south of Taiwan.</stream-item>
+    <stream-item from="teacher" name="examiner">What do you like most about it?</stream-item>
+  </ui-stream>
+  <pre><code>&lt;ui-stream frame="terminal" frame-title="ielts@speaking: ~/part1"
+           frame-placeholder="type your answer" layout="flat" height="300"&gt;
+  …
+&lt;/ui-stream&gt;</code></pre>
+  <p class="note" style="margin:12px 0 0 0;">外框文字改用等寬字，底部是提示字元和閃爍游標；內容流不變。</p>
+
+  <!-- ===== 三、avatar-glow ===== -->
+  <h2 class="part">三、avatar-glow：替單一則訊息的頭像加光暈</h2>
+  <p class="note">只寫屬性名稱，光暈用該角色的顏色；值可寫色票名稱或任何 CSS 顏色。頭像出現時光暈先閃三下，之後維持。可以和 <code>data-style</code>、<code>highlight</code> 等屬性並用。</p>
+
+  <div class="two">
+    <div>
+      <ui-stream controls counter controls-position="bottom" student-color="gray" animation="fade">
+        <stream-item from="teacher" name="Nelson">一般訊息，頭像沒有光暈</stream-item>
+        <stream-item from="teacher" name="Nelson" avatar-glow>這一則的頭像有光暈，用角色色</stream-item>
+        <stream-item from="student" name="考生">一般的考生訊息</stream-item>
+        <stream-item from="student" name="考生" avatar-glow="yellow">光暈改成黃色</stream-item>
+        <stream-item from="teacher" name="Nelson" avatar-glow="pink" data-style="spot">和 data-style 並用：粉紅光暈加醒目泡泡</stream-item>
+      </ui-stream>
+    </div>
+    <div>
+      <pre><code>&lt;!-- 角色色光暈 --&gt;
+&lt;stream-item from="teacher" avatar-glow&gt;重點&lt;/stream-item&gt;
+
+&lt;!-- 指定顏色：色票名稱或任何 CSS 顏色 --&gt;
+&lt;stream-item from="student" avatar-glow="yellow"&gt;重點&lt;/stream-item&gt;
+&lt;stream-item from="student" avatar-glow="#FF2E63"&gt;重點&lt;/stream-item&gt;
+
+&lt;!-- 並用 --&gt;
+&lt;stream-item from="teacher" avatar-glow="pink" data-style="spot"&gt;重點&lt;/stream-item&gt;</code></pre>
+      <p class="note" style="margin:12px 0 0 0;">頭像被隱藏時看不到光暈：<code>avatar="false"</code>，或 <code>avatar-repeat</code> 隱藏了同一個人連續訊息的頭像。</p>
+    </div>
+  </div>
+
+  <!-- ===== 四、reveal-pause ===== -->
+  <h2 class="part">四、reveal-pause：reveal 顯示完，再停一次</h2>
+  <p class="note">左邊是原本的 <code>pause</code> + <code>reveal</code>：按下按鈕後，說明一出現就接著播下一則。右邊多加 <code>reveal-pause</code>：說明出現後再停一次，按了才出現下一則。</p>
+
+  <template id="r-old"><div class="p-3" style="border:1px dashed #86877F;border-radius:8px;">對等連接詞不適合連接名詞片語和子句，所以要說 working，不要說 and I work。</div></template>
+  <template id="r-new"><div class="p-3" style="border:1px dashed #86877F;border-radius:8px;">對等連接詞不適合連接名詞片語和子句，所以要說 working，不要說 and I work。</div></template>
+
+  <div class="two">
+    <div>
+      <h3 class="old">原本：pause + reveal</h3>
+      <ui-stream controls counter controls-position="bottom" student-color="gray" animation="fade">
+        <stream-item from="teacher" name="Nelson">補上空格：A third-year design student at an art school, ______ part-time as a convenience store clerk.</stream-item>
+        <stream-item from="student" name="考生" pause="看解說" reveal="r-old">and I work</stream-item>
+        <stream-item from="teacher" name="Nelson">【問題】這個回答有一項增加語法多樣的特徵，你發現了嗎？</stream-item>
+      </ui-stream>
+      <pre><code>&lt;stream-item from="student" pause="看解說" reveal="r-old"&gt;
+  and I work
+&lt;/stream-item&gt;</code></pre>
+    </div>
+    <div>
+      <h3 class="new">加上 reveal-pause</h3>
+      <ui-stream controls counter controls-position="bottom" student-color="gray" animation="fade">
+        <stream-item from="teacher" name="Nelson">補上空格：A third-year design student at an art school, ______ part-time as a convenience store clerk.</stream-item>
+        <stream-item from="student" name="考生" pause="看解說" reveal="r-new" reveal-pause="讀完了再繼續">and I work</stream-item>
+        <stream-item from="teacher" name="Nelson">【問題】這個回答有一項增加語法多樣的特徵，你發現了嗎？</stream-item>
+      </ui-stream>
+      <pre><code>&lt;stream-item from="student" pause="看解說" reveal="r-new"
+             reveal-pause="讀完了再繼續"&gt;
+  and I work
+&lt;/stream-item&gt;</code></pre>
+    </div>
+  </div>
+
+  <!-- ===== 五、data-style ===== -->
+  <h2 class="part">五、data-style：spot 醒目、faint 不醒目</h2>
+  <p class="note">兩個新值可以寫在 <code>stream-item</code>，也可以寫在 <code>stream-role</code> 讓整個角色套用。顏色仍然跟著角色色或 <code>color</code> 屬性走。</p>
+
+  <div class="two">
+    <div>
+      <ui-stream controls counter controls-position="bottom" student-color="gray" animation="fade">
+        <stream-item from="teacher" name="Nelson">一般的老師泡泡（預設 filled）</stream-item>
+        <stream-item from="teacher" name="Nelson" data-style="spot">重點：第一句不要照搬題目</stream-item>
+        <stream-item from="teacher" name="Nelson" data-style="faint">補充：這只是提醒，錄影時可以口述帶過</stream-item>
+        <stream-item from="student" name="考生">一般的考生泡泡（預設 outline）</stream-item>
+        <stream-item from="student" name="考生" data-style="spot" color="yellow">醒目，並改用黃色</stream-item>
+        <stream-item from="student" name="考生" data-style="faint">不醒目</stream-item>
+      </ui-stream>
+    </div>
+    <div>
+      <pre><code>&lt;stream-item from="teacher" data-style="spot"&gt;
+  重點：第一句不要照搬題目
+&lt;/stream-item&gt;
+
+&lt;stream-item from="teacher" data-style="faint"&gt;
+  補充：這只是提醒
+&lt;/stream-item&gt;
+
+&lt;!-- 整個角色套用 --&gt;
+&lt;stream-role name="hint" color="gray" data-style="faint"&gt;&lt;/stream-role&gt;</code></pre>
+      <p class="note" style="margin:12px 0 0 0;"><code>layout</code> 為 <code>flat</code> 或 <code>tail</code> 時，ui-stream 本來就不套用 <code>data-style</code>，這兩個值也不會生效。</p>
+    </div>
+  </div>
+
+  <!-- ===== 六、屬性總覽 ===== -->
+  <h2 class="part">六、屬性總覽</h2>
+  <table class="attr">
+    <tr><th>屬性</th><th>用在</th><th>說明</th></tr>
+    <tr><td>name 內建頭像</td><td>stream-item、stream-role 的 label</td><td>Tom、Jack、David、Emma、Lucy、Sophie、Lucas、Vivian（不分大小寫）自動換成線條頭像。</td></tr>
+    <tr><td>preset-avatar="false"</td><td>ui-stream</td><td>關閉內建頭像。</td></tr>
+    <tr><td>frame</td><td>ui-stream</td><td>聊天室外框：<code>phone</code>、<code>desktop</code>、<code>widget</code>、<code>meeting</code>、<code>terminal</code>。沒寫或 <code>none</code> 不顯示。</td></tr>
+    <tr><td>frame-theme</td><td>ui-stream</td><td>外框底色，色票名稱或色碼，預設 <code>bg-alternative</code>（#2D2D2D）。文字色依亮度自動選深或淺。</td></tr>
+    <tr><td>frame-title</td><td>ui-stream</td><td>對象、頻道、群組或視窗名稱。各外框有預設值：聊天、一般、線上客服、會議中的聊天、chatroom。</td></tr>
+    <tr><td>frame-subtitle</td><td>ui-stream</td><td>標題下的小字；meeting 是「傳送給：」後面的文字。</td></tr>
+    <tr><td>frame-avatar</td><td>ui-stream</td><td>phone、widget 標題列頭像：文字、圖片網址或 <code>bi-</code> 圖示。沒寫時取 <code>frame-title</code> 第一個字。</td></tr>
+    <tr><td>frame-members</td><td>ui-stream</td><td>phone 變成群組聊天；desktop 顯示成員數。</td></tr>
+    <tr><td>frame-channels</td><td>ui-stream</td><td>desktop 左側頻道清單，逗號分隔。</td></tr>
+    <tr><td>frame-workspace</td><td>ui-stream</td><td>desktop 左側最上方的工作區名稱，預設「工作區」。</td></tr>
+    <tr><td>frame-placeholder</td><td>ui-stream</td><td>輸入框提示文字，預設「輸入訊息…」；terminal 預設空白。</td></tr>
+    <tr><td>frame-width</td><td>ui-stream</td><td>外框寬度，只寫數字視為 px。phone 預設 390、widget 預設 380、其他滿版；meeting 有 stage 時改為聊天面板寬度（預設 340）。</td></tr>
+    <tr><td>frame-time</td><td>ui-stream</td><td>phone 狀態列時間，預設 9:41。</td></tr>
+    <tr><td>avatar-glow</td><td>stream-item</td><td>這一則的頭像加光暈，先閃三下之後維持。只寫屬性名稱用角色色；值可寫色票名稱或任何 CSS 顏色。</td></tr>
+    <tr><td>reveal-pause</td><td>stream-item</td><td>reveal 顯示完再停一次，值是按鈕文字；不寫值則沿用 ui-stream 的 <code>pause-text</code>（預設「點一下繼續」）與 <code>pause-icon</code>。需搭配 <code>pause</code> 與 <code>reveal</code>。</td></tr>
+    <tr><td>data-style="spot"</td><td>stream-item、stream-role</td><td>醒目：3px 粗框、外圈、淡色底、字加粗放大。</td></tr>
+    <tr><td>data-style="faint"</td><td>stream-item、stream-role</td><td>不醒目：灰框灰字、字縮小、頭像轉灰階。</td></tr>
+  </table>
+  <p class="note">補充：停在 <code>reveal-pause</code> 時，按控制列的「播放」或「下一則」都能繼續；最後一則帶 <code>reveal-pause</code> 時，按完仍會正常送出 <code>ui-stream:done</code>。</p>
+</div>
+
+<script src="ui-stream-beyond.js"></script>
+<script src="ui-stream.js"></script>
+</body>
+</html>

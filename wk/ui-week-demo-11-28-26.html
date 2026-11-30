@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-week 範例</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+<style>
+  :root {
+    --bg: #0C0D0C; --alt: #2D2D2D; --shell: #C6C7BD; --vanilla: #DBEDD8; --yellow: #E3D322; --blue: #5DBAE8;
+    --gray: #86877F; --line: #3B3C3A; --key: #51DBCF; --green: #71CD76; --violet: #B484E8;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { background: var(--bg); color: var(--shell); }
+  body { font-family: "微軟正黑體", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; font-size: 1rem; margin: 0; min-width: 1280px; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 38px 80px 38px; }
+  h1 { color: var(--vanilla); font-size: 2rem; font-weight: 700; margin: 0 0 8px 0; }
+  .lead-note { color: var(--gray); margin: 0 0 28px 0; line-height: 1.7; }
+  .lead-note code, .demo .desc code { color: var(--yellow); background: var(--bg); }
+  .lead-note a { color: var(--key); }
+  .demo { border: 1px solid var(--line); border-radius: 10px; padding: 22px; margin: 0 0 28px 0; background: #121312; }
+  .demo h2 { font-size: 1.35rem; color: var(--blue); margin: 0 0 6px 0; }
+  .demo .desc { font-size: 0.95rem; margin: 0 0 16px 0; line-height: 1.7; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: 22px; align-items: start; }
+  .pair-label { font-size: 0.8rem; color: var(--gray); letter-spacing: 0.05em; margin: 0 0 8px 0; }
+  pre.code { margin: 0; padding: 16px; border-radius: 8px; background: #1A1B1A; color: var(--vanilla);
+             font-size: 0.82rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; max-height: 780px; overflow: auto; }
+  pre.code code { color: var(--vanilla); background: #1A1B1A; }
+  .stage { border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+  .stage .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .stage .row-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .stage .row-btns button { background: var(--bg); border: 1px solid var(--key); color: var(--key); border-radius: 6px; padding: 6px 16px; font-size: 0.9rem; cursor: pointer; font-family: inherit; }
+  .stage .row-btns button:hover { background: var(--key); color: var(--bg); }
+  .btns { display: flex; gap: 8px; margin: 0 0 12px 0; }
+  .btns button { background: var(--bg); border: 1px solid var(--key); color: var(--key); border-radius: 6px; padding: 5px 16px; font-size: 0.9rem; cursor: pointer; font-family: inherit; }
+  .btns button:hover { background: var(--key); color: var(--bg); }
+  .alert-zone { position: fixed; top: 16px; right: 16px; z-index: 2000; width: 360px; }
+  .alert-zone .alert { background: #1B1C1B; color: var(--vanilla); border: 1px solid var(--blue); font-size: 0.9rem; margin: 0 0 8px 0; }
+</style>
+</head>
+<body>
+<div class="alert-zone" id="alert-zone"></div>
+<div class="page">
+  <h1>ui-week：週行事曆</h1>
+  <p class="lead-note">七天（或自訂天數）× 時段的格線，行程依時間排進格子，時間重疊時自動並排。播放時，<code>new</code> 的行程依序落入，<code>move-to</code> 的行程從舊時段滑到新時段，舊位置留下虛線框。點行程在右側抽屜顯示詳細內容。適合讀書計畫、課表、口說 Part 1 的作息題、聽力 Section 1 的預約與改期。每個範例的「畫面」與「程式碼」由同一段原始碼產生。完整說明見 <a href="README.md">README</a>。</p>
+
+  <section class="demo" data-demo>
+    <h2>範例 1：讀書計畫，新行程落入與改期</h2>
+    <p class="desc"><code>&lt;wk-cat&gt;</code> 定義分類與顏色，左側列出分類與本週行程。<code>new</code> 的行程播放時依序落入；<code>move-to="週四 15:00"</code> 讓行程改到新時段，長度不變。<code>today</code> 標出今天，<code>now</code> 畫出現在時間的紅線，<code>dates</code> 是每一天的日期。<code>open-item</code> 播放結束時打開最後一個行程。</p>
+    <div class="btns"><button type="button" data-replay="#ex-plan">重新播放</button></div>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-week id="ex-plan" week-label="11 月 23 日 – 29 日" dates="23|24|25|26|27|28|29"
+         today="週三" now="週三 13:20" from="8" to="21" open-item replay>
+  <wk-cat name="上課" color="indigo"></wk-cat>
+  <wk-cat name="自習" color="green"></wk-cat>
+  <wk-cat name="模考" color="playful"></wk-cat>
+  <wk-event day="週一" start="9:00" end="10:30" title="寫作課" cat="上課" location="301 教室">帶 Task 2 草稿。</wk-event>
+  <wk-event day="週一" start="10:00" end="11:00" title="單字小考" cat="自習"></wk-event>
+  <wk-event day="週二" start="14:00" end="15:30" title="口說練習" cat="上課" move-to="週四 15:00" location="語言中心">老師臨時請假，改到週四。</wk-event>
+  <wk-event day="週三" start="19:00" end="20:30" title="聽力精聽" cat="自習" new note="Section 3"></wk-event>
+  <wk-event day="週五" start="9:00" end="12:00" title="全真模考" cat="模考" new location="大禮堂">
+    <p>九點準時開始，請攜帶身分證件。</p>
+  </wk-event>
+  <wk-event day="週六" start="10:00" end="11:30" title="閱讀複習" cat="自習" new></wk-event>
+</ui-week>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 2：聽力 Section 1，診所改約</h2>
+    <p class="desc"><code>theme="clinic"</code> 一次換上診所的配色、圖示與英文介面。<code>weekdays</code> 只顯示週一到週五，<code>from</code>、<code>to</code> 設定時段，<code>time-format="12"</code> 用 am、pm。<code>trigger="auto"</code> 捲到畫面中自動播放。</p>
+    <div class="btns"><button type="button" data-replay="#ex-clinic">重新播放</button></div>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-week id="ex-clinic" theme="clinic" weekdays from="8" to="18" time-format="12"
+         week-label="Week of 9 March" trigger="auto" open-item replay hide-agenda>
+  <wk-cat name="Appointments" color="green"></wk-cat>
+  <wk-cat name="Clinic closed" color="gray"></wk-cat>
+  <wk-event day="Mon" start="9:00" end="17:00" title="Staff training" cat="Clinic closed"></wk-event>
+  <wk-event day="Tue" start="10:30" end="11:00" title="Dr Patel · James Wilson" cat="Appointments"
+            move-to="Thu 3:30 pm" location="Room 2">The patient asked for an afternoon slot instead.</wk-event>
+  <wk-event day="Wed" start="9:15" end="9:50" title="Blood test" cat="Appointments" new location="Lab"></wk-event>
+  <wk-event day="Fri" start="11:30" end="12:00" title="Follow-up" cat="Appointments" new></wk-event>
+</ui-week>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 3：由外部加入行程</h2>
+    <p class="desc"><code>hold</code> 的行程先待命，不在格子上。呼叫 <code>add()</code> 加入下一個，或 <code>add('id')</code> 指定；link-when 的 <code>do="add"</code> 也可以。沒有 <code>new</code> 與 <code>move-to</code> 時不需要播放，一開始就能點。加入過行程之後，行事曆不能重來。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-week id="ex-add" theme="work" weekdays from="9" to="18" week-label="Sprint 12">
+  <wk-event day="Mon" start="9:30" end="10:00" title="Stand-up" color="key"></wk-event>
+  <wk-event day="Tue" start="13:00" end="15:00" title="Design review" color="violet"></wk-event>
+  <wk-event day="Wed" start="10:00" end="11:30" title="Client call" hold id="call" color="salmon" location="Room B">Prepare the demo.</wk-event>
+  <wk-event day="Thu" start="16:00" end="17:00" title="Team lunch" hold id="lunch" color="green"></wk-event>
+</ui-week>
+<div class="row-btns">
+  <button type="button" onclick="document.getElementById('ex-add').add()">加入下一個行程</button>
+</div>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 4：六種主題</h2>
+    <p class="desc"><code>theme</code> 有 <code>default</code>、<code>school</code>、<code>clinic</code>、<code>fitness</code>、<code>travel</code>、<code>work</code>，每一組包含強調色、第二強調色、圖示、App 名稱與介面語言。<code>hide-side</code> 拿掉左側欄。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<div class="gallery">
+  <ui-week theme="default" weekdays hide-side canvas-height="520" from="8" to="16" week-label="本週">
+    <wk-event day="2" start="9:00" end="10:30" title="英文課"></wk-event>
+    <wk-event day="3" start="11:00" end="12:30" title="讀書會"></wk-event>
+  </ui-week>
+  <ui-week theme="school" weekdays hide-side canvas-height="520" from="8" to="16" week-label="Week 3">
+    <wk-event day="2" start="9:00" end="10:30" title="Maths"></wk-event>
+    <wk-event day="3" start="11:00" end="12:30" title="Biology"></wk-event>
+  </ui-week>
+  <ui-week theme="clinic" weekdays hide-side canvas-height="520" from="8" to="16" week-label="March">
+    <wk-event day="2" start="9:00" end="10:30" title="Check-up"></wk-event>
+    <wk-event day="3" start="11:00" end="12:30" title="Physio"></wk-event>
+  </ui-week>
+  <ui-week theme="fitness" weekdays hide-side canvas-height="520" from="8" to="16" week-label="Week 7">
+    <wk-event day="2" start="9:00" end="10:30" title="Yoga"></wk-event>
+    <wk-event day="3" start="11:00" end="12:30" title="HIIT"></wk-event>
+  </ui-week>
+  <ui-week theme="travel" weekdays hide-side canvas-height="520" from="8" to="16" week-label="Day 1–5">
+    <wk-event day="2" start="9:00" end="10:30" title="Museum"></wk-event>
+    <wk-event day="3" start="11:00" end="12:30" title="Boat tour"></wk-event>
+  </ui-week>
+  <ui-week theme="work" weekdays hide-side canvas-height="520" from="8" to="16" week-label="Sprint 9">
+    <wk-event day="2" start="9:00" end="10:30" title="Planning"></wk-event>
+    <wk-event day="3" start="11:00" end="12:30" title="Review"></wk-event>
+  </ui-week>
+</div>
+    </script>
+  </section>
+</div>
+
+<script>
+/* 由同一段原始碼同時產生實例與程式碼，確保範例與程式碼一致 */
+(() => {
+  const dedent = s => {
+    const lines = s.replace(/^\n+|\s+$/g, '').split('\n');
+    const ind = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^\s*/)[0].length));
+    return lines.map(l => l.slice(ind)).join('\n');
+  };
+  document.querySelectorAll('[data-demo]').forEach(sec => {
+    const src = dedent(sec.querySelector('script.demo-src').textContent);
+    sec.querySelector('pre.code code').textContent = src;
+    sec.querySelector('.stage').insertAdjacentHTML('beforeend', src);
+  });
+})();
+
+/* 範例上方的按鈕 */
+document.addEventListener('click', e => {
+  const r = e.target.closest('[data-replay]'), z = e.target.closest('[data-reset]');
+  if (r) { const el = document.querySelector(r.dataset.replay); if (el.reset() !== false) el.play(); }
+  if (z) document.querySelector(z.dataset.reset).reset();
+});
+
+/* 事件用 Bootstrap alert 提示 */
+const note = text => {
+  const zone = document.getElementById('alert-zone');
+  const box = document.createElement('div');
+  box.className = 'alert alert-dismissible fade show';
+  box.innerHTML = '<span></span><button type="button" class="btn-close btn-close-white"></button>';
+  box.firstChild.textContent = text;
+  box.querySelector('.btn-close').addEventListener('click', () => box.remove());
+  zone.appendChild(box);
+  setTimeout(() => box.remove(), 3500);
+};
+document.addEventListener('ui-week:done', e => { if (e.target.id) note('#' + e.target.id + ' 播放完成'); });
+</script>
+<script src="ui-week.js"></script>
+</body>
+</html>

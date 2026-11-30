@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-storyboard 範例</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #0C0D0C; color: #C6C7BD; font-family: system-ui, "Noto Sans TC", sans-serif; font-size: 1rem; line-height: 1.7; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 38px 120px 38px; }
+  h1 { color: #5DBAE8; font-size: 1.8rem; margin: 0 0 8px 0; }
+  .lead { color: #86877F; margin: 0 0 18px 0; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 32px 0; }
+  .toc a { color: #51DBCF; border: 1px solid #2D2D2D; border-radius: 6px; padding: 3px 12px; text-decoration: none; font-size: 0.9rem; }
+  .toc a:hover { border-color: #51DBCF; }
+  .sec { margin: 0 0 38px 0; }
+  .sec h2 { color: #E3D322; font-size: 1.3rem; margin: 0 0 6px 0; border-bottom: 1px solid #2D2D2D; padding: 0 0 8px 0; }
+  .desc { color: #86877F; font-size: 0.95rem; margin: 0 0 12px 0; }
+  .desc b { color: #DBEDD8; }
+  .cmp { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; align-items: start; }
+  iframe.frame { display: block; width: 100%; height: 560px; border: 1px solid #2D2D2D; border-radius: 8px; background: #0C0D0C; }
+  pre { background: #2D2D2D; color: #DBEDD8; border-radius: 8px; padding: 16px; margin: 0; font-size: 0.78rem; line-height: 1.6; white-space: pre-wrap; max-height: 560px; overflow: auto; }
+  code { color: #FF91D7; }
+  table.attrs { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  table.attrs th, table.attrs td { border: 1px solid #2D2D2D; padding: 8px 12px; text-align: left; vertical-align: top; }
+  table.attrs th { background: #2D2D2D; color: #DBEDD8; }
+  table.attrs td:first-child { color: #51DBCF; white-space: nowrap; }
+  h3.grp { color: #B484E8; font-size: 1.05rem; margin: 28px 0 8px 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>ui-storyboard 分鏡控制台</h1>
+  <p class="lead">用一份分鏡表集中寫好每一步要做的事，按一次「下一步」就同時指揮頁面上好幾個元件。每個範例都在獨立的框架裡，有自己的控制列；要用鍵盤時，先點一下框架裡的空白處。預設按鍵是 Ctrl+F20（下一步）、Ctrl+F21（上一步）、Ctrl+F22（回到開頭），範例另外加了一般鍵盤可按的 Ctrl+Alt+8、Ctrl+Alt+9、Ctrl+Alt+0。</p>
+  <nav class="toc">
+    <a href="#s1">1. 基本與進場效果</a>
+    <a href="#s2">2. 指揮多個元件</a>
+    <a href="#s3">3. 等上一個做完（wait-done）</a>
+    <a href="#s4">4. 等事件自動前進</a>
+    <a href="#s5">5. 自動播放</a>
+    <a href="#s6">6. 退回方式：replay</a>
+    <a href="#s7">7. 退回方式：undo</a>
+    <a href="#s8">8. 跳步按鍵與起始步驟</a>
+    <a href="#s9">9. 搭配 ui-repeat 與 link-when</a>
+    <a href="#s10">10. 違反規則</a>
+    <a href="#attrs">屬性</a>
+  </nav>
+
+  <section class="sec" id="s1">
+    <h2>1. 基本與進場效果</h2>
+    <p class="desc">五張卡片一開始都是隱藏的（<code>hidden</code>），每一步用不同的 <code>enter</code> 效果顯示一張：<code>fade</code>、<code>slide-up</code>、<code>slide-down</code>、<code>zoom</code>、<code>pop</code>。第六步用 <code>exit="fade"</code> 收起第一張。<code>controls="always"</code> 讓控制列一直顯示。</p>
+    <div class="cmp"><iframe class="frame" data-src="src-1" title="基本與進場效果"></iframe><pre data-code="src-1"></pre></div>
+  </section>
+
+  <section class="sec" id="s2">
+    <h2>2. 指揮多個元件</h2>
+    <p class="desc">一步裡可以放好幾個 <code>&lt;story-do&gt;</code>，各自用 <code>delay</code> 錯開。這裡同時指揮 <b>text-fx</b>（播放句子）、<b>ui-connect</b>（一條一條畫線）和一般元素（顯示提示）。</p>
+    <div class="cmp"><iframe class="frame" data-src="src-2" title="指揮多個元件"></iframe><pre data-code="src-2"></pre></div>
+  </section>
+
+  <section class="sec" id="s3">
+    <h2>3. 等上一個做完（wait-done）</h2>
+    <p class="desc">第二個動作寫了 <code>wait-done</code>，會等第一個動作的目標（text-fx）播完才開始畫線。完成事件用 link-when 的對照表判斷，text-fx 是 <code>text-fx:end</code>。</p>
+    <div class="cmp"><iframe class="frame" data-src="src-3" title="wait-done"></iframe><pre data-code="src-3"></pre></div>
+  </section>
+
+  <section class="sec" id="s4">
+    <h2>4. 等事件自動前進（source、event）</h2>
+    <p class="desc">第一步播放題目，並寫了 <code>source="#q"</code>：題目播完（<code>event</code> 預設 <code>done</code>）就自動前進到第二步揭曉答案，不必再按。第三步要手動按。</p>
+    <div class="cmp"><iframe class="frame" data-src="src-4" title="等事件自動前進"></iframe><pre data-code="src-4"></pre></div>
+  </section>
+
+  <section class="sec" id="s5">
+    <h2>5. 自動播放（play-interval、stay、loop）</h2>
+    <p class="desc"><code>play-interval="1500"</code> 讓分鏡每 1.5 秒自動前進；第三步用 <code>stay="3000"</code> 多停一下。<code>loop</code> 讓最後一步之後回到開頭。控制列多了暫停鈕；<code>controls="hover"</code> 時，滑鼠移到框架底部控制列才出現。</p>
+    <div class="cmp"><iframe class="frame" data-src="src-5" title="自動播放"></iframe><pre data-code="src-5"></pre></div>
+  </section>
+
+  <section class="sec" id="s6">
+    <h2>6. 退回方式：back="replay"（預設）</h2>
+    <p class="desc">按上一步時，先把所有目標還原成載入時的樣子（隱藏的藏回去、元件呼叫 <code>reset()</code>），再從第 1 步快速執行到上一步；text-fx 這類有 <code>finish()</code> 的元件會直接跳到播完。只要目標元件有 <code>reset()</code> 就一定正確。</p>
+    <div class="cmp"><iframe class="frame" data-src="src-6" title="back replay"></iframe><pre data-code="src-6"></pre></div>
+  </section>
+
+  <section class="sec" id="s7">
+    <h2>7. 退回方式：back="undo"</h2>
+    <p class="desc">按上一步時，只把這一步的動作反向執行：<code>show</code> 對 <code>hide</code>、<code>next</code> 對 <code>prev</code>、<code>play</code> 對 <code>reset</code>。其他方法要自己寫 <code>undo</code>，這裡的計數器用 <code>do="increase" undo="decrease"</code>。</p>
+    <div class="cmp"><iframe class="frame" data-src="src-7" title="back undo"></iframe><pre data-code="src-7"></pre></div>
+  </section>
+
+  <section class="sec" id="s8">
+    <h2>8. 跳步按鍵與起始步驟（key、current、persist）</h2>
+    <p class="desc">每一步可以有自己的 <code>key</code>，按下直接跳到那一步，導播裝置可以為重要段落各設一顆按鈕；這裡用 Ctrl+Shift+1 到 Ctrl+Shift+5。<code>current="2"</code> 讓載入時就停在第 2 步；<code>persist</code> 讓重新整理後停在原本那一步。</p>
+    <div class="cmp"><iframe class="frame" data-src="src-8" title="跳步按鍵"></iframe><pre data-code="src-8"></pre></div>
+  </section>
+
+  <section class="sec" id="s9">
+    <h2>9. 搭配 ui-repeat 與 link-when</h2>
+    <p class="desc">ui-repeat 用資料產生五個方塊，分鏡控制台等它展開完才找目標，所以可以直接指揮產生出來的 <code>#item-1</code> 到 <code>#item-5</code>。執行完最後一步會發出 <code>storyboard:end</code>，link-when 用 <code>event="done"</code> 接住，顯示完成訊息。</p>
+    <div class="cmp"><iframe class="frame" data-src="src-9" title="搭配 ui-repeat 與 link-when"></iframe><pre data-code="src-9"></pre></div>
+  </section>
+
+  <section class="sec" id="s10">
+    <h2>10. 違反規則：分鏡控制台不運作</h2>
+    <p class="desc">這個框架裡放了六個寫錯的分鏡控制台，每一個都不運作、沒有控制列。框架把主控台的紅字錯誤也顯示在畫面上，方便對照。</p>
+    <div class="cmp"><iframe class="frame" data-src="src-10" title="違反規則"></iframe><pre data-code="src-10"></pre></div>
+  </section>
+
+  <section class="sec" id="attrs">
+    <h2>屬性</h2>
+    <h3 class="grp">&lt;ui-storyboard&gt;</h3>
+    <table class="attrs">
+      <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+      <tr><td>current</td><td>0</td><td>載入時直接執行到第幾步，0 是什麼都還沒做。同 arrow-flow。</td></tr>
+      <tr><td>loop</td><td>關</td><td>最後一步之後再按下一步，回到開頭。同 ui-guide。</td></tr>
+      <tr><td>play-interval</td><td>不設</td><td>設了就自動播放，每一步停留這麼多 ms。同 ui-steps。</td></tr>
+      <tr><td>back</td><td>replay</td><td>退回一步的方式：<code>replay</code>、<code>undo</code>、<code>none</code>。</td></tr>
+      <tr><td>controls</td><td>none</td><td>控制列：<code>none</code>、<code>hover</code>、<code>always</code>。同 ui-play。</td></tr>
+      <tr><td>controls-position</td><td>bottom</td><td><code>bottom</code>、<code>top</code>。同 ui-play。</td></tr>
+      <tr><td>persist</td><td>關</td><td>重新整理後停在原本那一步。同 ui-teaching-guide。</td></tr>
+      <tr><td>key-next、key-prev、key-reset</td><td>ctrl+f20、ctrl+f21、ctrl+f22</td><td>下一步、上一步、回到開頭。寫法：單鍵、輔助鍵組合、非輔助鍵組合，用 <code>|</code> 寫多組；<code>off</code> 停用。</td></tr>
+      <tr><td>hotkeys</td><td>開</td><td><code>off</code> 關閉所有快捷鍵。同 ui-teaching-guide。</td></tr>
+    </table>
+    <h3 class="grp">&lt;story-step&gt;</h3>
+    <table class="attrs">
+      <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+      <tr><td>label</td><td>無</td><td>這一步的名稱，顯示在控制列上。同 ui-cards。</td></tr>
+      <tr><td>target、do 等</td><td></td><td>只有一個動作時直接寫在這裡，屬性同 <code>&lt;story-do&gt;</code>；和 <code>&lt;story-do&gt;</code> 子元素不能同時使用。</td></tr>
+      <tr><td>stay</td><td>play-interval</td><td>自動播放時，這一步停留多久（ms）。同 text-fx。</td></tr>
+      <tr><td>source、event</td><td>無、done</td><td>動作做完後，等 <code>source</code> 發出 <code>event</code> 就自動前進。同 link-when。</td></tr>
+      <tr><td>detail-match</td><td>無</td><td>事件內容符合條件才前進。同 link-when。</td></tr>
+      <tr><td>key</td><td>無</td><td>直接跳到這一步的按鍵。</td></tr>
+      <tr><td>scroll</td><td>關</td><td>執行這一步時，把第一個 target 捲到畫面中央。</td></tr>
+    </table>
+    <h3 class="grp">&lt;story-do&gt;（也可以直接寫在 &lt;story-step&gt; 上）</h3>
+    <table class="attrs">
+      <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+      <tr><td>target</td><td>必填</td><td>要指揮的元素（CSS 選擇器）。同 link-when。</td></tr>
+      <tr><td>do</td><td>play</td><td><code>play</code>、<code>next</code>、<code>reset</code>、<code>show</code>、<code>hide</code>、<code>scroll</code>，或目標身上任何方法名稱。目標是 ui-connect 時，<code>show</code>、<code>hide</code> 呼叫它自己的方法。同 link-when。</td></tr>
+      <tr><td>call、call-arg</td><td>無</td><td>改為呼叫全域函式。同 link-when。</td></tr>
+      <tr><td>delay</td><td>0</td><td>這一步開始後等多久才執行（ms）。同 link-when。</td></tr>
+      <tr><td>enter、enter-speed</td><td>fade、500</td><td><code>do="show"</code> 的進場效果：<code>fade</code>、<code>slide-up</code>、<code>slide-down</code>、<code>zoom</code>、<code>pop</code>、<code>none</code>。同 link-when。</td></tr>
+      <tr><td>exit、exit-speed</td><td>none、400</td><td><code>do="hide"</code> 的退場效果：<code>none</code>（直接隱藏）、<code>fade</code>、<code>collapse</code>。</td></tr>
+      <tr><td>undo</td><td>自動</td><td><code>back="undo"</code> 時退回要執行的動作。</td></tr>
+      <tr><td>wait-done</td><td>關</td><td>等同一步裡上一個動作的目標發出完成事件，才開始這個動作。</td></tr>
+    </table>
+    <p class="desc" style="margin-top:16px">方法：<code>next()</code>、<code>prev()</code>、<code>goto(n)</code>、<code>reset()</code>、<code>play()</code>、<code>pause()</code>。事件：<code>storyboard:step</code>（index、label、direction）、<code>storyboard:end</code>（total）。</p>
+  </section>
+</div>
+
+<!-- ============ 每個範例的完整原始碼：載入時寫進框架 ============ -->
+<script type="text/plain" id="common-head">
+<style>
+  body{margin:0;background:#0C0D0C;color:#C6C7BD;font-family:system-ui,"Noto Sans TC",sans-serif;font-size:1rem;line-height:1.7}
+  .wrap{padding:28px 28px 96px 28px}
+  .row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+  .card{border:2px solid #51DBCF;border-radius:8px;padding:16px 18px;background:#161716;color:#DBEDD8;min-width:120px}
+  .card b{color:#E3D322;display:block}
+  .hint{color:#FF91D7;font-weight:700}
+  .muted{color:#86877F;font-size:.9rem;margin:0 0 18px 0}
+  .big{font-size:1.38rem}
+  .box{border:2px solid #86877F;border-radius:8px;padding:10px 18px;background:#0C0D0C;color:#DBEDD8}
+  .log{margin-top:18px;border:1px dashed #EF6661;border-radius:8px;padding:12px;font-size:.8rem;color:#EF6661;white-space:pre-wrap}
+  text-fx{display:block}
+</style>
+</script>
+
+<script type="text/plain" id="src-1">
+<div class="wrap">
+  <p class="muted">按控制列的 ▶ 或 Ctrl+Alt+8 一步一步顯示。</p>
+  <div class="row">
+    <div class="card" id="c1" hidden><b>fade</b>預設效果</div>
+    <div class="card" id="c2" hidden><b>slide-up</b>由下往上</div>
+    <div class="card" id="c3" hidden><b>slide-down</b>由上往下</div>
+    <div class="card" id="c4" hidden><b>zoom</b>放大出現</div>
+    <div class="card" id="c5" hidden><b>pop</b>彈跳出現</div>
+  </div>
+</div>
+
+<ui-storyboard controls="always"
+               key-next="ctrl+f20 | ctrl+alt+8" key-prev="ctrl+f21 | ctrl+alt+9" key-reset="ctrl+f22 | ctrl+alt+0">
+  <story-step label="fade" target="#c1" do="show"></story-step>
+  <story-step label="slide-up" target="#c2" do="show" enter="slide-up"></story-step>
+  <story-step label="slide-down" target="#c3" do="show" enter="slide-down"></story-step>
+  <story-step label="zoom" target="#c4" do="show" enter="zoom"></story-step>
+  <story-step label="pop" target="#c5" do="show" enter="pop" enter-speed="700"></story-step>
+  <story-step label="收起第一張" target="#c1" do="hide" exit="fade"></story-step>
+</ui-storyboard>
+
+<script src="ui-storyboard.js"><\/script>
+</script>
+
+<script type="text/plain" id="src-2">
+<div class="wrap">
+  <text-fx id="sent" class="big">
+    <p autoplay="false">Working from home boosts productivity,</p>
+    <p delay="200">but it blurs the line between work and life.</p>
+  </text-fx>
+  <div class="row" style="margin-top:28px">
+    <div class="box" id="b1">主張</div>
+    <div class="box" id="b2">好處</div>
+    <div class="box" id="b3">壞處</div>
+  </div>
+  <p class="hint" id="tip" hidden style="margin-top:18px">先講好處，再用 but 轉折講壞處。</p>
+</div>
+
+<ui-connect id="lines" mode="step" color="key">
+  <connect-line source="#b1" target="#b2" label="boosts"></connect-line>
+  <connect-line source="#b2" target="#b3" label="but" color="pink"></connect-line>
+</ui-connect>
+
+<ui-storyboard controls="always"
+               key-next="ctrl+f20 | ctrl+alt+8" key-prev="ctrl+f21 | ctrl+alt+9" key-reset="ctrl+f22 | ctrl+alt+0">
+  <story-step label="播放句子" target="#sent" do="play"></story-step>
+  <story-step label="主張到好處" target="#lines" do="next"></story-step>
+  <story-step label="轉折與提示">
+    <story-do target="#lines" do="next"></story-do>
+    <story-do target="#tip" do="show" enter="slide-up" delay="600"></story-do>
+  </story-step>
+</ui-storyboard>
+
+<script src="../tfx/text-fx.js"><\/script>
+<script src="../cn/ui-connect.js"><\/script>
+<script src="ui-storyboard.js"><\/script>
+</script>
+
+<script type="text/plain" id="src-3">
+<div class="wrap">
+  <text-fx id="q3" class="big">
+    <p autoplay="false" typing="1800">Cause leads to effect, and effect leads to change.</p>
+  </text-fx>
+  <div class="row" style="margin-top:28px">
+    <div class="box" id="d1">原因</div>
+    <div class="box" id="d2">結果</div>
+    <div class="box" id="d3">改變</div>
+  </div>
+</div>
+
+<ui-connect id="flow3" color="yellow">
+  <connect-line source="#d1" target="#d2"></connect-line>
+  <connect-line source="#d2" target="#d3"></connect-line>
+</ui-connect>
+
+<ui-storyboard controls="always"
+               key-next="ctrl+f20 | ctrl+alt+8" key-prev="ctrl+f21 | ctrl+alt+9" key-reset="ctrl+f22 | ctrl+alt+0">
+  <story-step label="打字，打完才畫線">
+    <story-do target="#q3" do="play"></story-do>
+    <story-do target="#flow3" do="show" wait-done></story-do>
+  </story-step>
+</ui-storyboard>
+
+<script src="../tfx/text-fx.js"><\/script>
+<script src="../cn/ui-connect.js"><\/script>
+<script src="ui-storyboard.js"><\/script>
+</script>
+
+<script type="text/plain" id="src-4">
+<div class="wrap">
+  <text-fx id="q" class="big">
+    <p autoplay="false" typing="1500">Q: Where is your hometown?</p>
+  </text-fx>
+  <p class="card" id="ans" hidden style="margin-top:18px">A: It is a small town by the sea.</p>
+  <p class="hint" id="more" hidden>延伸：I go back every summer.</p>
+</div>
+
+<ui-storyboard controls="always"
+               key-next="ctrl+f20 | ctrl+alt+8" key-prev="ctrl+f21 | ctrl+alt+9" key-reset="ctrl+f22 | ctrl+alt+0">
+  <story-step label="播放題目（播完自動前進）" target="#q" do="play" source="#q"></story-step>
+  <story-step label="揭曉答案" target="#ans" do="show" enter="pop"></story-step>
+  <story-step label="延伸（手動）" target="#more" do="show" enter="slide-up"></story-step>
+</ui-storyboard>
+
+<script src="../tfx/text-fx.js"><\/script>
+<script src="ui-storyboard.js"><\/script>
+</script>
+
+<script type="text/plain" id="src-5">
+<div class="wrap">
+  <p class="muted">每 1.5 秒自動前進，第三步停 3 秒，最後回到開頭。滑鼠移到框架底部，控制列才會出現。</p>
+  <div class="row">
+    <div class="card" id="a1" hidden><b>1</b>讀題</div>
+    <div class="card" id="a2" hidden><b>2</b>圈關鍵字</div>
+    <div class="card" id="a3" hidden><b>3</b>定位段落（停久一點）</div>
+    <div class="card" id="a4" hidden><b>4</b>作答</div>
+  </div>
+</div>
+
+<ui-storyboard controls="hover" play-interval="1500" loop
+               key-next="ctrl+f20 | ctrl+alt+8" key-prev="ctrl+f21 | ctrl+alt+9" key-reset="ctrl+f22 | ctrl+alt+0">
+  <story-step label="讀題" target="#a1" do="show" enter="slide-up"></story-step>
+  <story-step label="圈關鍵字" target="#a2" do="show" enter="slide-up"></story-step>
+  <story-step label="定位段落" target="#a3" do="show" enter="slide-up" stay="3000"></story-step>
+  <story-step label="作答" target="#a4" do="show" enter="pop"></story-step>
+</ui-storyboard>
+
+<script src="ui-storyboard.js"><\/script>
+</script>
+
+<script type="text/plain" id="src-6">
+<div class="wrap">
+  <p class="muted">做到第 3 步後按上一步：畫面先還原，再快速重跑第 1、2 步。</p>
+  <text-fx id="t6" class="big"><p autoplay="false">Step one plays a sentence.</p></text-fx>
+  <div class="row" style="margin-top:28px">
+    <div class="box" id="e1">起點</div>
+    <div class="box" id="e2">中點</div>
+    <div class="box" id="e3">終點</div>
+  </div>
+  <p class="hint" id="h6" hidden style="margin-top:18px">第 3 步出現的提示</p>
+</div>
+
+<ui-connect id="l6" mode="step" color="green">
+  <connect-line source="#e1" target="#e2"></connect-line>
+  <connect-line source="#e2" target="#e3"></connect-line>
+</ui-connect>
+
+<ui-storyboard controls="always" back="replay"
+               key-next="ctrl+f20 | ctrl+alt+8" key-prev="ctrl+f21 | ctrl+alt+9" key-reset="ctrl+f22 | ctrl+alt+0">
+  <story-step label="播放句子" target="#t6" do="play"></story-step>
+  <story-step label="畫第一條線" target="#l6" do="next"></story-step>
+  <story-step label="畫第二條線並提示">
+    <story-do target="#l6" do="next"></story-do>
+    <story-do target="#h6" do="show"></story-do>
+  </story-step>
+</ui-storyboard>
+
+<script src="../tfx/text-fx.js"><\/script>
+<script src="../cn/ui-connect.js"><\/script>
+<script src="ui-storyboard.js"><\/script>
+</script>
+
+<script type="text/plain" id="src-7">
+<div class="wrap">
+  <p class="muted">上一步只反向執行這一步：線收回一條、提示藏起來、計數減一。</p>
+  <div class="row">
+    <div class="box" id="f1">A</div>
+    <div class="box" id="f2">B</div>
+    <div class="box" id="f3">C</div>
+    <div class="card" id="counter">分數：<span>0</span></div>
+  </div>
+  <p class="hint" id="h7" hidden style="margin-top:18px">B 到 C 是重點</p>
+</div>
+
+<ui-connect id="l7" mode="step" color="violet">
+  <connect-line source="#f1" target="#f2"></connect-line>
+  <connect-line source="#f2" target="#f3"></connect-line>
+</ui-connect>
+
+<script>
+  /* 自訂方法：計數器加一、減一，示範 undo 寫法 */
+  (function () {
+    var c = document.getElementById('counter'), n = 0;
+    c.increase = function () { n++; c.querySelector('span').textContent = n; };
+    c.decrease = function () { n--; c.querySelector('span').textContent = n; };
+  })();
+<\/script>
+
+<ui-storyboard controls="always" back="undo"
+               key-next="ctrl+f20 | ctrl+alt+8" key-prev="ctrl+f21 | ctrl+alt+9" key-reset="ctrl+f22 | ctrl+alt+0">
+  <story-step label="A 到 B，加一分">
+    <story-do target="#l7" do="next"></story-do>
+    <story-do target="#counter" do="increase" undo="decrease"></story-do>
+  </story-step>
+  <story-step label="B 到 C，加一分並提示">
+    <story-do target="#l7" do="next"></story-do>
+    <story-do target="#counter" do="increase" undo="decrease"></story-do>
+    <story-do target="#h7" do="show" enter="pop"></story-do>
+  </story-step>
+</ui-storyboard>
+
+<script src="../cn/ui-connect.js"><\/script>
+<script src="ui-storyboard.js"><\/script>
+</script>
+
+<script type="text/plain" id="src-8">
+<div class="wrap" style="padding-top:96px">
+  <p class="muted">載入時已經停在第 2 步。按 Ctrl+Shift+1 到 Ctrl+Shift+5 直接跳到那一步；往前跳時，中間的步驟會快速執行。重新整理框架後會停在原本那一步。</p>
+  <div class="row">
+    <div class="card" id="g1" hidden><b>Ctrl+Shift+1</b>開場</div>
+    <div class="card" id="g2" hidden><b>Ctrl+Shift+2</b>題目</div>
+    <div class="card" id="g3" hidden><b>Ctrl+Shift+3</b>思考</div>
+    <div class="card" id="g5" hidden><b>Ctrl+Shift+5</b>總結</div>
+  </div>
+</div>
+
+<ui-storyboard id="sb8" controls="always" current="2" persist controls-position="top"
+               key-next="ctrl+f20 | ctrl+alt+8" key-prev="ctrl+f21 | ctrl+alt+9" key-reset="ctrl+f22 | ctrl+alt+0">
+  <story-step label="開場" target="#g1" do="show" key="ctrl+shift+1"></story-step>
+  <story-step label="題目" target="#g2" do="show" key="ctrl+shift+2"></story-step>
+  <story-step label="思考" target="#g3" do="show" key="ctrl+shift+3"></story-step>
+  <story-step label="總結" target="#g5" do="show" enter="pop" key="ctrl+shift+5"></story-step>
+</ui-storyboard>
+
+<script src="ui-storyboard.js"><\/script>
+</script>
+
+<script type="text/plain" id="src-9">
+<div class="wrap">
+  <div class="row">
+    <ui-repeat head="title">
+      讀題
+      圈關鍵字
+      定位段落
+      比對選項
+      作答
+      <template><div class="card" id="item-{#}" hidden><b>{#}</b>{title}</div></template>
+    </ui-repeat>
+  </div>
+  <p class="hint" id="fin" hidden style="margin-top:28px">五個步驟都看完了！</p>
+</div>
+
+<ui-storyboard id="sb9" controls="always"
+               key-next="ctrl+f20 | ctrl+alt+8" key-prev="ctrl+f21 | ctrl+alt+9" key-reset="ctrl+f22 | ctrl+alt+0">
+  <story-step label="讀題" target="#item-1" do="show" enter="slide-up"></story-step>
+  <story-step label="圈關鍵字" target="#item-2" do="show" enter="slide-up"></story-step>
+  <story-step label="定位段落" target="#item-3" do="show" enter="slide-up"></story-step>
+  <story-step label="比對選項" target="#item-4" do="show" enter="slide-up"></story-step>
+  <story-step label="作答" target="#item-5" do="show" enter="pop"></story-step>
+</ui-storyboard>
+
+<link-when source="#sb9" event="done" target="#fin" do="show" enter="pop"></link-when>
+
+<script src="../rp/ui-repeat.js"><\/script>
+<script src="../lw/link-when.js"><\/script>
+<script src="ui-storyboard.js"><\/script>
+</script>
+
+<script type="text/plain" id="src-10">
+<div class="wrap">
+  <div class="box" id="x1">存在的元素</div>
+  <div class="log" id="log">主控台的紅字錯誤：</div>
+</div>
+
+<script>
+  /* 範例用：把主控台的紅字錯誤也顯示在畫面上 */
+  (function () {
+    var orig = console.error;
+    console.error = function (msg) {
+      orig.apply(console, arguments);
+      var log = document.getElementById('log');
+      if (log && typeof msg === 'string') log.textContent += '\n\n' + msg;
+    };
+  })();
+<\/script>
+
+<!-- 1. 沒有任何 story-step -->
+<ui-storyboard controls="always"></ui-storyboard>
+
+<!-- 2. target 找不到 -->
+<ui-storyboard controls="always">
+  <story-step target="#nobody" do="show"></story-step>
+</ui-storyboard>
+
+<!-- 3. step 上直接寫 target，又有 story-do -->
+<ui-storyboard controls="always">
+  <story-step target="#x1" do="show">
+    <story-do target="#x1" do="hide"></story-do>
+  </story-step>
+</ui-storyboard>
+
+<!-- 4. 目標沒有這個方法 -->
+<ui-storyboard controls="always">
+  <story-step target="#x1" do="sparkle"></story-step>
+</ui-storyboard>
+
+<!-- 5. 第一個動作就寫 wait-done，而且 enter 拼錯 -->
+<ui-storyboard controls="always">
+  <story-step>
+    <story-do target="#x1" do="show" enter="bounce" wait-done></story-do>
+  </story-step>
+</ui-storyboard>
+
+<!-- 6. 兩個步驟用同一個按鍵 -->
+<ui-storyboard controls="always">
+  <story-step target="#x1" do="hide" key="ctrl+shift+1"></story-step>
+  <story-step target="#x1" do="show" key="ctrl+shift+1"></story-step>
+</ui-storyboard>
+
+<script src="ui-storyboard.js"><\/script>
+</script>
+
+<script>
+(function () {
+  var head = document.getElementById('common-head').textContent;
+  var unesc = function (s) { return s.replace(/<\\\/script/g, '<' + '/script'); };
+  document.querySelectorAll('iframe.frame').forEach(function (f) {
+    var src = document.getElementById(f.dataset.src).textContent.replace(/^\n+/, '').replace(/\s+$/, '');
+    f.srcdoc = '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">' + head + '</head><body>' + unesc(src) + '</body></html>';
+  });
+  document.querySelectorAll('pre[data-code]').forEach(function (p) {
+    p.textContent = unesc(document.getElementById(p.dataset.code).textContent.replace(/^\n+/, '').replace(/\s+$/, ''))
+      .replace(/\n*<script src[^\n]*/g, '').replace(/\s+$/, '');
+  });
+})();
+</script>
+</body>
+</html>

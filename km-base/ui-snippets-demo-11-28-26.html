@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-snippets 範例</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css">
+<style>
+  body{background:#0C0D0C;color:#C6C7BD;margin:0;}
+  .page{max-width:1600px;margin:0 auto;padding:30px 30px 60px 30px;}
+  h1{font-size:1.6rem;font-weight:700;color:#DBEDD8;margin:0 0 20px 0;}
+  h2{font-size:1.25rem;font-weight:700;color:#B484E8;margin:30px 0 12px 0;}
+  p,li{line-height:1.7;}
+  code{color:#DBEDD8;}
+  pre.src{background:#2D2D2D;color:#DBEDD8;border-radius:8px;padding:16px;font-size:0.85rem;line-height:1.55;overflow:auto;margin:0 0 20px 0;}
+  table{width:100%;border-collapse:collapse;margin:0 0 20px 0;font-size:0.95rem;}
+  th,td{border:1px solid #3A3B38;padding:8px 12px;text-align:left;vertical-align:top;}
+  th{background:#2D2D2D;color:#DBEDD8;}
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>ui-snippets：元件組合範例查詢台</h1>
+
+  <h2>預覽改成寬版 Modal</h2>
+  <p>預覽不再擠在程式碼旁邊。按每筆的「預覽」按鈕，會打開幾乎滿版的 Modal，寬版元件也能完整排開；Modal 裡可以切換上一筆、下一筆，或按「重播」重新載入。按 Esc、「關閉」或點外圍都能關閉。</p>
+  <table>
+    <tr><th>寫法</th><th>預覽方式</th></tr>
+    <tr><td><code>&lt;ui-snippets src="snippets.json"&gt;</code></td><td>新的預設：程式碼佔滿整列，按「預覽」開寬版 Modal。</td></tr>
+    <tr><td><code>&lt;ui-snippets src="snippets.json" preview="inline"&gt;</code></td><td>原本的並排預覽：左邊程式碼，右邊預覽，捲到才載入。</td></tr>
+  </table>
+  <p>下面是並排預覽的樣子，可以和頁面下方預設的 Modal 版比較：</p>
+  <ui-snippets src="snippets.json" preview="inline" placeholder="並排預覽版，輸入關鍵字篩選"></ui-snippets>
+
+  <h2>即時範例</h2>
+  <p>下面就是 <code>&lt;ui-snippets src="snippets.json"&gt;</code> 讀取本資料夾範例檔的結果。</p>
+  <ui-snippets src="snippets.json"></ui-snippets>
+
+  <h2>程式碼</h2>
+<pre class="src">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css"&gt;
+
+&lt;ui-snippets src="snippets.json"&gt;&lt;/ui-snippets&gt;
+
+&lt;script src="ui-snippets.js"&gt;&lt;/script&gt;</pre>
+
+  <h2>屬性</h2>
+  <table>
+    <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+    <tr><td><code>src</code></td><td>無，必填</td><td>範例 JSON 檔的網址。改值時會重新載入。</td></tr>
+    <tr><td><code>base</code></td><td>JSON 的 <code>base</code></td><td>預覽時載入元件腳本與圖片的根目錄，以本頁為準。沒寫時用 JSON 裡的 <code>base</code>，以 JSON 檔的位置為準。</td></tr>
+    <tr><td><code>preview</code></td><td><code>modal</code></td><td><code>modal</code>：按「預覽」開寬版 Modal。<code>inline</code>：預覽並排在程式碼右邊。</td></tr>
+    <tr><td><code>placeholder</code></td><td>內建提示</td><td>搜尋框的提示文字。</td></tr>
+  </table>
+
+  <h2>JSON 欄位</h2>
+  <table>
+    <tr><th>欄位</th><th>說明</th></tr>
+    <tr><td><code>base</code></td><td>整份檔案共用：預覽的根目錄，相對於 JSON 檔。本資料夾設為 <code>../</code>，也就是 repo 根目錄。</td></tr>
+    <tr><td><code>head</code></td><td>整份檔案共用：每個預覽都會放進 &lt;head&gt; 的標籤，例如 Bootstrap Icons。</td></tr>
+    <tr><td><code>items[].id</code></td><td>必填，英文小寫加連字號，網址 <code>#snip-id</code> 可直接跳到這一筆。</td></tr>
+    <tr><td><code>items[].title</code></td><td>標題。</td></tr>
+    <tr><td><code>items[].purpose</code></td><td>一句話寫要解決什麼。搜尋主要靠這一欄，請寫成「想做什麼」的說法。</td></tr>
+    <tr><td><code>items[].components</code></td><td>用到的元件標籤名稱，會變成上方的篩選標籤。</td></tr>
+    <tr><td><code>items[].tags</code></td><td>補充關鍵字。</td></tr>
+    <tr><td><code>items[].scripts</code></td><td>預覽要載入的元件腳本，路徑相對於 <code>base</code>，依序載入。</td></tr>
+    <tr><td><code>items[].head</code></td><td>這一筆另外要放進 &lt;head&gt; 的標籤。</td></tr>
+    <tr><td><code>items[].code</code></td><td>必填，完整可執行的 HTML 片段，不含 &lt;script&gt;。</td></tr>
+    <tr><td><code>items[].notes</code></td><td>限制與注意事項，每項一句；用反引號包住的文字會顯示成程式碼。</td></tr>
+    <tr><td><code>items[].related</code></td><td>相關範例的 id。</td></tr>
+  </table>
+
+  <h2>注意</h2>
+  <ul>
+    <li>頁面要透過網址開啟，例如 GitHub Pages 或主機。直接點兩下開啟本機檔案時，瀏覽器會擋下讀取 JSON，查詢台會顯示紅色警告。</li>
+    <li>預覽在各自的 iframe 裡執行，彼此不互相影響；捲動到該筆時才載入，範例很多也不會拖慢頁面。</li>
+    <li>預覽高度會跟著內容自動調整。</li>
+  </ul>
+</main>
+<script src="ui-snippets.js"></script>
+</body>
+</html>

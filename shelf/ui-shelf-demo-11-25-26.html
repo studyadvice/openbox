@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-shelf 範例</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #0C0D0C; color: #C6C7BD; font-family: system-ui, "Noto Sans TC", sans-serif; font-size: 1rem; line-height: 1.7; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 50px 120px 50px; }
+  h1 { color: #5DBAE8; font-size: 1.8rem; margin: 0 0 8px 0; }
+  .lead { color: #86877F; margin: 0 0 32px 0; }
+  .sec { margin: 0 0 56px 0; }
+  .sec > h2 { color: #E3D322; font-size: 1.3rem; margin: 0 0 6px 0; padding: 0 0 8px 0; border-bottom: 1px solid #2D2D2D; }
+  .sec > .desc { color: #86877F; font-size: 0.95rem; margin: 0 0 16px 0; }
+  .cmp { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .cap { color: #8EA4DE; font-size: 0.85rem; margin: 0 0 8px 0; }
+  pre { background: #2D2D2D; color: #DBEDD8; border-radius: 8px; padding: 16px; margin: 0; font-size: 0.8rem; white-space: pre-wrap; overflow-x: auto; }
+  code { color: #FF91D7; }
+  .panel { background: #2D2D2D; border-radius: 8px; padding: 16px 20px; border-left: 3px solid #51DBCF; }
+  .panel h3 { margin: 0 0 6px 0; font-size: 1.05rem; color: #DBEDD8; }
+  .panel p { margin: 0; color: #C6C7BD; font-size: 0.95rem; }
+  .panel.pink { border-left-color: #FF91D7; }
+  .panel.yellow { border-left-color: #E3D322; }
+  .panel.green { border-left-color: #71CD76; }
+  table.attrs { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  table.attrs th, table.attrs td { border: 1px solid #2D2D2D; padding: 8px 12px; text-align: left; vertical-align: top; }
+  table.attrs th { background: #2D2D2D; color: #DBEDD8; }
+  table.attrs td:first-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>ui-shelf</h1>
+  <p class="lead">等角投影的底座上站著一排立體方塊，每塊有 Bootstrap Icons 圖示與標籤。尺寸、角度、顏色、文字、圖示都能用屬性調整。方塊可以連到其他網頁，或把同一頁的指定區域顯示出來，也可以用 <code>&lt;link-when&gt;</code> 和其他元件串接。</p>
+
+  <!-- 1 -->
+  <section class="sec">
+    <h2>1. 基本外觀：自動播放與點狀背景</h2>
+    <p class="desc">寫了 <code>autoplay</code> 時，元件捲進畫面就開始進場，方塊依序從底座升起，標籤隨後淡入。<code>grid</code> 加上點狀背景。<code>selected</code> 讓某一塊在進場後就亮起。</p>
+    <div class="cmp">
+      <div class="col">
+        <ui-shelf autoplay grid>
+          <iso-item icon="film" label="Editor"></iso-item>
+          <iso-item icon="book" label="Lessons"></iso-item>
+          <iso-item icon="image" label="Photoshop" selected></iso-item>
+          <iso-item icon="list-check" label="Align"></iso-item>
+          <iso-item icon="circle-square" label="Elements"></iso-item>
+        </ui-shelf>
+      </div>
+      <div class="col">
+        <pre>&lt;ui-shelf autoplay grid&gt;
+  &lt;iso-item icon="film" label="Editor"&gt;&lt;/iso-item&gt;
+  &lt;iso-item icon="book" label="Lessons"&gt;&lt;/iso-item&gt;
+  &lt;iso-item icon="image" label="Photoshop" selected&gt;&lt;/iso-item&gt;
+  &lt;iso-item icon="list-check" label="Align"&gt;&lt;/iso-item&gt;
+  &lt;iso-item icon="circle-square" label="Elements"&gt;&lt;/iso-item&gt;
+&lt;/ui-shelf&gt;</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="sec">
+    <h2>2. 點擊開始，並顯示同一頁的區域</h2>
+    <p class="desc">沒寫 <code>autoplay</code> 時，底座先出現，中間有「點擊開始」按鈕，點元件任何地方都會開始進場。<code>href</code> 寫成 <code>#id</code> 時，點方塊會顯示同一頁的那個區域，同一組的其他區域會自動隱藏；這些區域一開始都是隱藏的，只有 <code>selected</code> 那塊對應的區域會先顯示。按鈕文字用 <code>start-text</code> 修改。</p>
+    <div class="cmp">
+      <div class="col">
+        <ui-shelf tile="100" start-text="開始導覽" grid>
+          <iso-item icon="mic" label="Speaking" href="#d2-speaking"></iso-item>
+          <iso-item icon="headphones" label="Listening" href="#d2-listening"></iso-item>
+          <iso-item icon="journal-text" label="Reading" href="#d2-reading"></iso-item>
+          <iso-item icon="pencil-square" label="Writing" href="#d2-writing"></iso-item>
+        </ui-shelf>
+        <div class="panel" id="d2-speaking"><h3>Speaking</h3><p>口說三個部分的題型與時間分配。</p></div>
+        <div class="panel pink" id="d2-listening"><h3>Listening</h3><p>聽力四段錄音，邊聽邊寫答案。</p></div>
+        <div class="panel yellow" id="d2-reading"><h3>Reading</h3><p>三篇文章，六十分鐘內作答。</p></div>
+        <div class="panel green" id="d2-writing"><h3>Writing</h3><p>Task 1 圖表描述與 Task 2 議論文。</p></div>
+      </div>
+      <div class="col">
+        <pre>&lt;ui-shelf tile="100" start-text="開始導覽" grid&gt;
+  &lt;iso-item icon="mic" label="Speaking" href="#d2-speaking"&gt;&lt;/iso-item&gt;
+  &lt;iso-item icon="headphones" label="Listening" href="#d2-listening"&gt;&lt;/iso-item&gt;
+  &lt;iso-item icon="journal-text" label="Reading" href="#d2-reading"&gt;&lt;/iso-item&gt;
+  &lt;iso-item icon="pencil-square" label="Writing" href="#d2-writing"&gt;&lt;/iso-item&gt;
+&lt;/ui-shelf&gt;
+
+&lt;div class="panel" id="d2-speaking"&gt;…&lt;/div&gt;
+&lt;div class="panel" id="d2-listening"&gt;…&lt;/div&gt;
+&lt;div class="panel" id="d2-reading"&gt;…&lt;/div&gt;
+&lt;div class="panel" id="d2-writing"&gt;…&lt;/div&gt;</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="sec">
+    <h2>3. 尺寸、角度、顏色與外部連結</h2>
+    <p class="desc"><code>tile</code> 是方塊正面的寬度，高度、標籤位置、底座都按比例調整。<code>tile-height</code>、<code>depth</code>、<code>gap</code>、<code>angle</code> 可以個別改。顏色寫 18 色色名或色碼，每塊可用 <code>accent</code> 指定自己亮起的顏色。<code>href</code> 是網址時直接連過去，<code>target="_blank"</code> 開新分頁。<code>fit</code> 讓整組放大或縮小到填滿寬度。<code>start-text="none"</code> 不顯示按鈕，但點元件一樣會開始。</p>
+    <div class="cmp">
+      <div class="col">
+        <div>
+          <p class="cap">小方塊、角度 26、各自的亮起顏色、外部連結</p>
+          <ui-shelf tile="80" depth="20" gap="12" angle="26" line="calm" active="pink" label-size="0.9rem" autoplay>
+            <iso-item icon="bootstrap" label="Icons" href="https://icons.getbootstrap.com/" target="_blank" accent="violet"></iso-item>
+            <iso-item icon="github" label="GitHub" href="https://github.com/studyadvice/open" target="_blank" accent="key"></iso-item>
+            <iso-item icon="palette" label="Palette" accent="yellow"></iso-item>
+            <iso-item icon="lightning-charge" label="Energy" accent="energetic"></iso-item>
+            <iso-item icon="heart" label="Favorite"></iso-item>
+            <iso-item icon="star" label="Starred" accent="salmon"></iso-item>
+          </ui-shelf>
+        </div>
+        <div>
+          <p class="cap">大方塊、較厚、fit 填滿寬度、點擊開始但不顯示按鈕</p>
+          <ui-shelf tile="130" tile-height="150" depth="36" gap="10" face="#232622" line="vanilla" active="blue" start-text="none" fit grid>
+            <iso-item icon="cpu" label="Engine"></iso-item>
+            <iso-item icon="diagram-3" label="Graph"></iso-item>
+            <iso-item icon="database" label="Data"></iso-item>
+          </ui-shelf>
+        </div>
+      </div>
+      <div class="col">
+        <pre>&lt;ui-shelf tile="80" depth="20" gap="12" angle="26"
+          line="calm" active="pink" label-size="0.9rem" autoplay&gt;
+  &lt;iso-item icon="bootstrap" label="Icons"
+            href="https://icons.getbootstrap.com/" target="_blank"
+            accent="violet"&gt;&lt;/iso-item&gt;
+  &lt;iso-item icon="github" label="GitHub" href="…" target="_blank"
+            accent="key"&gt;&lt;/iso-item&gt;
+  &lt;iso-item icon="palette" label="Palette" accent="yellow"&gt;&lt;/iso-item&gt;
+  …
+&lt;/ui-shelf&gt;
+
+&lt;ui-shelf tile="130" tile-height="150" depth="36" gap="10"
+          face="#232622" line="vanilla" active="blue"
+          start-text="none" fit grid&gt;
+  &lt;iso-item icon="cpu" label="Engine"&gt;&lt;/iso-item&gt;
+  &lt;iso-item icon="diagram-3" label="Graph"&gt;&lt;/iso-item&gt;
+  &lt;iso-item icon="database" label="Data"&gt;&lt;/iso-item&gt;
+&lt;/ui-shelf&gt;</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="sec">
+    <h2>4. link-when 串接：一組接一組</h2>
+    <p class="desc">第一組進場完成（<code>event="done"</code>）後，第二組開始播放（<code>do="play"</code>）。第二組進場完成後，用 <code>call="UiShelf.select"</code> 自動選第 3 塊（從 1 起算）。選到第 3 塊時（<code>detail-match="index:3"</code>）顯示下方的提示。點第一組開始。</p>
+    <div class="cmp">
+      <div class="col">
+        <ui-shelf id="c1" tile="90" grid>
+          <iso-item icon="1-circle" label="Plan"></iso-item>
+          <iso-item icon="2-circle" label="Draft"></iso-item>
+          <iso-item icon="3-circle" label="Review"></iso-item>
+        </ui-shelf>
+        <ui-shelf id="c2" tile="90" active="playful" start-text="none" hidden>
+          <iso-item icon="chat-dots" label="Idea"></iso-item>
+          <iso-item icon="pen" label="Outline"></iso-item>
+          <iso-item icon="send" label="Submit"></iso-item>
+        </ui-shelf>
+        <div class="panel pink" id="c-note" hidden><h3>第二組選到 Submit</h3><p>這個區塊由 <code>ui-shelf:select</code> 加上 <code>detail-match="index:3"</code> 顯示。</p></div>
+
+        <link-when source="#c1" event="done" target="#c2" do="play" delay="300" enter="slide-up"></link-when>
+        <link-when source="#c2" event="done" target="#c2" call="UiShelf.select" call-arg="3" delay="300"></link-when>
+        <link-when source="#c2" event="ui-shelf:select" detail-match="index:3" target="#c-note" do="show" enter="slide-up"></link-when>
+      </div>
+      <div class="col">
+        <pre>&lt;ui-shelf id="c1" tile="90" grid&gt;…&lt;/ui-shelf&gt;
+&lt;ui-shelf id="c2" tile="90" active="playful" start-text="none" hidden&gt;…&lt;/ui-shelf&gt;
+&lt;div id="c-note" hidden&gt;…&lt;/div&gt;
+
+&lt;link-when source="#c1" event="done" target="#c2" do="play"
+           delay="300" enter="slide-up"&gt;&lt;/link-when&gt;
+&lt;link-when source="#c2" event="done" target="#c2"
+           call="UiShelf.select" call-arg="3" delay="300"&gt;&lt;/link-when&gt;
+&lt;link-when source="#c2" event="ui-shelf:select" detail-match="index:3"
+           target="#c-note" do="show" enter="slide-up"&gt;&lt;/link-when&gt;</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="sec">
+    <h2>5. link-when 串接：點選特定方塊，或每塊都點過</h2>
+    <p class="desc">沒寫 <code>href</code> 的方塊被點選時，可以用 <code>event="ui-shelf:select"</code> 加 <code>detail-match="index:2"</code> 觸發其他元件；可重複觸發時記得加 <code>once="false"</code>。寫了 <code>done="all"</code> 時，<code>event="done"</code> 改成每一塊都點過才觸發。</p>
+    <div class="cmp">
+      <div class="col">
+        <ui-shelf id="e1" tile="90" done="all" active="green" autoplay grid>
+          <iso-item icon="lightbulb" label="Tip"></iso-item>
+          <iso-item icon="question-circle" label="Quiz"></iso-item>
+          <iso-item icon="trophy" label="Score"></iso-item>
+        </ui-shelf>
+        <div class="panel yellow" id="e-quiz" hidden><h3>點了 Quiz</h3><p>由 <code>detail-match="index:2"</code> 顯示。</p></div>
+        <div class="panel green" id="e-all" hidden><h3>三塊都點過了</h3><p>由 <code>done="all"</code> 的 <code>event="done"</code> 顯示。</p></div>
+
+        <link-when source="#e1" event="ui-shelf:select" detail-match="index:2" target="#e-quiz" do="show" enter="slide-up"></link-when>
+        <link-when source="#e1" event="done" target="#e-all" do="show" enter="pop"></link-when>
+      </div>
+      <div class="col">
+        <pre>&lt;ui-shelf id="e1" tile="90" done="all" active="green" autoplay grid&gt;
+  &lt;iso-item icon="lightbulb" label="Tip"&gt;&lt;/iso-item&gt;
+  &lt;iso-item icon="question-circle" label="Quiz"&gt;&lt;/iso-item&gt;
+  &lt;iso-item icon="trophy" label="Score"&gt;&lt;/iso-item&gt;
+&lt;/ui-shelf&gt;
+
+&lt;link-when source="#e1" event="ui-shelf:select" detail-match="index:2"
+           target="#e-quiz" do="show" enter="slide-up"&gt;&lt;/link-when&gt;
+&lt;link-when source="#e1" event="done"
+           target="#e-all" do="show" enter="pop"&gt;&lt;/link-when&gt;</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="sec">
+    <h2>6. 屬性</h2>
+    <p class="desc">顏色屬性都接受 18 色色名（例如 <code>key</code>、<code>pink</code>、<code>bg-alternative</code>）或色碼。當 link-when 的目標時，<code>do</code> 可寫 <code>play</code>、<code>reset</code>、<code>next</code>、<code>prev</code>；要指定第幾塊用 <code>call="UiShelf.select" call-arg="2"</code>。</p>
+    <table class="attrs">
+      <tr><th>&lt;ui-shelf&gt; 屬性</th><th>預設</th><th>說明</th></tr>
+      <tr><td><code>tile</code></td><td>110</td><td>方塊正面寬度（px），其他尺寸依此比例計算。</td></tr>
+      <tr><td><code>tile-height</code></td><td>tile × 1.3</td><td>方塊高度（px）。</td></tr>
+      <tr><td><code>depth</code></td><td>26</td><td>方塊厚度（px）。</td></tr>
+      <tr><td><code>gap</code></td><td>8</td><td>方塊間距（px）。</td></tr>
+      <tr><td><code>angle</code></td><td>30</td><td>等角投影的斜度（度），範圍 5 到 60。</td></tr>
+      <tr><td><code>ledge</code></td><td>tile × 0.5</td><td>方塊前方底座的寬度（px），標籤放在這裡。</td></tr>
+      <tr><td><code>base</code></td><td>16</td><td>底座厚度（px）。</td></tr>
+      <tr><td><code>autoplay</code></td><td>不設</td><td>捲進畫面就開始進場。不寫時顯示開始按鈕，點元件任何地方開始。</td></tr>
+      <tr><td><code>start-text</code></td><td>點擊開始</td><td>開始按鈕的文字；寫 <code>none</code> 不顯示按鈕。</td></tr>
+      <tr><td><code>speed</code></td><td>520</td><td>每塊方塊進場的時間（ms），0 為直接顯示。</td></tr>
+      <tr><td><code>stagger</code></td><td>130</td><td>方塊之間的進場間隔（ms）。</td></tr>
+      <tr><td><code>done</code></td><td>不設</td><td>寫 <code>all</code> 時，完成改成每一塊都點過，而不是進場跑完。</td></tr>
+      <tr><td><code>fit</code></td><td>不設</td><td>放大或縮小到填滿寬度。不寫時只在寬度不夠時縮小。</td></tr>
+      <tr><td><code>align</code></td><td>置中</td><td>寫 <code>left</code> 靠左。</td></tr>
+      <tr><td><code>grid</code></td><td>不設</td><td>加上點狀背景，點的顏色用 <code>dot</code> 調整。</td></tr>
+      <tr><td><code>no-scroll</code></td><td>不設</td><td>顯示同頁區域時不自動捲動過去。</td></tr>
+      <tr><td><code>face</code></td><td>bg-alternative</td><td>方塊正面顏色，側面、頂面、底座的深淺由它算出。</td></tr>
+      <tr><td><code>line</code></td><td>shell</td><td>線條與圖示顏色。</td></tr>
+      <tr><td><code>active</code></td><td>key</td><td>選取時的線條、圖示、標籤顏色。</td></tr>
+      <tr><td><code>label-color</code></td><td>vanilla</td><td>標籤文字顏色。</td></tr>
+      <tr><td><code>label-size</code></td><td>1rem</td><td>標籤字級。</td></tr>
+      <tr><td><code>icon-size</code></td><td>依 tile 計算</td><td>圖示字級，例如 <code>2.5rem</code>。</td></tr>
+      <tr><td><code>bg</code></td><td>background</td><td>元件背景色，也是陰影漸層的終點色。</td></tr>
+    </table>
+    <br>
+    <table class="attrs">
+      <tr><th>&lt;iso-item&gt; 屬性</th><th>說明</th></tr>
+      <tr><td><code>icon</code></td><td>Bootstrap Icons 名稱，寫 <code>film</code> 或 <code>bi-film</code> 都可以。</td></tr>
+      <tr><td><code>label</code></td><td>標籤文字。</td></tr>
+      <tr><td><code>href</code></td><td>網址時連過去；<code>#id</code> 時顯示同一頁的該區域。不寫時點選只會亮起，並可用 link-when 串接。</td></tr>
+      <tr><td><code>target</code></td><td>外部連結的開啟方式，例如 <code>_blank</code>。</td></tr>
+      <tr><td><code>accent</code></td><td>這一塊亮起時的顏色，蓋過 <code>active</code>。</td></tr>
+      <tr><td><code>selected</code></td><td>進場後預設亮起；有 <code>#id</code> 時該區域一開始就顯示。</td></tr>
+    </table>
+  </section>
+</div>
+
+<script src="ui-shelf.js"></script>
+<script src="../lw/link-when.js"></script>
+</body>
+</html>

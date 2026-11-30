@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-subtitle 範例</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: #0C0D0C; color: #C6C7BD; font-family: system-ui, "Noto Sans TC", sans-serif; font-size: 1rem; line-height: 1.7; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 38px 120px 38px; }
+  h1 { color: #5DBAE8; font-size: 1.8rem; margin: 0 0 8px 0; }
+  .lead { color: #86877F; margin: 0 0 18px 0; }
+  .lead b { color: #DBEDD8; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 32px 0; }
+  .toc a { color: #51DBCF; border: 1px solid #2D2D2D; border-radius: 6px; padding: 3px 12px; text-decoration: none; font-size: 0.9rem; }
+  .toc a:hover { border-color: #51DBCF; }
+  .sec { margin: 0 0 38px 0; }
+  .sec h2 { color: #E3D322; font-size: 1.3rem; margin: 0 0 6px 0; border-bottom: 1px solid #2D2D2D; padding: 0 0 8px 0; }
+  .desc { color: #86877F; font-size: 0.95rem; margin: 0 0 12px 0; }
+  .desc b { color: #DBEDD8; }
+  .cmp { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; align-items: start; }
+  iframe.frame { display: block; width: 100%; height: 360px; border: 1px solid #2D2D2D; border-radius: 8px; background: #0C0D0C; }
+  iframe.frame.tall { height: 560px; }
+  pre { background: #2D2D2D; color: #DBEDD8; border-radius: 8px; padding: 16px; margin: 0; font-size: 0.78rem; line-height: 1.6; white-space: pre-wrap; max-height: 560px; overflow: auto; }
+  code { color: #FF91D7; }
+  table.attrs { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  table.attrs th, table.attrs td { border: 1px solid #2D2D2D; padding: 8px 12px; text-align: left; vertical-align: top; }
+  table.attrs th { background: #2D2D2D; color: #DBEDD8; }
+  table.attrs td:first-child { color: #51DBCF; white-space: nowrap; }
+  h3.grp { color: #B484E8; font-size: 1.05rem; margin: 28px 0 8px 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>ui-subtitle 字幕條</h1>
+  <p class="lead">教學用的中英混雜字幕。預設<b>手動</b>一句一句切換，沒有任何動畫；一段播完後再按一次清空，再按接著播下一段。每個範例都在獨立的框架裡；要用鍵盤時，先點一下框架裡的空白處，再按 <b>Ctrl+Alt+數字鍵盤 5</b>。</p>
+  <nav class="toc">
+    <a href="#end-dot">結尾圖示（end-dot）</a>
+    <a href="#manual">手動切換</a>
+    <a href="#trigger">按鈕與 ui-post 觸發</a>
+    <a href="#timed">依時間自動播放</a>
+    <a href="#media">跟著音檔或影片</a>
+    <a href="#inline">顯示在標籤的位置</a>
+    <a href="#over">疊在元素上</a>
+    <a href="#storyboard">搭配 ui-storyboard</a>
+    <a href="#attrs">屬性</a>
+  </nav>
+
+  <section class="sec" id="end-dot">
+    <h2>結尾圖示（end-dot）</h2>
+    <p class="desc">寫了 <code>end-dot="true"</code>，每一段的最後一句結尾會多一個小圖示，提示「再按一次字幕就清空」，錄影時當提詞機用。圖示用 <code>end-dot-icon</code> 指定 Bootstrap Icons 類別，預設 <code>bi-star</code>，顏色預設 yellow。<code>&lt;sub-group&gt;</code> 也可以寫這三個屬性，只改這一段：第二段換成粉紅色的旗子，第三段寫 <code>end-dot="false"</code> 不加圖示。</p>
+    <div class="cmp"><iframe class="frame" data-src="src-end-dot" title="結尾圖示"></iframe><pre data-code="src-end-dot"></pre></div>
+  </section>
+
+  <section class="sec" id="manual">
+    <h2>手動切換</h2>
+    <p class="desc">直接寫在 <code>&lt;ui-subtitle&gt;</code> 底下的兩句自動當成第一段，<code>&lt;sub-group&gt;</code> 是第二段。第二句之後再按一次，字幕清空；再按，開始第二段。字幕可以用 <code>&lt;b&gt;</code>、<code>&lt;u&gt;</code> 與所有色名標籤（例如 <code>&lt;c-calm&gt;</code>）；<code>speaker</code> 會自動配色。框架裡的按鈕用 link-when 的 <code>do="next"</code>、<code>do="prev"</code> 操作字幕。</p>
+    <div class="cmp"><iframe class="frame" data-src="src-manual" title="手動切換"></iframe><pre data-code="src-manual"></pre></div>
+  </section>
+
+  <section class="sec" id="trigger">
+    <h2>按鈕與 ui-post 觸發（link-when）</h2>
+    <p class="desc">按「看提示」播放 <code>#tip</code> 這一段；按 ui-post 的 ▶，播完後自動播放 <code>#after-post</code>。<code>#after-post</code> 播完（最後一句之後再按一次）時，再用 link-when 顯示練習區塊。<code>&lt;sub-group&gt;</code> 不用加 <code>hidden</code>，字幕會立刻出現，不經過淡入。</p>
+    <div class="cmp"><iframe class="frame tall" data-src="src-trigger" title="按鈕與 ui-post 觸發"></iframe><pre data-code="src-trigger"></pre></div>
+  </section>
+
+  <section class="sec" id="timed">
+    <h2>依時間自動播放（next-by="time"）</h2>
+    <p class="desc"><code>at</code> 從這一段開始播放起算。每一句顯示到下一句開始為止，<code>end</code> 讓它提早消失；最後一句沒寫 <code>end</code> 時顯示 3 秒。第二段寫了 <code>stay</code>，最後一句留在畫面上，按「下一句」才清空。播放中按「下一句」會直接跳到下一句。</p>
+    <div class="cmp"><iframe class="frame" data-src="src-timed" title="依時間自動播放"></iframe><pre data-code="src-timed"></pre></div>
+  </section>
+
+  <section class="sec" id="media">
+    <h2>跟著音檔或影片（for）</h2>
+    <p class="desc"><code>for</code> 寫音檔或影片的 id，<code>at</code> 就是它的播放時間。播放、暫停、拖曳進度條，字幕都會跟著換；這種段落不受快捷鍵控制。測試音每一句開頭有一聲短嗶。</p>
+    <div class="cmp"><iframe class="frame" data-src="src-media" title="跟著音檔"></iframe><pre data-code="src-media"></pre></div>
+  </section>
+
+  <section class="sec" id="inline">
+    <h2>顯示在標籤的位置（place="inline"）</h2>
+    <p class="desc">字幕顯示在 <code>&lt;ui-subtitle&gt;</code> 所在的位置並水平置中，會佔版面空間。沒有字幕時保留一行的高度，換句時下方內容不會跳動；句子長到換成兩行時，下方內容才會往下移。</p>
+    <div class="cmp"><iframe class="frame" data-src="src-inline" title="顯示在標籤的位置"></iframe><pre data-code="src-inline"></pre></div>
+  </section>
+
+  <section class="sec" id="over">
+    <h2>疊在元素上（over）</h2>
+    <p class="desc"><code>over</code> 指向一個元素，字幕疊在它的下方中央，像影片字幕。元素捲動或改變大小時，字幕跟著移動；<code>bottom</code> 預設 28px，<code>max-width</code> 以元素寬度計算。</p>
+    <div class="cmp"><iframe class="frame tall" data-src="src-over" title="疊在元素上"></iframe><pre data-code="src-over"></pre></div>
+  </section>
+
+  <section class="sec" id="storyboard">
+    <h2>搭配 ui-storyboard</h2>
+    <p class="desc">分鏡控制台的每一步可以播放某一段字幕，或對字幕下 <code>do="next"</code>。這裡字幕寫了 <code>hotkeys="off"</code>，只聽分鏡控制台的指揮。字幕預設離底部 80px，剛好在分鏡控制列的上方。</p>
+    <div class="cmp"><iframe class="frame" data-src="src-storyboard" title="搭配 ui-storyboard"></iframe><pre data-code="src-storyboard"></pre></div>
+  </section>
+
+  <section class="sec" id="attrs">
+    <h2>屬性</h2>
+    <h3 class="grp">&lt;ui-subtitle&gt;</h3>
+    <table class="attrs">
+      <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+      <tr><td>place</td><td>page</td><td><code>page</code>：固定在視窗下方中央，標籤寫在哪裡都一樣。<code>inline</code>：顯示在標籤所在的位置。</td></tr>
+      <tr><td>over</td><td>不設</td><td>疊在指定元素的下方中央，寫 id 或選擇器；寫了就忽略 <code>place</code>。</td></tr>
+      <tr><td>bottom</td><td>80px（over 為 28px）</td><td>與底邊的距離，只寫數字時單位是 px。</td></tr>
+      <tr><td>font-size</td><td>1rem</td><td>字級，只寫數字時單位是 rem。</td></tr>
+      <tr><td>max-width</td><td>80%</td><td>最大寬度，超過就換行。page 以視窗寬度計算，over 以元素寬度計算，inline 以外層寬度計算。</td></tr>
+      <tr><td>text-color、bg、border-color</td><td>vanilla、base、gray</td><td>文字、底色、外框顏色，色票名稱或色碼。</td></tr>
+      <tr><td>next-by</td><td>key</td><td><code>key</code>：手動切換。<code>time</code>：依 <code>at</code> 自動播放。各段可以用自己的 <code>next-by</code> 覆寫。</td></tr>
+      <tr><td>key-next</td><td>ctrl+alt+num5</td><td>下一句。寫法同 ui-storyboard，<code>num0</code> 到 <code>num9</code> 是數字鍵盤，用 <code>|</code> 寫多組。</td></tr>
+      <tr><td>key-prev</td><td>不設</td><td>上一句。</td></tr>
+      <tr><td>hotkeys</td><td>開</td><td><code>off</code>：關閉快捷鍵。</td></tr>
+      <tr><td>autoplay</td><td>關</td><td>載入後直接開始第一段。</td></tr>
+      <tr><td>end-dot</td><td>關</td><td><code>true</code>：每一段的最後一句結尾加上小圖示，提示再按一次就清空。</td></tr>
+      <tr><td>end-dot-icon</td><td>bi-star</td><td>結尾圖示，Bootstrap Icons 類別，頁面要載入 bootstrap-icons 的 CSS。</td></tr>
+      <tr><td>end-dot-color</td><td>yellow</td><td>結尾圖示的顏色，色票名稱或色碼。</td></tr>
+    </table>
+    <h3 class="grp">&lt;sub-group&gt;</h3>
+    <table class="attrs">
+      <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+      <tr><td>id</td><td>不設</td><td>給 link-when 或 ui-storyboard 指定這一段。</td></tr>
+      <tr><td>next-by</td><td>同 ui-subtitle</td><td><code>key</code> 或 <code>time</code>。</td></tr>
+      <tr><td>for</td><td>不設</td><td>音檔或影片的 id，跟著它的播放進度顯示；這種段落不受快捷鍵控制。</td></tr>
+      <tr><td>stay</td><td>關</td><td>依時間播放時，最後一句留在畫面上，再按一次才清空。</td></tr>
+      <tr><td>end-dot、end-dot-icon、end-dot-color</td><td>同 ui-subtitle</td><td>只改這一段的結尾圖示，例如 <code>end-dot="false"</code> 不加圖示。</td></tr>
+    </table>
+    <h3 class="grp">&lt;sub-line&gt;</h3>
+    <table class="attrs">
+      <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+      <tr><td>at</td><td>不設</td><td>依時間播放時的開始時間：秒數（<code>65</code>、<code>65.5</code>）或 分:秒（<code>1:05</code>）。從這一段開始起算；有 <code>for</code> 時是影片的時間。</td></tr>
+      <tr><td>end</td><td>不設</td><td>提早消失的時間，寫法同 <code>at</code>。</td></tr>
+      <tr><td>speaker</td><td>不設</td><td>說話者，顯示在句子前面，同一個名字自動配同一個顏色。</td></tr>
+      <tr><td>speaker-color</td><td>自動</td><td>指定說話者的顏色。</td></tr>
+    </table>
+    <h3 class="grp">link-when 的 do</h3>
+    <table class="attrs">
+      <tr><th>do</th><th>對 &lt;sub-group&gt;</th><th>對 &lt;ui-subtitle&gt;</th></tr>
+      <tr><td>play</td><td>從頭播放這一段</td><td>從第一段開始</td></tr>
+      <tr><td>next</td><td>下一句；這一段還沒開始時，從頭播放</td><td>下一句，與按快捷鍵相同</td></tr>
+      <tr><td>prev</td><td>上一句</td><td>上一句</td></tr>
+      <tr><td>stop</td><td>清掉這一段的字幕</td><td>清掉字幕</td></tr>
+      <tr><td>reset</td><td>回到這一段還沒播的狀態</td><td>回到最開始</td></tr>
+    </table>
+  </section>
+</div>
+
+<script type="text/plain" id="common-head">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+<style>
+  body{margin:0;background:#0C0D0C;color:#C6C7BD;font-family:system-ui,"Noto Sans TC",sans-serif;font-size:1rem;line-height:1.7}
+  .wrap{padding:28px 28px 120px 28px}
+  .q{color:#DBEDD8;font-size:1.2rem;font-weight:700;margin:0 0 12px 0}
+  .bar{display:flex;gap:10px;margin:0 0 12px 0}
+  .nb{background:#2D2D2D;color:#DBEDD8;border:1px solid #86877F;border-radius:6px;padding:5px 16px;font:inherit;cursor:pointer}
+  .nb:hover{border-color:#51DBCF;color:#51DBCF}
+  .muted{color:#86877F;font-size:.9rem;margin:0 0 12px 0}
+  .card{border:1px solid #2D2D2D;border-radius:8px;padding:18px 20px;background:#161716;max-width:720px;margin:0 0 16px 0}
+  .box{border:2px solid #71CD76;border-radius:8px;padding:10px 18px;color:#DBEDD8;margin:16px 0 0 0;max-width:620px}
+  .row{display:flex;gap:18px}
+  .screen{width:100%;max-width:720px;height:300px;background:#2D2D2D;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#86877F;margin:0 0 12px 0}
+  ui-post{max-width:620px;margin:12px 0 0 0}
+</style>
+</script>
+
+<script type="text/plain" id="src-end-dot">
+<div class="wrap">
+  <p class="q">Part 2 開場錄影</p>
+  <div class="bar">
+    <button id="ed-nx" class="nb" type="button">下一句</button>
+  </div>
+  <p class="muted">也可以先點一下框架，再按 Ctrl+Alt+數字鍵盤 5。</p>
+</div>
+
+<ui-subtitle id="ed" end-dot="true" end-dot-icon="bi-star">
+  <sub-group>
+    <sub-line>大家好，今天練習 Part 2 的 <c-calm>cue card</c-calm>。</sub-line>
+    <sub-line>先花一分鐘寫 <b>notes</b>，再開始講。</sub-line>
+  </sub-group>
+  <sub-group end-dot-icon="bi-flag-fill" end-dot-color="pink">
+    <sub-line>題目是 <u>Describe a place you visited recently</u>。</sub-line>
+    <sub-line>記得用 <c-key>past simple</c-key> 描述經過。</sub-line>
+  </sub-group>
+  <sub-group end-dot="false">
+    <sub-line>這一段沒有結尾圖示。</sub-line>
+  </sub-group>
+</ui-subtitle>
+
+<link-when source="#ed-nx" event="click" target="#ed" do="next" once="false"></link-when>
+
+<script src="../lw/link-when.js"><\/script>
+<script src="ui-subtitle.js"><\/script>
+</script>
+
+<script type="text/plain" id="src-manual">
+<div class="wrap">
+  <p class="q">Describe a place you visited recently.</p>
+  <div class="bar">
+    <button id="pv" class="nb" type="button">上一句</button>
+    <button id="nx" class="nb" type="button">下一句</button>
+  </div>
+  <p class="muted">也可以先點一下框架，再按 Ctrl+Alt+數字鍵盤 5。</p>
+</div>
+
+<ui-subtitle id="sub1">
+  <sub-line speaker="Teacher">這題是 Part 2，先圈出題目的 <c-calm>keywords</c-calm>。</sub-line>
+  <sub-line speaker="Teacher"><b>describe</b> 要講細節，<u>recently</u> 提醒你用 <c-key>past simple</c-key>。</sub-line>
+  <sub-group>
+    <sub-line speaker="Student">I went to <c-yellow>Tainan</c-yellow> last month with my family.</sub-line>
+    <sub-line speaker="Teacher">很好，再補一句 <c-calm>why</c-calm>，說明你為什麼喜歡那裡。</sub-line>
+  </sub-group>
+</ui-subtitle>
+
+<link-when source="#nx" event="click" target="#sub1" do="next" once="false"></link-when>
+<link-when source="#pv" event="click" target="#sub1" do="prev" once="false"></link-when>
+
+<script src="../lw/link-when.js"><\/script>
+<script src="ui-subtitle.js"><\/script>
+</script>
+
+<script type="text/plain" id="src-trigger">
+<div class="wrap">
+  <button id="tip-btn" class="nb" type="button">看提示</button>
+  <ui-post id="post1" author="IELTS Examiner" badge="Part 1" time="2h" autoplay="false">
+    How often do you exercise?
+    <post-item author="Amy" likes="3" low tags="照抄題目:red">I exercise almost every day.</post-item>
+    <post-item author="Ben" likes="1280" best tags="具體運動:green">I go <c-key>jogging</c-key> every day, <c-yellow>rain or shine</c-yellow>.</post-item>
+  </ui-post>
+  <div id="practice" class="box" hidden>換你練習：用 <b>I go ... every ...</b> 回答同一題。</div>
+</div>
+
+<ui-subtitle>
+  <sub-group id="tip">
+    <sub-line>回答時避免照抄題目的 <c-calm>exercise</c-calm>。</sub-line>
+    <sub-line>改說具體的運動，例如 <b>jogging</b>、<b>swimming</b>。</sub-line>
+  </sub-group>
+  <sub-group id="after-post">
+    <sub-line>Ben 用了慣用語 <c-yellow>rain or shine</c-yellow>，所以是最佳回答。</sub-line>
+    <sub-line>Amy 只是把 <u>exercise</u> 照抄一遍，分數就低了。</sub-line>
+  </sub-group>
+</ui-subtitle>
+
+<link-when source="#tip-btn" event="click" target="#tip" do="play" once="false"></link-when>
+<link-when source="#post1" event="done" target="#after-post" do="play" delay="500"></link-when>
+<link-when source="#after-post" event="done" target="#practice" do="show" enter="none"></link-when>
+
+<script src="../lw/link-when.js"><\/script>
+<script src="../post/ui-post.js"><\/script>
+<script src="ui-subtitle.js"><\/script>
+</script>
+
+<script type="text/plain" id="src-timed">
+<div class="wrap">
+  <div class="bar">
+    <button id="t-go" class="nb" type="button">開始</button>
+    <button id="t-nx" class="nb" type="button">下一句</button>
+  </div>
+  <p class="muted">第一段播完 0.8 秒後，自動播放寫了 stay 的第二段。</p>
+</div>
+
+<ui-subtitle id="sub3" next-by="time">
+  <sub-group id="timed">
+    <sub-line at="0">這一段依時間自動播放，按「下一句」可以直接跳過。</sub-line>
+    <sub-line at="2" end="3.5">第二句在 2 秒出現，<c-pink>end</c-pink> 讓它在 3.5 秒提早消失。</sub-line>
+    <sub-line at="5">第三句在 5 秒出現，沒寫 end，<b>3 秒</b>後消失。</sub-line>
+  </sub-group>
+  <sub-group id="timed-stay" stay>
+    <sub-line at="0">這一段寫了 <c-key>stay</c-key>。</sub-line>
+    <sub-line at="2">最後一句會留在畫面上，按「下一句」才清空。</sub-line>
+  </sub-group>
+</ui-subtitle>
+
+<link-when source="#t-go" event="click" target="#timed" do="play" once="false"></link-when>
+<link-when source="#t-nx" event="click" target="#sub3" do="next" once="false"></link-when>
+<link-when source="#timed" event="done" target="#timed-stay" do="play" delay="800"></link-when>
+
+<script src="../lw/link-when.js"><\/script>
+<script src="ui-subtitle.js"><\/script>
+</script>
+
+<script type="text/plain" id="src-media">
+<div class="wrap">
+  <audio id="tone" src="../pl/demo-tone.wav" controls></audio>
+  <p class="muted">按播放，字幕跟著進度出現；拖曳進度條也會跟著換。</p>
+</div>
+
+<ui-subtitle>
+  <sub-group for="tone">
+    <sub-line at="0.5">第一聲嗶：<c-key>First line</c-key>。</sub-line>
+    <sub-line at="3">第二聲嗶：Second line starts at <b>three seconds</b>.</sub-line>
+    <sub-line at="6" end="8">第三聲嗶，<c-pink>end</c-pink> 讓它在 8 秒消失。</sub-line>
+    <sub-line at="9">最後一聲嗶：<u>Last line</u>，3 秒後消失。</sub-line>
+  </sub-group>
+</ui-subtitle>
+
+<script src="ui-subtitle.js"><\/script>
+</script>
+
+<script type="text/plain" id="src-inline">
+<div class="wrap">
+  <div class="card">
+    <p class="q">Do you prefer studying in the morning or at night?</p>
+    <ui-subtitle id="in1" place="inline">
+      <sub-line>先選一邊，再用 <c-calm>because</c-calm> 說原因。</sub-line>
+      <sub-line>用 <b>I'm more of a morning person</b> 開頭，比 <u>I like morning</u> 自然。</sub-line>
+    </ui-subtitle>
+    <p class="muted">這一行在字幕下方。沒有字幕時保留一行的高度，換句時不會跳動。</p>
+  </div>
+  <button id="in-nx" class="nb" type="button">下一句</button>
+</div>
+
+<link-when source="#in-nx" event="click" target="#in1" do="next" once="false"></link-when>
+
+<script src="../lw/link-when.js"><\/script>
+<script src="ui-subtitle.js"><\/script>
+</script>
+
+<script type="text/plain" id="src-over">
+<div class="wrap">
+  <div id="screen" class="screen">模擬影片畫面</div>
+  <button id="ov-nx" class="nb" type="button">下一句</button>
+</div>
+
+<ui-subtitle id="ov1" over="#screen">
+  <sub-line>字幕疊在畫面的下方中央，像影片字幕。</sub-line>
+  <sub-line>捲動框架或改變視窗大小，字幕都會跟著 <c-key>screen</c-key> 移動。</sub-line>
+</ui-subtitle>
+
+<link-when source="#ov-nx" event="click" target="#ov1" do="next" once="false"></link-when>
+
+<script src="../lw/link-when.js"><\/script>
+<script src="ui-subtitle.js"><\/script>
+</script>
+
+<script type="text/plain" id="src-storyboard">
+<div class="wrap">
+  <p class="muted">按控制列的下一步，或先點一下框架再按 Ctrl+F20。</p>
+  <div class="row">
+    <div class="box" id="c1" hidden>Part 1：日常問答</div>
+    <div class="box" id="c2" hidden>Part 2：個人陳述</div>
+  </div>
+</div>
+
+<ui-subtitle hotkeys="off">
+  <sub-group id="sg1">
+    <sub-line>Part 1 是日常問答，每題回答兩到三句就好。</sub-line>
+  </sub-group>
+  <sub-group id="sg2">
+    <sub-line>Part 2 要講滿 <c-key>two minutes</c-key>。</sub-line>
+    <sub-line>開始前有一分鐘，可以先寫 <b>notes</b>。</sub-line>
+  </sub-group>
+</ui-subtitle>
+
+<ui-storyboard controls="always">
+  <story-step label="Part 1">
+    <story-do target="#c1" do="show" enter="none"></story-do>
+    <story-do target="#sg1" do="play"></story-do>
+  </story-step>
+  <story-step label="Part 2">
+    <story-do target="#c2" do="show" enter="none"></story-do>
+    <story-do target="#sg2" do="play"></story-do>
+  </story-step>
+  <story-step label="寫筆記" target="#sg2" do="next"></story-step>
+</ui-storyboard>
+
+<script src="../story/ui-storyboard.js"><\/script>
+<script src="ui-subtitle.js"><\/script>
+</script>
+
+<script>
+(function () {
+  var head = document.getElementById('common-head').textContent;
+  var unesc = function (s) { return s.replace(/<\\\/script/g, '<' + '/script'); };
+  document.querySelectorAll('iframe.frame').forEach(function (f) {
+    var src = document.getElementById(f.dataset.src).textContent.replace(/^\n+/, '').replace(/\s+$/, '');
+    f.srcdoc = '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">' + head + '</head><body>' + unesc(src) + '</body></html>';
+  });
+  document.querySelectorAll('pre[data-code]').forEach(function (p) {
+    p.textContent = unesc(document.getElementById(p.dataset.code).textContent.replace(/^\n+/, '').replace(/\s+$/, ''))
+      .replace(/\n*<script src[^\n]*/g, '').replace(/\s+$/, '');
+  });
+})();
+</script>
+</body>
+</html>

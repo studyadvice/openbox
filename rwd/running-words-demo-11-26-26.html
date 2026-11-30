@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-Hant" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>running-words 示範</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css">
+<style>
+:root { font-size: 16px; }
+body { background: #0C0D0C; color: #C6C7BD; font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; min-width: 988px; }
+.page { padding: 32px 38px 80px 38px; }
+h1 { font-size: 1.8rem; color: #51DBCF; margin: 0 0 8px 0; }
+.sub { color: #A3C4BC; font-size: 1rem; line-height: 1.7; margin: 0 0 16px 0; }
+code { color: #FFA987; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 28px 0; }
+.toc a { color: #DBEDD8; border: 1px solid #86877F; border-radius: 20px; padding: 5px 16px; font-size: 0.9rem; text-decoration: none; }
+.toc a:hover { border-color: #51DBCF; color: #51DBCF; }
+.part { margin: 0 0 56px 0; }
+.part > h2 { font-size: 1.5rem; color: #E3D322; margin: 0 0 6px 0; padding: 0 0 8px 0; border-bottom: 1px solid #2D2D2D; }
+.part > .lead { color: #86877F; font-size: 0.95rem; margin: 0 0 20px 0; line-height: 1.7; }
+.demo { margin: 0 0 32px 0; }
+.demo h3 { font-size: 1.1rem; color: #B484E8; margin: 0 0 6px 0; }
+.demo .desc { color: #86877F; font-size: 0.9rem; margin: 0 0 12px 0; line-height: 1.7; }
+.stage { border: 1px solid #2D2D2D; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.code-box { border: 1px solid #2D2D2D; border-radius: 8px; padding: 16px; margin: 16px 0 0 0; background: #0C0D0C; overflow: auto; }
+.code-box code { font-size: 0.8rem; white-space: pre; color: #A3C4BC; font-family: ui-monospace, monospace; }
+.ref { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.ref th, .ref td { border-bottom: 1px solid #2D2D2D; padding: 8px 12px; text-align: left; vertical-align: top; color: #DBEDD8; }
+.ref th { color: #51DBCF; }
+.alert { margin: 0; }
+.box { background: #2D2D2D; border-radius: 8px; padding: 12px 16px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>running-words 示範</h1>
+  <p class="sub">點陣字體跑馬燈。文字用 Noto Sans TC Black 畫出來，再取樣成 LED 點陣，一格一格往左或往右跑。中文、全形符號、英文數字都用同一套字型，預設 28 行、點 9px、間距 2px。</p>
+  <p class="sub">字型從網路載入，頁面載入完成之後才開始跑；錄影前先等字型到位即可。範例頁一進來每條都在跑，想從頭看請重新整理頁面。</p>
+  <nav class="toc">
+    <a href="#p1">一、基本用法</a>
+    <a href="#p2">二、方向</a>
+    <a href="#p3">三、每個字覆蓋 theme</a>
+    <a href="#p5">四、點、間距、行數與形狀</a>
+    <a href="#pz">五、在指定的字暫停</a>
+    <a href="#p6">六、跑完就停，串接下一步</a>
+    <a href="#p7">七、屬性速查</a>
+  </nav>
+
+  <section class="part" id="p1">
+    <h2>一、基本用法</h2>
+    <p class="lead">標籤內的文字就是跑馬燈的內容，空白與換行會合併成一個空格。預設往左跑、亮點用 <code>energetic</code>，底色深色，沒亮的點用 <code>bg-alternative</code>。</p>
+    <div class="demo">
+      <div class="stage">
+        <running-words>歡迎來到雅思口說課，今天練習 Part 1 的開場一句話。Band 7.0 加油！</running-words>
+      </div>
+      <pre class="code-box"><code>&lt;running-words&gt;
+  歡迎來到雅思口說課，今天練習 Part 1 的開場一句話。Band 7.0 加油！
+&lt;/running-words&gt;
+
+&lt;script src="running-words.js"&gt;&lt;/script&gt;</code></pre>
+    </div>
+  </section>
+
+  <section class="part" id="p2">
+    <h2>二、方向</h2>
+    <p class="lead"><code>direction="left"</code> 是文字往左跑（預設），<code>direction="right"</code> 是文字往右跑。字的方向不會翻轉，只是移動方向不同。</p>
+    <div class="demo">
+      <div class="stage">
+        <running-words direction="left" theme="key">往左跑：How often do you exercise？</running-words>
+        <running-words direction="right" theme="playful">往右跑：Where is your hometown？</running-words>
+      </div>
+      <pre class="code-box"><code>&lt;running-words direction="left" theme="key"&gt;往左跑：……&lt;/running-words&gt;
+&lt;running-words direction="right" theme="playful"&gt;往右跑：……&lt;/running-words&gt;</code></pre>
+    </div>
+  </section>
+
+  <section class="part" id="p3">
+    <h2>三、每個字覆蓋 theme</h2>
+    <p class="lead"><code>theme</code> 決定整條跑馬燈的亮點顏色。用 <code>&lt;rw-span theme="…"&gt;</code> 包起來的字改用另一個顏色，可以包一個字，也可以包一段。顏色都是你的色票名稱，也能寫任何 CSS 顏色。</p>
+    <div class="demo">
+      <div class="stage">
+        <running-words theme="shell">
+          重點是<rw-span theme="pink">橫向練習</rw-span>，
+          <rw-span theme="yellow">字詞</rw-span>、<rw-span theme="blue">文法</rw-span>、<rw-span theme="playful">點子</rw-span>
+          三層素材都適用，記得 <rw-span theme="red">不要</rw-span><rw-span theme="urgent">照抄</rw-span>題目！
+        </running-words>
+      </div>
+      <pre class="code-box"><code>&lt;running-words theme="shell"&gt;
+  重點是&lt;rw-span theme="pink"&gt;橫向練習&lt;/rw-span&gt;，
+  &lt;rw-span theme="yellow"&gt;字詞&lt;/rw-span&gt;、&lt;rw-span theme="blue"&gt;文法&lt;/rw-span&gt;、&lt;rw-span theme="playful"&gt;點子&lt;/rw-span&gt;
+  三層素材都適用，記得 &lt;rw-span theme="red"&gt;不要&lt;/rw-span&gt;&lt;rw-span theme="urgent"&gt;照抄&lt;/rw-span&gt;題目！
+&lt;/running-words&gt;</code></pre>
+    </div>
+  </section>
+
+  <section class="part" id="p5">
+    <h2>四、點、間距、行數與形狀</h2>
+    <p class="lead">所有尺寸都是屬性。<code>dot</code> 是點的直徑，<code>gap</code> 是點與點的間距，<code>rows</code> 是行數，<code>shape</code> 可選 <code>circle</code> 或 <code>square</code>，<code>speed</code> 是每秒跑幾欄。筆畫多的中文，行數不要少於 16。</p>
+    <div class="demo">
+      <h3>大點、疏間距</h3>
+      <div class="stage">
+        <running-words dot="13" gap="3" rows="20" speed="30" theme="violet">大顆的點，間距也寬一點。</running-words>
+      </div>
+      <h3 style="margin-top: 20px;">小點、密間距、方形</h3>
+      <div class="stage">
+        <running-words dot="5" gap="1" rows="28" shape="square" speed="60" theme="green">小方塊的點，看起來像舊式的 LED 看板。</running-words>
+      </div>
+      <h3 style="margin-top: 20px;">固定欄數、自訂底色與暗點</h3>
+      <div class="stage">
+        <running-words cols="72" bg="#2D2D2D" off-color="#0C0D0C" theme="vanilla" loop-delay="1500">固定七十二欄寬，每輪之間停一下。</running-words>
+      </div>
+      <pre class="code-box"><code>&lt;running-words dot="13" gap="3" rows="20" speed="30" theme="violet"&gt;……&lt;/running-words&gt;
+&lt;running-words dot="5" gap="1" rows="28" shape="square" speed="60" theme="green"&gt;……&lt;/running-words&gt;
+&lt;running-words cols="72" bg="#2D2D2D" off-color="#0C0D0C" theme="vanilla"
+               loop-delay="1500"&gt;……&lt;/running-words&gt;</code></pre>
+    </div>
+  </section>
+
+  <section class="part" id="pz">
+    <h2>五、在指定的字暫停</h2>
+    <p class="lead">有兩種寫法。<code>pause-at</code> 寫「第幾個字:毫秒」，多組用逗號分隔；第幾個字依閱讀順序算，標點與空格都算一個字。<code>&lt;rw-span pause="毫秒"&gt;</code> 不必數字數，那段文字的最後一個字出現時就停。字完整出現在畫面上才停，停完再繼續跑，兩個方向都適用，每一輪都會停。</p>
+    <div class="demo">
+      <h3>pause-at：第五個字停一下，第十個字再停一下</h3>
+      <p class="desc">「先看題目，」是前五個字，「再想點子，」是第六到第十個字，所以每個逗號出現時各停一次。</p>
+      <div class="stage">
+        <running-words pause-at="5:1500, 10:1500" theme="key">先看題目，再想點子，最後開口說。</running-words>
+      </div>
+      <h3 style="margin-top: 20px;">rw-span 的 pause：不用數字數</h3>
+      <div class="stage">
+        <running-words theme="shell">
+          先說 <rw-span theme="pink" pause="1500">Part 1</rw-span> 的開場，再說 <rw-span theme="playful" pause="1500">Part 2</rw-span> 的故事。
+        </running-words>
+      </div>
+      <h3 style="margin-top: 20px;">往右跑也一樣：依字出現的先後停住</h3>
+      <p class="desc">往右跑時，句子的最後面先出現，所以「第五個字」要等它完整進到畫面才停。</p>
+      <div class="stage">
+        <running-words direction="right" pause-at="5:1500" theme="violet">先看題目，再想點子，最後開口說。</running-words>
+      </div>
+      <pre class="code-box"><code>&lt;running-words pause-at="5:1500, 10:1500" theme="key"&gt;
+  先看題目，再想點子，最後開口說。
+&lt;/running-words&gt;
+
+&lt;running-words theme="shell"&gt;
+  先說 &lt;rw-span theme="pink" pause="1500"&gt;Part 1&lt;/rw-span&gt; 的開場，
+  再說 &lt;rw-span theme="playful" pause="1500"&gt;Part 2&lt;/rw-span&gt; 的故事。
+&lt;/running-words&gt;
+
+&lt;running-words direction="right" pause-at="5:1500" theme="violet"&gt;……&lt;/running-words&gt;</code></pre>
+    </div>
+  </section>
+
+  <section class="part" id="p6">
+    <h2>六、跑完就停，串接下一步</h2>
+    <p class="lead">寫 <code>loops</code> 指定跑幾輪，跑完就停，並發出 <code>running-words:end</code>。用 <code>link-when</code> 接起來，跑完後用 Bootstrap 的 alert 提示，並顯示下一個區塊，全程不寫 JavaScript。</p>
+    <div class="demo">
+      <div class="stage">
+        <running-words id="rw-main" loops="1" speed="90" theme="energetic">預備，開始口說練習！</running-words>
+        <div id="rw-alert" class="alert alert-success" role="alert" hidden>跑馬燈播完了。</div>
+        <div id="rw-next" class="box" hidden>下一步：用「橫向練習」的方式，把同一個句型換三個考題說一次。</div>
+      </div>
+      <pre class="code-box"><code>&lt;running-words id="rw-main" loops="1" speed="90" theme="energetic"&gt;
+  預備，開始口說練習！
+&lt;/running-words&gt;
+
+&lt;div id="rw-alert" class="alert alert-success" hidden&gt;跑馬燈播完了。&lt;/div&gt;
+&lt;div id="rw-next" hidden&gt;下一步：……&lt;/div&gt;
+
+&lt;link-when source="#rw-main" event="running-words:end"
+           target="#rw-alert" do="show" enter="slide-up"&gt;&lt;/link-when&gt;
+&lt;link-when source="#rw-main" event="running-words:end"
+           target="#rw-next" do="show" enter="slide-up" delay="800"&gt;&lt;/link-when&gt;
+
+&lt;script src="../lw/link-when.js"&gt;&lt;/script&gt;</code></pre>
+      <link-when source="#rw-main" event="running-words:end" target="#rw-alert" do="show" enter="slide-up"></link-when>
+      <link-when source="#rw-main" event="running-words:end" target="#rw-next" do="show" enter="slide-up" delay="800"></link-when>
+    </div>
+  </section>
+
+  <section class="part" id="p7">
+    <h2>七、屬性速查</h2>
+    <table class="ref">
+      <thead><tr><th>屬性</th><th>預設</th><th>說明</th></tr></thead>
+      <tbody>
+        <tr><td><code>text</code></td><td>標籤內文字</td><td>跑馬燈文字；有寫就取代標籤內的內容。</td></tr>
+        <tr><td><code>theme</code></td><td>energetic</td><td>亮點顏色，色票名稱或 CSS 顏色。標籤內用 <code>&lt;rw-span theme&gt;</code> 可覆蓋個別文字。</td></tr>
+        <tr><td><code>direction</code></td><td>left</td><td><code>left</code> 往左跑，<code>right</code> 往右跑；也接受 <code>rtl</code>、<code>ltr</code>。</td></tr>
+        <tr><td><code>rows</code></td><td>28</td><td>點陣行數，範圍 7 到 60。</td></tr>
+        <tr><td><code>dot</code>、<code>gap</code></td><td>9、2</td><td>點的直徑與點間距（px）。</td></tr>
+        <tr><td><code>speed</code></td><td>36</td><td>每秒跑幾欄。</td></tr>
+        <tr><td><code>cols</code></td><td>自動</td><td>可見欄數；不寫就依容器寬度自動算。</td></tr>
+        <tr><td><code>bg</code>、<code>off-color</code></td><td>background、bg-alternative</td><td>底色與沒亮的點的顏色。</td></tr>
+        <tr><td><code>shape</code></td><td>circle</td><td><code>circle</code> 或 <code>square</code>。</td></tr>
+        <tr><td><code>padding</code>、<code>radius</code></td><td>12、8</td><td>四周內距與外框圓角（px）。</td></tr>
+        <tr><td><code>fit</code></td><td>0.9</td><td>字高佔行數的比例。</td></tr>
+        <tr><td><code>tracking</code></td><td>1</td><td>字與字之間多留幾欄。</td></tr>
+        <tr><td><code>threshold</code></td><td>0.5</td><td>一格被字蓋住多少比例才算亮，數字越小字越粗。</td></tr>
+        <tr><td><code>shift</code></td><td>0</td><td>字整體上下移幾行，正數往下。</td></tr>
+        <tr><td><code>pause-at</code></td><td>無</td><td>在指定的字停住，寫「第幾個字:毫秒」，多組用逗號分隔，例如 <code>5:1500, 10:1000</code>。標點與空格都算一個字。</td></tr>
+        <tr><td><code>rw-span</code> 的 <code>pause</code></td><td>無</td><td>這段文字的最後一個字完整出現時停住（毫秒）。</td></tr>
+        <tr><td><code>loops</code>、<code>loop-delay</code></td><td>0、0</td><td>跑幾輪就停（0 是一直跑），與每輪之間停多久（ms）。</td></tr>
+        <tr><td><code>autoplay</code></td><td>開</td><td><code>false</code>：載入後不自動開始，要呼叫 <code>play()</code>。</td></tr>
+        <tr><td><code>font</code>、<code>weight</code></td><td>Noto Sans TC、900</td><td>字型名稱與字重。</td></tr>
+        <tr><td><code>font-url</code></td><td>Google Fonts</td><td>載入字型的樣式表網址；寫 <code>none</code> 表示不載入，直接用系統字型。</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<script src="../lw/link-when.js"></script>
+<script src="running-words.js"></script>
+</body>
+</html>

@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-cards 範例</title>
+<style>
+  :root {
+    --bg: #0C0D0C; --shell: #C6C7BD; --vanilla: #DBEDD8; --yellow: #E3D322; --blue: #5DBAE8;
+    --gray: #86877F; --line: #3B2A20;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { background: var(--bg); color: var(--shell); }
+  body { font-family: "微軟正黑體", "Inter", sans-serif; font-size: 1rem; line-height: 1.7; margin: 0; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 40px 80px 40px; }
+  h1 { color: var(--vanilla); font-size: 2rem; font-weight: 700; margin: 0 0 8px 0; }
+  .lead-note { color: var(--gray); margin: 0 0 24px 0; }
+  .lead-note a { color: var(--blue); text-decoration: none; }
+  .lead-note a:hover { text-decoration: underline; }
+  .lead-note b { color: var(--yellow); }
+  .version { color: var(--blue); font-size: 1.25rem; font-weight: 700; margin: 32px 0 12px 0; }
+  .frame { display: block; width: 100%; height: 480px; border: 1px solid var(--line); border-radius: 8px; background: #FFFFFF; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>ui-cards</h1>
+  <p class="lead-note">本檔合併 8 組範例，越新的放越上面。每個版本維持原本的畫面與程式碼，放在各自獨立的區塊，所以樣式與腳本不會互相影響。<br>
+  <b>直排標題</b>：<a href="#v-vertical">ui-cards 直排標題 vertical 與標題顏色 label-color</a><br>
+  <b>寫在卡片裡</b>：<a href="#v-inline">card-detail 與 card-back：細節與背面直接寫在卡片裡</a><br>
+  <b>卡片相框</b>：<a href="#v-frame">ui-cards 卡片相框 frame</a><br>
+  <b>跨欄與跨列</b>：<a href="#v-span-row">ui-cards 跨欄 span-col 與跨列 span-row</a><br>
+  <b>標籤樣式與翻面角標</b>：<a href="#v-tag-badge">ui-cards 標籤樣式與翻面卡片角標</a><br>
+  <b>11-21-26</b>：<a href="#v-11-21-26">ui-cards 文字支援 mark-fx 標記效果</a><br>
+  <b>11-16-26</b>：<a href="#v-11-16-26">ui-cards：卡片蓋章 stamp（11-16-26）</a><br>
+  <b>11-11-26</b>：<a href="#v-11-11-26">ui-cards 範例：翻面牌組 flip-deck</a></p>
+
+  <section class="ver" id="v-vertical">
+    <h2 class="version">ui-cards 直排標題 vertical 與標題顏色 label-color</h2>
+    <iframe class="frame" id="f-vertical" data-src="src-vertical" title="ui-cards 直排標題" scrolling="no"></iframe>
+  </section>
+  <section class="ver" id="v-inline">
+    <h2 class="version">card-detail 與 card-back：細節與背面直接寫在卡片裡</h2>
+    <iframe class="frame" id="f-inline" data-src="src-inline" title="ui-cards card-detail 與 card-back" scrolling="no"></iframe>
+  </section>
+  <section class="ver" id="v-frame">
+    <h2 class="version">ui-cards 卡片相框 frame</h2>
+    <iframe class="frame" id="f-frame" data-src="src-frame" title="ui-cards 卡片相框" scrolling="no"></iframe>
+  </section>
+  <section class="ver" id="v-span-row">
+    <h2 class="version">ui-cards 跨欄 span-col 與跨列 span-row</h2>
+    <iframe class="frame" id="f-span-row" data-src="src-span-row" title="ui-cards 跨欄與跨列" scrolling="no"></iframe>
+  </section>
+  <section class="ver" id="v-tag-badge">
+    <h2 class="version">ui-cards 標籤樣式與翻面卡片角標</h2>
+    <iframe class="frame" id="f-tag-badge" data-src="src-tag-badge" title="ui-cards 標籤樣式與翻面卡片角標" scrolling="no"></iframe>
+  </section>
+  <section class="ver" id="v-11-21-26">
+    <h2 class="version">11-21-26：ui-cards 文字支援 mark-fx 標記效果</h2>
+    <iframe class="frame" id="f-11-21-26" data-src="src-11-21-26" title="ui-cards 11-21-26" scrolling="no"></iframe>
+  </section>
+  <section class="ver" id="v-11-16-26">
+    <h2 class="version">11-16-26：ui-cards：卡片蓋章 stamp（11-16-26）</h2>
+    <iframe class="frame" id="f-11-16-26" data-src="src-11-16-26" title="ui-cards 11-16-26" scrolling="no"></iframe>
+  </section>
+  <section class="ver" id="v-11-11-26">
+    <h2 class="version">11-11-26：ui-cards 範例：翻面牌組 flip-deck</h2>
+    <iframe class="frame" id="f-11-11-26" data-src="src-11-11-26" title="ui-cards 11-11-26" scrolling="no"></iframe>
+  </section>
+</div>
+
+<script type="text/plain" id="src-vertical">
+<!doctype html>
+<html lang="zh-Hant" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-cards 直排標題</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  body{background:#0C0D0C;color:#C6C7BD;font-size:1rem;font-family:system-ui,"Noto Sans TC",sans-serif}
+  .page{max-width:1680px;margin:0 auto;padding:32px 38px}
+  h1{color:#5DBAE8;font-size:1.6rem;margin:0 0 8px 0}
+  h2{color:#B484E8;font-size:1.2rem;margin:28px 0 12px 0}
+  p.d{color:#86877F;margin:0 0 12px 0}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+  pre{background:#2D2D2D;color:#DBEDD8;border:1px solid #86877F;border-radius:8px;padding:16px;font-size:.8rem;margin:0;white-space:pre-wrap}
+  code{color:#FF91D7}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th,td{border:1px solid #2D2D2D;padding:8px 12px;text-align:left;vertical-align:top}
+  th{background:#2D2D2D;color:#DBEDD8}
+  .blank{border:1px dashed #EF6661;border-radius:8px;padding:12px;min-height:120px}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>直排標題與標題顏色</h1>
+<p class="d">直排標題適合字數不多、要吸引注意的卡片。<code>vertical="5"</code> 表示標題直排、最多 5 個字；只寫 <code>vertical</code> 不限字數。違反直排規則時整組卡片不顯示，主控台會印出紅字錯誤。</p>
+
+<h2>1. vertical：左側與右側的直排標題</h2>
+<div class="cmp">
+  <div>
+<ui-cards cols="3" label-color="yellow">
+  <card-item label="重點提醒" vertical="5" note="考前必看" tags="口說,寫作|pink">
+    每一題先寫出結論，再補兩個理由。
+  </card-item>
+  <card-item label="口說第2題" vertical="6" icon="mic" vertical-side="right" color="key">
+    準備 1 分鐘，作答 2 分鐘。
+  </card-item>
+  <card-item label="必背" vertical="3" card-style="filled" color="pink" footer="共 28 句">
+    把常用句型背到能脫口而出。
+  </card-item>
+</ui-cards>
+  </div>
+  <div><pre>&lt;ui-cards cols="3" label-color="yellow"&gt;
+  &lt;card-item label="重點提醒" vertical="5" note="考前必看" tags="口說,寫作|pink"&gt;
+    每一題先寫出結論，再補兩個理由。
+  &lt;/card-item&gt;
+  &lt;card-item label="口說第2題" vertical="6" icon="mic" vertical-side="right" color="key"&gt;
+    準備 1 分鐘，作答 2 分鐘。
+  &lt;/card-item&gt;
+  &lt;card-item label="必背" vertical="3" card-style="filled" color="pink" footer="共 28 句"&gt;
+    把常用句型背到能脫口而出。
+  &lt;/card-item&gt;
+&lt;/ui-cards&gt;</pre></div>
+</div>
+
+<h2>2. label-color：標題顏色和外框分開設定</h2>
+<p class="d">原本標題顏色跟著 <code>color</code>（外框色）。現在可以用 <code>label-color</code> 單獨指定，寫在 <code>&lt;ui-cards&gt;</code> 是整組預設，寫在 <code>&lt;card-item&gt;</code> 只改這一張。整組的設定不套用在實心卡片，實心卡片要換標題顏色，寫在那張卡片上。沒寫時維持原本的行為。</p>
+<div class="cmp">
+  <div>
+<ui-cards cols="3" color="gray">
+  <card-item label="外框灰、標題預設">標題跟著外框色。</card-item>
+  <card-item label="外框灰、標題黃" label-color="yellow">只改標題顏色。</card-item>
+  <card-item label="實心卡片" card-style="filled" color="blue" label-color="#0C0D0C">實心卡片也能指定標題顏色。</card-item>
+</ui-cards>
+  </div>
+  <div><pre>&lt;ui-cards cols="3" color="gray"&gt;
+  &lt;card-item label="外框灰、標題預設"&gt;標題跟著外框色。&lt;/card-item&gt;
+  &lt;card-item label="外框灰、標題黃" label-color="yellow"&gt;只改標題顏色。&lt;/card-item&gt;
+  &lt;card-item label="實心卡片" card-style="filled" color="blue" label-color="#0C0D0C"&gt;...&lt;/card-item&gt;
+&lt;/ui-cards&gt;</pre></div>
+</div>
+
+<h2>3. 違反規則：整組卡片不顯示</h2>
+<p class="d">下面這組卡片的第二張同時寫了 <code>vertical</code> 和 <code>meta</code>，所以整組空白。打開主控台可以看到紅字錯誤。</p>
+<div class="cmp">
+  <div class="blank">
+<ui-cards cols="2">
+  <card-item label="正常">這張沒有問題。</card-item>
+  <card-item label="衝突" vertical="3" meta="來源">vertical 不能和 meta 同時使用。</card-item>
+</ui-cards>
+  </div>
+  <div><pre>&lt;ui-cards cols="2"&gt;
+  &lt;card-item label="正常"&gt;這張沒有問題。&lt;/card-item&gt;
+  &lt;card-item label="衝突" vertical="3" meta="來源"&gt;...&lt;/card-item&gt;
+&lt;/ui-cards&gt;
+
+主控台：
+[ui-cards] 直排錯誤：&lt;card-item label="衝突"&gt; 不能和 meta 同時使用（meta 需要橫排的標題列）。整組卡片不顯示。</pre></div>
+</div>
+
+<h2>4. 直排規則</h2>
+<table>
+  <tr><th>情況</th><th>結果</th></tr>
+  <tr><td>有 vertical 但沒有 label</td><td>整組不顯示</td></tr>
+  <tr><td>vertical 的值不是正整數</td><td>整組不顯示</td></tr>
+  <tr><td>標題字數超過 vertical 的數字</td><td>整組不顯示</td></tr>
+  <tr><td>標題有連續 3 個以上英文字母，或連續 4 位以上數字</td><td>整組不顯示</td></tr>
+  <tr><td>vertical-side 不是 left 或 right</td><td>整組不顯示</td></tr>
+  <tr><td>同時有 media-position="left" 或 "inline"（自己寫或從 ui-cards 繼承）</td><td>整組不顯示</td></tr>
+  <tr><td>同時有 meta</td><td>整組不顯示</td></tr>
+  <tr><td>同時有 note、tags、badge、footer、icon、image</td><td>允許，橫排放在內文區</td></tr>
+  <tr><td>翻面卡片、span-col、span-row、frame</td><td>允許，只有正面標題直排</td></tr>
+</table>
+<p class="d">字數：每個中文字與全形標點算 1 個字；連續 1 到 3 位數字算 1 個字（縮在一格裡橫擺）；空白不算。例如「口說第2題」是口、說、第、2、題，共 5 個字；「Part 2」有連續 4 個英文字母，不能直排。</p>
+</div>
+<script src="ui-cards.js"><\/script>
+</body>
+</html>
+
+</script>
+
+<script type="text/plain" id="src-inline">
+<!doctype html>
+<html lang="zh-Hant" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-cards card-detail 與 card-back</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  body{background:#0C0D0C;color:#C6C7BD;font-size:1rem;font-family:system-ui,"Noto Sans TC",sans-serif}
+  .page{max-width:1680px;margin:0 auto;padding:32px 40px}
+  h1{color:#5DBAE8;font-size:1.6rem;margin:0 0 8px 0}
+  h2{color:#B484E8;font-size:1.2rem;margin:32px 0 12px 0}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  pre{background:#2D2D2D;color:#DBEDD8;border:1px solid #86877F;border-radius:8px;padding:16px;font-size:.8rem;margin:0;white-space:pre-wrap}
+  code{color:#FF91D7}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>card-detail 與 card-back</h1>
+<p>點卡片顯示的細節、翻面後的背面，都直接寫在 <code>&lt;card-item&gt;</code> 裡，不必再另外寫 <code>&lt;template id&gt;</code>，也不必把 HTML 塞進屬性的引號裡。</p>
+
+<h2>1. 細節寫在卡片裡：&lt;card-detail&gt;</h2>
+<div class="cmp">
+  <div>
+<ui-cards cols="3" panel-title="{label}" active-detail="d-mitigate" toggle accent="key">
+  <card-item icon="shield-check" label="mitigate" note="v. 減輕、緩和">
+    <card-detail id="d-mitigate" theme="tint">
+      <p><b>搭配：</b>mitigate the impact of, mitigate the risk</p>
+      <p>Planting trees can mitigate the impact of urban heat.</p>
+    </card-detail>
+  </card-item>
+  <card-item icon="fire" label="exacerbate" note="v. 使惡化">
+    <card-detail>
+      <p><b>搭配：</b>exacerbate the problem, exacerbate tensions</p>
+      <p>Cutting bus routes would only exacerbate the problem.</p>
+    </card-detail>
+  </card-item>
+  <card-item icon="sign-stop" label="hinder" note="v. 阻礙">
+    <card-detail source="shared-note"></card-detail>
+  </card-item>
+</ui-cards>
+<template id="shared-note"><p>多張卡片要共用同一份細節時，用 <code>source</code> 指向頁面上的 template。</p></template>
+  </div>
+<pre>&lt;ui-cards cols="3" panel-title="{label}" active-detail="d-mitigate" toggle&gt;
+  &lt;card-item icon="shield-check" label="mitigate" note="v. 減輕、緩和"&gt;
+    &lt;card-detail id="d-mitigate" theme="tint"&gt;
+      &lt;p&gt;&lt;b&gt;搭配：&lt;/b&gt;mitigate the impact of ...&lt;/p&gt;
+    &lt;/card-detail&gt;
+  &lt;/card-item&gt;
+  &lt;card-item icon="fire" label="exacerbate" note="v. 使惡化"&gt;
+    &lt;card-detail&gt;...&lt;/card-detail&gt;
+  &lt;/card-item&gt;
+  &lt;card-item icon="sign-stop" label="hinder" note="v. 阻礙"&gt;
+    &lt;card-detail source="shared-note"&gt;&lt;/card-detail&gt;
+  &lt;/card-item&gt;
+&lt;/ui-cards&gt;</pre>
+</div>
+
+<h2>2. 背面寫在卡片裡：&lt;card-back&gt;</h2>
+<div class="cmp">
+  <div>
+<ui-cards cols="3" flip-toggle flip-color="green">
+  <card-item label="mitigate" note="點卡片看意思">
+    <card-back><b>減輕、緩和</b><br>mitigate the impact of</card-back>
+  </card-item>
+  <card-item label="pervasive" note="點卡片看意思" back-badge="例句">
+    <card-back>
+      <p class="mb-1"><b>普遍的</b></p>
+      <p class="mb-0">Smartphones have become pervasive in daily life.</p>
+    </card-back>
+  </card-item>
+  <card-item label="resilient" note="三秒後自動翻回" auto-flip="3000" flip-toggle="false">
+    <card-back><b>有韌性的</b><br>bounce back quickly</card-back>
+  </card-item>
+</ui-cards>
+  </div>
+<pre>&lt;ui-cards cols="3" flip-toggle flip-color="green"&gt;
+  &lt;card-item label="mitigate" note="點卡片看意思"&gt;
+    &lt;card-back&gt;&lt;b&gt;減輕、緩和&lt;/b&gt;&lt;br&gt;mitigate the impact of&lt;/card-back&gt;
+  &lt;/card-item&gt;
+  &lt;card-item label="pervasive" back-badge="例句"&gt;
+    &lt;card-back&gt;
+      &lt;p&gt;&lt;b&gt;普遍的&lt;/b&gt;&lt;/p&gt;
+      &lt;p&gt;Smartphones have become pervasive in daily life.&lt;/p&gt;
+    &lt;/card-back&gt;
+  &lt;/card-item&gt;
+  &lt;card-item label="resilient" auto-flip="3000" flip-toggle="false"&gt;
+    &lt;card-back&gt;...&lt;/card-back&gt;
+  &lt;/card-item&gt;
+&lt;/ui-cards&gt;</pre>
+</div>
+
+<h2>3. 修改前後對照</h2>
+<div class="cmp">
+<pre>修改前：細節要另外寫 template，背面要把 HTML 塞進屬性
+&lt;card-item label="mitigate" detail="d-mitigate"&gt;&lt;/card-item&gt;
+&lt;card-item label="mitigate" back="&lt;b&gt;減輕、緩和&lt;/b&gt;&lt;br&gt;mitigate the impact of"&gt;&lt;/card-item&gt;
+...
+&lt;template id="d-mitigate"&gt;&lt;p&gt;...&lt;/p&gt;&lt;/template&gt;</pre>
+<pre>修改後：都寫在卡片裡（舊的 detail、back、back-source 屬性已移除）
+&lt;card-item label="mitigate"&gt;
+  &lt;card-detail&gt;&lt;p&gt;...&lt;/p&gt;&lt;/card-detail&gt;
+&lt;/card-item&gt;
+&lt;card-item label="mitigate"&gt;
+  &lt;card-back&gt;&lt;b&gt;減輕、緩和&lt;/b&gt;&lt;br&gt;mitigate the impact of&lt;/card-back&gt;
+&lt;/card-item&gt;</pre>
+</div>
+</div>
+<script src="ui-cards.js"><\/script>
+</body>
+</html>
+
+</script>
+
+<script type="text/plain" id="src-frame">
+<!doctype html>
+<html lang="zh-Hant" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-cards 卡片相框 frame</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  body{background:#0C0D0C;color:#C6C7BD;font-size:1rem;font-family:system-ui,"Noto Sans TC",sans-serif}
+  .page{max-width:1680px;margin:0 auto;padding:32px 40px}
+  h1{color:#5DBAE8;font-size:1.6rem;margin:0 0 8px 0}
+  h2{color:#B484E8;font-size:1.2rem;margin:32px 0 12px 0}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  pre{background:#2D2D2D;color:#DBEDD8;border:1px solid #86877F;border-radius:8px;padding:16px;font-size:.8rem;margin:0;white-space:pre-wrap}
+  code{color:#FF91D7}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>卡片相框 frame</h1>
+<p>相框只用在沒有跨欄、跨列的卡片。卡片會往內縮一個框寬，1px 外框線保留在最外面。</p>
+
+<h2>1. 六種相框</h2>
+<p><code>map</code> 是兩色交替的色段加反色圓點，段數依邊長自動計算，四邊對稱。紋理類的空隙露出卡片底色，可用 <code>frame-color-2</code> 指定。</p>
+<div class="cmp">
+  <div>
+<ui-cards cols="3" card-height="170">
+  <card-item frame="map" label="map" note="地圖框" color="shell"></card-item>
+  <card-item frame="hatch" label="hatch" note="45 度斜線" color="yellow"></card-item>
+  <card-item frame="cross" label="cross" note="交叉斜線" color="blue"></card-item>
+  <card-item frame="dots" label="dots" note="圓點" color="green"></card-item>
+  <card-item frame="checker" label="checker" note="棋盤格" color="violet"></card-item>
+  <card-item frame="icons" label="icons" note="預設實心愛心" color="pink"></card-item>
+</ui-cards>
+  </div>
+  <div><pre>&lt;ui-cards cols="3" card-height="170"&gt;
+  &lt;card-item frame="map" label="map" color="shell"&gt;&lt;/card-item&gt;
+  &lt;card-item frame="hatch" label="hatch" color="yellow"&gt;&lt;/card-item&gt;
+  &lt;card-item frame="cross" label="cross" color="blue"&gt;&lt;/card-item&gt;
+  &lt;card-item frame="dots" label="dots" color="green"&gt;&lt;/card-item&gt;
+  &lt;card-item frame="checker" label="checker" color="violet"&gt;&lt;/card-item&gt;
+  &lt;!-- 沒寫 frame-icon 時用實心愛心 --&gt;
+  &lt;card-item frame="icons" label="icons" color="pink"&gt;&lt;/card-item&gt;
+&lt;/ui-cards&gt;</pre></div>
+</div>
+
+<h2>2. 雙色與自訂：frame-color、frame-color-2、frame-width、frame-icon</h2>
+<p><code>icons</code> 的 <code>frame-color-2</code> 是交替的第二色；<code>frame-icon</code> 寫兩個以上時圖示也會輪流。紋理類和 <code>map</code> 的 <code>frame-color-2</code> 是底色。</p>
+<div class="cmp">
+  <div>
+<ui-cards cols="3" card-height="170">
+  <card-item frame="icons" frame-color="pink" frame-color-2="red" label="愛心雙色" note="frame-color-2 交替"></card-item>
+  <card-item frame="icons" frame-icon="star-fill,heart-fill" frame-color="yellow" frame-color-2="pink" frame-width="16" label="星星與愛心" note="圖示與顏色一起輪流"></card-item>
+  <card-item frame="icons" frame-icon="flower1" frame-color="green" frame-color-2="key" frame-spacing="24" label="花朵" note="frame-spacing 拉開間距"></card-item>
+  <card-item frame="map" frame-color="red" frame-color-2="vanilla" label="紅白地圖框" note="自訂兩色"></card-item>
+  <card-item frame="hatch" frame-color="urgent" frame-color-2="bg-alternative" frame-width="8" label="窄斜線" note="frame-width 8，加底色"></card-item>
+  <card-item frame="checker" frame-color="shell" frame-color-2="bg-alternative" frame-width="16" label="寬棋盤" note="frame-width 16"></card-item>
+</ui-cards>
+  </div>
+  <div><pre>&lt;card-item frame="icons" frame-color="pink" frame-color-2="red"
+           label="愛心雙色"&gt;&lt;/card-item&gt;
+
+&lt;card-item frame="icons" frame-icon="star-fill,heart-fill"
+           frame-color="yellow" frame-color-2="pink" frame-width="16"
+           label="星星與愛心"&gt;&lt;/card-item&gt;
+
+&lt;card-item frame="icons" frame-icon="flower1" frame-spacing="24"
+           frame-color="green" frame-color-2="key" label="花朵"&gt;&lt;/card-item&gt;
+
+&lt;card-item frame="map" frame-color="red" frame-color-2="vanilla"
+           label="紅白地圖框"&gt;&lt;/card-item&gt;
+
+&lt;card-item frame="hatch" frame-color="urgent"
+           frame-color-2="bg-alternative" frame-width="8"
+           label="窄斜線"&gt;&lt;/card-item&gt;</pre></div>
+</div>
+
+<h2>3. 整組相框，搭配實心、角標、圖片與翻面</h2>
+<p><code>frame</code> 寫在 <code>ui-cards</code> 上是整組預設，卡片可寫 <code>frame="none"</code> 例外。跨欄的卡片自動略過相框。實心卡片的相框改用對比色。</p>
+<div class="cmp">
+  <div>
+<ui-cards cols="3" frame="map" flip-toggle>
+  <card-item label="mitigate" note="點卡片翻面" badge="單字" badge-color="blue" back-badge="答案" back-badge-color="green"><card-back>減輕、緩和</card-back></card-item>
+  <card-item label="實心卡片" note="相框自動取對比色" card-style="filled" color="yellow"></card-item>
+  <card-item label="雪梨" note="上方圖片" image="https://picsum.photos/seed/sydney/600/400"></card-item>
+  <card-item span-col="2" label="跨兩欄" note="自動略過相框"></card-item>
+  <card-item frame="none" label="frame=&quot;none&quot;" note="這張不加"></card-item>
+</ui-cards>
+  </div>
+  <div><pre>&lt;ui-cards cols="3" frame="map" flip-toggle&gt;
+  &lt;card-item label="mitigate" badge="單字" back-badge="答案"&gt;&lt;card-back&gt;減輕、緩和&lt;/card-back&gt;&lt;/card-item&gt;
+  &lt;card-item label="實心卡片" card-style="filled"
+             color="yellow"&gt;&lt;/card-item&gt;
+  &lt;card-item label="雪梨" image="sydney.jpg"&gt;&lt;/card-item&gt;
+  &lt;!-- 跨欄的卡片自動略過相框 --&gt;
+  &lt;card-item span-col="2" label="跨兩欄"&gt;&lt;/card-item&gt;
+  &lt;card-item frame="none" label="這張不加"&gt;&lt;/card-item&gt;
+&lt;/ui-cards&gt;</pre></div>
+</div>
+</div>
+<script src="ui-cards.js"><\/script>
+</body>
+</html>
+
+</script>
+<script type="text/plain" id="src-span-row">
+<!doctype html>
+<html lang="zh-Hant" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-cards 跨欄 span-col 與跨列 span-row</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  body{background:#0C0D0C;color:#C6C7BD;font-size:1rem;font-family:system-ui,"Noto Sans TC",sans-serif}
+  .page{max-width:1680px;margin:0 auto;padding:32px 40px}
+  h1{color:#5DBAE8;font-size:1.6rem;margin:0 0 8px 0}
+  h2{color:#B484E8;font-size:1.2rem;margin:32px 0 12px 0}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  .cmp-3{grid-template-columns:1fr 1fr 1fr}
+  .sub{color:#E3D322;font-size:1rem;font-weight:700;margin:0 0 8px 0}
+  pre{background:#2D2D2D;color:#DBEDD8;border:1px solid #86877F;border-radius:8px;padding:16px;font-size:.8rem;margin:0;white-space:pre-wrap}
+  code{color:#FF91D7}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>跨欄 span-col 與跨列 span-row</h1>
+<p>原本的 <code>span</code> 改名為 <code>span-col</code>，新增 <code>span-row</code> 讓卡片往下跨列。舊寫法 <code>span</code> 仍然有效，主控台會提示改名。</p>
+
+<h2>1. Bento 版面：span-col、span-row 搭配 row-height</h2>
+<p><code>row-height</code> 設定每列的最小高度，跨列卡片的高度就是固定的倍數。同一列的小卡片會自動拉高對齊。</p>
+<div class="cmp">
+  <div>
+<ui-cards cols="4" row-height="120">
+  <card-item span-col="2" span-row="2" label="本週主題：Part 2 敘事" note="從一個語塊出發，撐滿兩分鐘" icon="mic" color="pink" tags="Part 2,語塊"></card-item>
+  <card-item label="語塊練習" icon="puzzle" color="green"></card-item>
+  <card-item span-row="2" label="今日單字" note="mitigate、resilient、viable" icon="book" color="yellow"></card-item>
+  <card-item label="計時錄音" icon="stopwatch" color="blue"></card-item>
+  <card-item span-col="4" label="本週回顧" note="三次錄音平均 1 分 48 秒" icon="graph-up" color="key"></card-item>
+</ui-cards>
+  </div>
+  <div><pre>&lt;ui-cards cols="4" row-height="120"&gt;
+  &lt;card-item span-col="2" span-row="2" label="本週主題：Part 2 敘事"
+             icon="mic" color="pink"&gt;&lt;/card-item&gt;
+  &lt;card-item label="語塊練習" icon="puzzle"&gt;&lt;/card-item&gt;
+  &lt;card-item span-row="2" label="今日單字"
+             icon="book" color="yellow"&gt;&lt;/card-item&gt;
+  &lt;card-item label="計時錄音" icon="stopwatch"&gt;&lt;/card-item&gt;
+  &lt;card-item span-col="4" label="本週回顧"
+             icon="graph-up" color="key"&gt;&lt;/card-item&gt;
+&lt;/ui-cards&gt;</pre></div>
+</div>
+
+<h2>2. dense：補空格</h2>
+<p>同一組卡片，左邊維持 HTML 順序，右邊加上 <code>dense</code>，第 4 張小卡會往前補進第一列的空格。</p>
+<div class="cmp">
+  <div><p class="sub">不加 dense</p>
+<ui-cards cols="3" row-height="90">
+  <card-item label="1" color="blue"></card-item>
+  <card-item span-col="2" span-row="2" label="2（2 × 2）" color="pink"></card-item>
+  <card-item span-col="3" label="3（跨 3 欄）" color="green"></card-item>
+  <card-item label="4" color="yellow"></card-item>
+  <card-item label="5" color="violet"></card-item>
+</ui-cards>
+  </div>
+  <div><p class="sub">加上 dense</p>
+<ui-cards cols="3" row-height="90" dense>
+  <card-item label="1" color="blue"></card-item>
+  <card-item span-col="2" span-row="2" label="2（2 × 2）" color="pink"></card-item>
+  <card-item span-col="3" label="3（跨 3 欄）" color="green"></card-item>
+  <card-item label="4" color="yellow"></card-item>
+  <card-item label="5" color="violet"></card-item>
+</ui-cards>
+  </div>
+</div>
+<pre style="margin-top:16px">&lt;ui-cards cols="3" row-height="90" dense&gt;
+  &lt;card-item label="1"&gt;&lt;/card-item&gt;
+  &lt;card-item span-col="2" span-row="2" label="2（2 × 2）"&gt;&lt;/card-item&gt;
+  &lt;card-item span-col="3" label="3（跨 3 欄）"&gt;&lt;/card-item&gt;
+  &lt;card-item label="4"&gt;&lt;/card-item&gt;
+  &lt;card-item label="5"&gt;&lt;/card-item&gt;
+&lt;/ui-cards&gt;</pre>
+
+<h2>3. 直式圖片卡：跨列時圖片自動拉長</h2>
+<p>圖片在上方的卡片跨兩列以上時，多出來的高度給圖片，文字區維持原本高度。</p>
+<div class="cmp">
+  <div>
+<ui-cards cols="3" row-height="150" media-height="120">
+  <card-item span-row="2" label="倫敦" note="直式主圖" image="https://picsum.photos/seed/london/600/900" color="salmon"></card-item>
+  <card-item label="雪梨" note="一般卡片" image="https://picsum.photos/seed/sydney/600/400"></card-item>
+  <card-item label="多倫多" note="一般卡片" image="https://picsum.photos/seed/toronto/600/400"></card-item>
+  <card-item span-col="2" label="墨爾本" note="跨兩欄" image="https://picsum.photos/seed/melbourne/900/400" color="calm"></card-item>
+</ui-cards>
+  </div>
+  <div><pre>&lt;ui-cards cols="3" row-height="150" media-height="120"&gt;
+  &lt;!-- 圖片在上方、跨兩列：圖片吃掉多出來的高度 --&gt;
+  &lt;card-item span-row="2" label="倫敦"
+             image="london.jpg"&gt;&lt;/card-item&gt;
+  &lt;card-item label="雪梨" image="sydney.jpg"&gt;&lt;/card-item&gt;
+  &lt;card-item label="多倫多" image="toronto.jpg"&gt;&lt;/card-item&gt;
+  &lt;card-item span-col="2" label="墨爾本"
+             image="melbourne.jpg"&gt;&lt;/card-item&gt;
+&lt;/ui-cards&gt;</pre></div>
+</div>
+
+<h2>4. 翻面牌組：第一張的跨欄、跨列套用到整格</h2>
+<p>牌組裡第一張寫的 <code>span-col</code>、<code>span-row</code> 會套用到整個牌組，組內其他卡片不必重寫。</p>
+<div class="cmp">
+  <div>
+<ui-cards cols="3" row-height="110" flip-deck="all" auto-flip="2500" flip-color="green">
+  <card-item span-row="2" label="mitigate" note="點卡片看意思"><card-back>減輕、緩和</card-back></card-item>
+  <card-item label="resilient" note="點卡片看意思"><card-back>有韌性的</card-back></card-item>
+  <card-item label="viable" note="點卡片看意思"><card-back>可行的</card-back></card-item>
+  <card-item label="展示卡" note="不在牌組裡" color="blue"></card-item>
+  <card-item label="展示卡" note="不在牌組裡" color="blue"></card-item>
+</ui-cards>
+  </div>
+  <div><pre>&lt;ui-cards cols="3" row-height="110" flip-deck="all"
+          auto-flip="2500" flip-color="green"&gt;
+  &lt;!-- 只寫在第一張：整個牌組跨兩列 --&gt;
+  &lt;card-item span-row="2" label="mitigate"&gt;&lt;card-back&gt;減輕、緩和&lt;/card-back&gt;&lt;/card-item&gt;
+  &lt;card-item label="resilient"&gt;&lt;card-back&gt;有韌性的&lt;/card-back&gt;&lt;/card-item&gt;
+  &lt;card-item label="viable"&gt;&lt;card-back&gt;可行的&lt;/card-back&gt;&lt;/card-item&gt;
+  &lt;card-item label="展示卡"&gt;&lt;/card-item&gt;
+  &lt;card-item label="展示卡"&gt;&lt;/card-item&gt;
+&lt;/ui-cards&gt;</pre></div>
+</div>
+</div>
+<script src="ui-cards.js"><\/script>
+</body>
+</html>
+
+</script>
+<script type="text/plain" id="src-tag-badge">
+<!doctype html>
+<html lang="zh-Hant" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-cards 標籤樣式與翻面卡片角標</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  body{background:#0C0D0C;color:#C6C7BD;font-size:1rem;font-family:system-ui,"Noto Sans TC",sans-serif}
+  .page{max-width:1680px;margin:0 auto;padding:32px 40px}
+  h1{color:#5DBAE8;font-size:1.6rem;margin:0 0 8px 0}
+  h2{color:#B484E8;font-size:1.2rem;margin:24px 0 12px 0}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  pre{background:#2D2D2D;color:#DBEDD8;border:1px solid #86877F;border-radius:8px;padding:16px;font-size:.8rem;margin:0;white-space:pre-wrap}
+  code{color:#FF91D7}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>標籤樣式與翻面卡片角標</h1>
+
+<h2>1. tag-style：六種標籤樣式</h2>
+<p>預設是空心 pill（<code>outline</code>）。<code>tag-color</code> 改整排顏色，標籤文字後面接 <code>|顏色</code> 可以讓個別標籤用自己的顏色。</p>
+<div class="cmp">
+  <div>
+<ui-cards cols="3">
+  <card-item label="outline" tags="Part 1,Part 2,Part 3" note="預設"></card-item>
+  <card-item label="fill" tags="Part 1,Part 2,Part 3" tag-style="fill" tag-color="pink"></card-item>
+  <card-item label="soft" tags="Part 1,Part 2,Part 3" tag-style="soft" tag-color="violet"></card-item>
+  <card-item label="square" tags="Part 1,Part 2,Part 3" tag-style="square" tag-color="salmon"></card-item>
+  <card-item label="dot" tags="Part 1,Part 2,Part 3" tag-style="dot" tag-color="green"></card-item>
+  <card-item label="underline" tags="Part 1,Part 2,Part 3" tag-style="underline" tag-color="yellow"></card-item>
+</ui-cards>
+<ui-cards cols="1" tag-style="fill">
+  <card-item label="個別標籤各自一色" tags="口說|pink,寫作|green,聽力|blue,閱讀"></card-item>
+</ui-cards>
+  </div>
+  <div><pre>&lt;ui-cards cols="3"&gt;
+  &lt;card-item label="fill" tags="Part 1,Part 2"
+             tag-style="fill" tag-color="pink"&gt;&lt;/card-item&gt;
+  &lt;card-item label="soft" tags="Part 1,Part 2"
+             tag-style="soft" tag-color="violet"&gt;&lt;/card-item&gt;
+  &lt;!-- square、dot、underline 寫法相同 --&gt;
+&lt;/ui-cards&gt;
+
+&lt;!-- tag-style 也可以寫在 ui-cards 上當整組預設 --&gt;
+&lt;ui-cards cols="1" tag-style="fill"&gt;
+  &lt;card-item label="個別標籤各自一色"
+             tags="口說|pink,寫作|green,聽力|blue,閱讀"&gt;&lt;/card-item&gt;
+&lt;/ui-cards&gt;</pre></div>
+</div>
+
+<h2>2. 翻面卡片：正面與背面各自的角標</h2>
+<p>正面用 <code>badge</code>，背面用 <code>back-badge</code>。翻到背面時正面角標會隱藏，換成背面的。第二張沒寫 <code>back-badge</code>，所以角標在背面照常顯示。</p>
+<div class="cmp">
+  <div>
+<ui-cards cols="2" flip-toggle flip-hint="點擊翻回">
+  <card-item label="mitigate" note="點卡片看意思"
+    badge="單字" badge-icon="book" badge-color="blue" back-badge="答案" back-badge-icon="check-lg" back-badge-color="green"><card-back>減輕、緩和</card-back></card-item>
+  <card-item label="resilient" note="點卡片看意思"
+    badge="形容詞" badge-color="pink"><card-back>有韌性的</card-back></card-item>
+</ui-cards>
+  </div>
+  <div><pre>&lt;ui-cards cols="2" flip-toggle&gt;
+  &lt;card-item label="mitigate"
+    badge="單字" badge-icon="book" badge-color="blue"
+    back-badge="答案" back-badge-icon="check-lg"
+    back-badge-color="green"&gt;&lt;card-back&gt;減輕、緩和&lt;/card-back&gt;&lt;/card-item&gt;
+
+  &lt;!-- 沒寫 back-badge：背面沿用正面角標 --&gt;
+  &lt;card-item label="resilient"
+    badge="形容詞" badge-color="pink"&gt;&lt;card-back&gt;有韌性的&lt;/card-back&gt;&lt;/card-item&gt;
+&lt;/ui-cards&gt;</pre></div>
+</div>
+</div>
+<script src="ui-cards.js"><\/script>
+</body>
+</html>
+
+</script>
+<script type="text/plain" id="src-11-21-26">
+<!doctype html>
+<html lang="zh-Hant" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-cards 文字支援 mark-fx 標記效果</title>
+<style>
+  body{background:#0C0D0C;color:#C6C7BD;font-size:1rem;font-family:system-ui,"Noto Sans TC",sans-serif}
+  .page{max-width:1400px;margin:0 auto;padding:32px 40px}
+  h1{color:#5DBAE8;font-size:1.6rem;margin:0 0 8px 0}
+  h2{color:#B484E8;font-size:1.2rem;margin:24px 0 12px 0}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  pre{background:#161816;color:#DBEDD8;border:1px solid #2a2b29;border-radius:8px;padding:16px;font-size:.8rem;margin:0;white-space:pre-wrap}
+  code{color:#FF91D7}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>ui-cards 文字支援 mark-fx 標記效果</h1>
+<p>卡片背面（<code>&lt;card-back&gt;</code>）、內容區與細節裡的文字可以包上 <code>&lt;mark-fx&gt;</code>。內容是翻面或點擊後才出現，標記會在那時才畫出來。</p>
+<div class="cmp">
+  <div><h2>實際元件（點卡片翻面）</h2>
+<ui-cards cols="2" flip-toggle flip-color="green" flip-hint="點擊翻回">
+  <card-item label="mitigate" note="點卡片看意思"><card-back><b><mark-fx kind='highlight' color='yellow'>減輕、緩和</mark-fx></b><br>mitigate <mark-fx kind='circle' color='pink'>the impact</mark-fx> of</card-back></card-item>
+  <card-item label="resilient" note="點卡片看意思"><card-back><b><mark-fx kind='underline' color='red'>有韌性的</mark-fx></b><br>bounce back <mark-fx kind='wavy' color='green'>quickly</mark-fx></card-back></card-item>
+</ui-cards>
+  </div>
+  <div><h2>程式碼對照</h2><pre>&lt;ui-cards cols=&quot;2&quot; flip-toggle flip-color=&quot;green&quot; flip-hint=&quot;點擊翻回&quot;&gt;
+  &lt;card-item label=&quot;mitigate&quot; note=&quot;點卡片看意思&quot;&gt;
+    &lt;card-back&gt;&lt;b&gt;&lt;mark-fx kind='highlight' color='yellow'&gt;減輕、緩和&lt;/mark-fx&gt;&lt;/b&gt;&lt;br&gt;mitigate &lt;mark-fx kind='circle' color='pink'&gt;the impact&lt;/mark-fx&gt; of&lt;/card-back&gt;&lt;/card-item&gt;
+  &lt;card-item label=&quot;resilient&quot; note=&quot;點卡片看意思&quot;&gt;
+    &lt;card-back&gt;&lt;b&gt;&lt;mark-fx kind='underline' color='red'&gt;有韌性的&lt;/mark-fx&gt;&lt;/b&gt;&lt;br&gt;bounce back &lt;mark-fx kind='wavy' color='green'&gt;quickly&lt;/mark-fx&gt;&lt;/card-back&gt;&lt;/card-item&gt;
+&lt;/ui-cards&gt;</pre></div>
+</div>
+</div>
+<script src="ui-cards.js"><\/script>
+</body>
+</html>
+
+</script>
+
+<script type="text/plain" id="src-11-16-26">
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-cards：卡片蓋章 stamp（11-16-26）</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  body{background:#0C0D0C;color:#C6C7BD;font-size:1rem;}
+  .wrap{max-width:1600px;margin:0 auto;padding:24px 32px 64px 32px;}
+  h1{font-size:1.7rem;font-weight:800;color:#DBEDD8;margin:0 0 6px 0;}
+  h1 code{color:#51DBCF;font-size:1.2rem;}
+  .sub{color:#86877F;font-size:0.95rem;margin:0 0 20px 0;}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 36px 0;}
+  .toc a{border:1px solid #3B2A20;border-radius:999px;padding:4px 14px;color:#DBEDD8;text-decoration:none;font-size:0.9rem;}
+  .toc a:hover{border-color:#51DBCF;color:#51DBCF;}
+  h2.part{font-size:1.45rem;font-weight:800;color:#E3D322;margin:56px 0 24px 0;padding:0 0 10px 0;border-bottom:2px solid #3B2A20;}
+  section{margin:0 0 56px 0;}
+  .sec-title{display:flex;align-items:baseline;gap:12px;margin:0 0 14px 0;}
+  .sec-title h2{font-size:1.25rem;font-weight:700;color:#B484E8;margin:0;flex:0 0 auto;}
+  .sec-title p{margin:0 0 0 auto;font-size:0.85rem;color:#86877F;}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
+  pre{background:#161716;border:1px solid #3B2A20;border-radius:8px;padding:14px 18px;color:#C6C7BD;font-size:0.78rem;margin:0;white-space:pre-wrap;}
+  pre code{color:inherit;font-size:inherit;}
+  .cap{font-size:0.8rem;color:#86877F;margin:0 0 6px 0;}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px 0;}
+  .btns .btn{font-size:0.85rem;}
+  .log{margin:12px 0 0 0;font-size:0.9rem;}
+  table.attr{width:100%;border-collapse:collapse;font-size:0.88rem;margin:0 0 28px 0;}
+  table.attr th{text-align:left;color:#0C0D0C;background:#C6C7BD;padding:6px 12px;font-weight:700;}
+  table.attr td{padding:7px 12px;border-bottom:1px solid #3B2A20;vertical-align:top;color:#DBEDD8;}
+  table.attr td:first-child{color:#51DBCF;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;}
+  table.attr td:nth-child(2){color:#E3D322;white-space:nowrap;}
+  h3.cat{font-size:1.05rem;font-weight:700;margin:24px 0 8px 0;padding:0 0 0 12px;border-left:4px solid #FF91D7;color:#FF91D7;}
+  h3.cat.c-key{border-color:#51DBCF;color:#51DBCF;}
+  .diff{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .diff h4{font-size:0.95rem;margin:0 0 8px 0;}
+  .diff h4.old{color:#EF6661;}.diff h4.new{color:#71CD76;}
+  .stage-w{max-width:720px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><code>&lt;ui-cards&gt;</code>：卡片蓋章 stamp</h1>
+  <p class="sub">在 card-item 寫 <code>stamp</code>，點卡片時章落在卡片正中央。墨跡效果同 ui-play 的 stamp-fx，沒有聲音。只用在一般卡片的正面，與翻面卡片互斥。前一版範例見 <a href="ui-cards-demo-11-11-26.html" style="color:#51DBCF">ui-cards-demo-11-11-26.html</a>。</p>
+  <nav class="toc"><a href="#ex">範例 1 到 3</a><a href="#attrs">屬性總覽</a><a href="#diff">版本對照</a></nav>
+
+  <h2 class="part" id="ex">範例</h2>
+  <section>
+    <div class="sec-title"><h2>範例 1：點卡片蓋章</h2><p>每張卡片各自設定章的文字與顏色。章蓋上後一直留著，再點也不會重複蓋。</p></div>
+    <div class="two">
+      <div class="stage-w">
+<ui-cards id="c1" cols="3" panel="none" stamp-color="red" title="Part 1 題型判斷：哪一個是 Part 1 的題目？">
+  <card-item label="Do you like reading?" note="點卡片作答" stamp="正確" stamp-color="green" stamp-icon="check2"></card-item>
+  <card-item label="Describe a book you read." note="點卡片作答" stamp="Part 2"></card-item>
+  <card-item label="Should schools ban phones?" note="點卡片作答" stamp="Part 3"></card-item>
+</ui-cards>
+      </div>
+      <div>
+        <pre><code>&lt;ui-cards id="c1" cols="3" panel="none" stamp-color="red" title="Part 1 題型判斷：哪一個是 Part 1 的題目？"&gt;
+  &lt;card-item label="Do you like reading?" note="點卡片作答" stamp="正確" stamp-color="green" stamp-icon="check2"&gt;&lt;/card-item&gt;
+  &lt;card-item label="Describe a book you read." note="點卡片作答" stamp="Part 2"&gt;&lt;/card-item&gt;
+  &lt;card-item label="Should schools ban phones?" note="點卡片作答" stamp="Part 3"&gt;&lt;/card-item&gt;
+&lt;/ui-cards&gt;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title"><h2>範例 2：stamp-stay 存續時間</h2><p>ui-cards 上寫的 stamp、stamp-color、stamp-stay 是整組預設值。錯的選項 1.5 秒後章淡出，可以再點一次重新蓋；obtain 設 stamp-stay="0"，一直留著。</p></div>
+    <div class="two">
+      <div class="stage-w">
+<ui-cards id="c2" cols="4" panel="none" stamp="再想想" stamp-color="playful" stamp-stay="1500" title="哪個字最正式？（錯的章 1.5 秒後消失）">
+  <card-item label="get"></card-item>
+  <card-item label="obtain" stamp="正式" stamp-color="key" stamp-stay="0" stamp-shape="circle"></card-item>
+  <card-item label="grab"></card-item>
+  <card-item label="pick up"></card-item>
+</ui-cards>
+      </div>
+      <div>
+        <pre><code>&lt;ui-cards id="c2" cols="4" panel="none" stamp="再想想" stamp-color="playful" stamp-stay="1500" title="哪個字最正式？（錯的章 1.5 秒後消失）"&gt;
+  &lt;card-item label="get"&gt;&lt;/card-item&gt;
+  &lt;card-item label="obtain" stamp="正式" stamp-color="key" stamp-stay="0" stamp-shape="circle"&gt;&lt;/card-item&gt;
+  &lt;card-item label="grab"&gt;&lt;/card-item&gt;
+  &lt;card-item label="pick up"&gt;&lt;/card-item&gt;
+&lt;/ui-cards&gt;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title"><h2>範例 3：stamp()、unstamp() 與翻面卡片</h2><p>錄影時用程式控制蓋章時機。翻面卡片與蓋章互斥，第三張不會蓋章。</p></div>
+    <div class="two">
+      <div class="stage-w">
+<div class="btns">
+  <button class="btn btn-outline-success" id="c3-a">stamp(0)</button>
+  <button class="btn btn-outline-danger" id="c3-b">stamp(1)</button>
+  <button class="btn btn-outline-light" id="c3-c">unstamp()</button>
+</div>
+<ui-cards id="c3" cols="2" panel="none" stamp-rotate="random" stamp-size="2rem">
+  <card-item label="Band 7 範文" note="錄影時由程式控制蓋章" stamp="7.0" stamp-color="green"></card-item>
+  <card-item label="Band 5 範文" note="錄影時由程式控制蓋章" stamp="5.0" stamp-color="red" stamp-offset-y="10"></card-item>
+  <card-item label="翻面卡片" note="有 back，不能蓋章" stamp="不會出現"><card-back>翻面卡片與蓋章互斥</card-back></card-item>
+</ui-cards>
+<div class="alert alert-dark log" id="c3-log">事件會顯示在這裡。</div>
+      </div>
+      <div>
+        <pre><code>&lt;ui-cards id="c3" cols="2" panel="none" stamp-rotate="random" stamp-size="2rem"&gt;
+  &lt;card-item label="Band 7 範文" stamp="7.0" stamp-color="green"&gt;&lt;/card-item&gt;
+  &lt;card-item label="Band 5 範文" stamp="5.0" stamp-color="red" stamp-offset-y="10"&gt;&lt;/card-item&gt;
+  &lt;!-- 有 back 的翻面卡片不能蓋章，主控台會提示 --&gt;
+  &lt;card-item label="翻面卡片" stamp="不會出現"&gt;&lt;card-back&gt;…&lt;/card-back&gt;&lt;/card-item&gt;
+&lt;/ui-cards&gt;
+
+&lt;script&gt;
+  const c3 = document.getElementById('c3');
+  c3.stamp(0);      // 用索引或卡片元素
+  c3.unstamp();     // 省略參數時移除全部
+  c3.addEventListener('ui-cards:stamp', (e) =&gt; console.log(e.detail));   // { card, index, text }
+&lt;/script&gt;</code></pre>
+      </div>
+    </div>
+  </section>
+
+
+  <h2 class="part" id="attrs">屬性總覽</h2>
+  <section>
+    <h3 class="cat">蓋章屬性（寫在 card-item 上；寫在 ui-cards 上為整組預設值，卡片上的設定優先）</h3>
+    <table class="attr">
+      <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+      <tr><td>stamp</td><td>無</td><td>章上的文字，用 | 分行。有寫才能蓋章。</td></tr>
+      <tr><td>stamp-color</td><td>red</td><td>章的顏色，可用色名或色碼。</td></tr>
+      <tr><td>stamp-icon</td><td>無</td><td>Bootstrap Icons 名稱，<code>check2</code> 或 <code>bi-check2</code> 都可以。</td></tr>
+      <tr><td>stamp-shape</td><td>round</td><td>rect、round、circle、ellipse。</td></tr>
+      <tr><td>stamp-size</td><td>1.4rem</td><td>字級，只寫數字時單位為 rem。</td></tr>
+      <tr><td>stamp-rotate</td><td>-8</td><td>旋轉角度；<code>random</code> 在正負 12 度之間隨機。</td></tr>
+      <tr><td>stamp-offset-x、stamp-offset-y</td><td>0</td><td>從卡片正中央微調位置（px）。</td></tr>
+      <tr><td>自動縮小</td><td></td><td>章（含旋轉）比卡片大時，自動縮小到卡片的 92% 以內，不會被裁切。</td></tr>
+      <tr><td>stamp-stay</td><td>0</td><td>存續時間（毫秒）。0 為一直留著；大於 0 時時間到淡出移除，之後可以再點一次重新蓋。</td></tr>
+    </table>
+    <h3 class="cat c-key">規則、方法與事件</h3>
+    <table class="attr">
+      <tr><th>項目</th><th></th><th>說明</th></tr>
+      <tr><td>適用卡片</td><td></td><td>只蓋在一般卡片的正面。有 &lt;card-back&gt; 的翻面卡片（含 flip-deck 牌組）不能蓋章，卡片上寫了 stamp 會在主控台提示。</td></tr>
+      <tr><td>點擊</td><td></td><td>點卡片本身就蓋章；點卡片裡的按鈕、連結、輸入框不蓋。detail、href 照常運作。disabled 的卡片不蓋。</td></tr>
+      <tr><td>stamp(卡片或索引)</td><td></td><td>蓋章，回傳 true／false。已經有章時不重複蓋。</td></tr>
+      <tr><td>unstamp(卡片或索引)</td><td></td><td>移除章；省略參數時移除全部。</td></tr>
+      <tr><td>ui-cards:stamp</td><td></td><td>蓋章時觸發，detail 為 <code>{ card, index, text }</code>，會冒泡。</td></tr>
+      <tr><td>聲音</td><td></td><td>沒有聲音。落章時卡片輕微震動。</td></tr>
+    </table>
+  </section>
+
+  <h2 class="part" id="diff">版本對照</h2>
+  <section>
+    <div class="diff">
+      <div><h4 class="old">修改前：卡片沒有蓋章功能</h4><pre><code>&lt;card-item label="Do you like reading?"&gt;&lt;/card-item&gt;</code></pre></div>
+      <div><h4 class="new">修改後：加上 stamp 屬性，點擊蓋章</h4><pre><code>&lt;card-item label="Do you like reading?"
+           stamp="正確" stamp-color="green" stamp-icon="check2"&gt;&lt;/card-item&gt;</code></pre></div>
+    </div>
+    <table class="attr" style="margin-top:20px">
+      <tr><th>項目</th><th>修改前</th><th>修改後</th></tr>
+      <tr><td>stamp 系列屬性</td><td>無</td><td>新增 stamp、stamp-color、stamp-icon、stamp-shape、stamp-size、stamp-rotate、stamp-offset-x、stamp-offset-y、stamp-stay</td></tr>
+      <tr><td>方法</td><td>flip()、unflipAll()、resetDecks()</td><td>新增 stamp()、unstamp()</td></tr>
+      <tr><td>事件</td><td>ui-cards:reveal、ui-cards:flip、ui-cards:deck</td><td>新增 ui-cards:stamp</td></tr>
+      <tr><td>其他屬性、方法、事件</td><td colspan="2">都沒有改動</td></tr>
+    </table>
+  </section>
+</div>
+<script src="ui-cards.js"><\/script>
+<script>
+  const c3 = document.getElementById('c3'), c3log = document.getElementById('c3-log');
+  document.getElementById('c3-a').onclick = () => c3.stamp(0);
+  document.getElementById('c3-b').onclick = () => c3.stamp(1);
+  document.getElementById('c3-c').onclick = () => { c3.unstamp(); c3log.textContent = 'unstamp()：已移除全部的章'; };
+  c3.addEventListener('ui-cards:stamp', (e) => { c3log.textContent = `ui-cards:stamp → index ${e.detail.index}，text「${e.detail.text}」`; });
+<\/script>
+</body>
+</html>
+
+</script>
+<script type="text/plain" id="src-11-11-26">
+<!doctype html>
+<html lang="zh-Hant" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-cards 範例：翻面牌組 flip-deck</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="../bp-styles.css">
+<style>
+  body{background:#0C0D0C;color:#C6C7BD;font-size:1rem}
+  .page{max-width:1400px;margin:0 auto;padding:32px 40px}
+  h1{color:#5DBAE8;font-size:1.6rem;margin:0 0 8px 0}
+  h2{color:#B484E8;font-size:1.2rem;margin:40px 0 12px 0;padding:0 0 8px 0;border-bottom:1px solid #2a2b29}
+  h3{font-size:1rem;margin:0 0 12px 0}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+  .old{color:#EF6661} .new{color:#71CD76}
+  pre{background:#161816;color:#DBEDD8;border:1px solid #2a2b29;border-radius:8px;padding:16px;font-size:.8rem;margin:0;white-space:pre-wrap}
+  code{color:#FF91D7}
+  .note{background:#161816;border:1px solid #778CE1;color:#C6C7BD;font-size:.9rem;padding:10px 16px;margin:12px 0 0 0}
+  .tools{display:flex;gap:12px;align-items:center;margin:16px 0 0 0}
+  #log{font-size:.85rem;margin:12px 0 0 0;padding:8px 16px}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>ui-cards：翻面牌組 <code>flip-deck</code></h1>
+<div class="alert note"><i class="bi bi-layers" style="color:#778CE1"></i>
+  有 <code>auto-flip</code> 的翻面卡片，可以把連續 N 張合成同一格：翻面後倒數結束（或點擊翻回），這一格直接換成下一張的正面，右下角顯示「目前 / 總數」。
+  不寫 <code>flip-deck</code> 或寫 <code>flip-deck="false"</code> 時維持原狀，每張各佔一格。
+  格子高度取組內最高的一張，換張時版面不會跳動。
+</div>
+
+<h2>同一組六張單字卡：維持現狀 vs 合併成牌組</h2>
+<div class="cmp">
+  <div>
+    <h3 class="old"><i class="bi bi-grid-3x2"></i> 不寫 flip-deck（六張各佔一格）</h3>
+    <ui-cards cols="3" auto-flip="2500" flip-toggle flip-color="green" flip-hint="點擊翻回">
+      <card-item label="mitigate" note="點卡片看意思"><card-back><b>減輕、緩和</b><br>mitigate the impact of</card-back></card-item>
+      <card-item label="pervasive" note="點卡片看意思"><card-back><b>普遍的</b><br>widespread、prevalent</card-back></card-item>
+      <card-item label="resilient" note="點卡片看意思"><card-back><b>有韌性的</b><br>bounce back quickly</card-back></card-item>
+      <card-item label="tangible" note="點卡片看意思"><card-back><b>具體的、有形的</b><br>tangible benefits</card-back></card-item>
+      <card-item label="viable" note="點卡片看意思"><card-back><b>可行的</b><br>a viable option</card-back></card-item>
+      <card-item label="scrutiny" note="點卡片看意思"><card-back><b>仔細審查</b><br>under close scrutiny</card-back></card-item>
+    </ui-cards>
+  </div>
+  <div>
+    <h3 class="new"><i class="bi bi-layers"></i> flip-deck="3"（每三張合成一格）</h3>
+    <ui-cards id="deckDemo" cols="2" flip-deck="3" auto-flip="2500" flip-toggle flip-color="green" flip-hint="點擊翻回，換下一張">
+      <card-item label="mitigate" note="點卡片看意思"><card-back><b>減輕、緩和</b><br>mitigate the impact of</card-back></card-item>
+      <card-item label="pervasive" note="點卡片看意思"><card-back><b>普遍的</b><br>widespread、prevalent</card-back></card-item>
+      <card-item label="resilient" note="點卡片看意思"><card-back><b>有韌性的</b><br>bounce back quickly</card-back></card-item>
+      <card-item label="tangible" note="點卡片看意思"><card-back><b>具體的、有形的</b><br>tangible benefits</card-back></card-item>
+      <card-item label="viable" note="點卡片看意思"><card-back><b>可行的</b><br>a viable option</card-back></card-item>
+      <card-item label="scrutiny" note="點卡片看意思"><card-back><b>仔細審查</b><br>under close scrutiny</card-back></card-item>
+    </ui-cards>
+    <div class="tools">
+      <button type="button" class="btn btn-sm btn-key-outline" id="btnReset"><i class="bi bi-arrow-counterclockwise"></i> resetDecks()</button>
+      <button type="button" class="btn btn-sm btn-violet-outline" id="btnJump"><i class="bi bi-skip-forward"></i> flip(4)：直接翻第 5 張</button>
+    </div>
+    <div class="alert alert-dark" id="log">ui-cards:deck 事件會顯示在這裡。</div>
+  </div>
+</div>
+
+<h2>flip-deck="all"、deck-start 與 deck-loop="false"</h2>
+<div class="cmp">
+  <ui-cards cols="3" flip-deck="all" deck-loop="false" auto-flip="2000" flip-color="yellow" color="indigo">
+    <card-item label="Part 1：第一題" note="all：連續的卡片全部合成一格"><card-back>Do you work or study?</card-back></card-item>
+    <card-item label="Part 1：第二題" note="all：連續的卡片全部合成一格"><card-back>What do you like about your job?</card-back></card-item>
+    <card-item label="Part 1：第三題" note="all：連續的卡片全部合成一格"><card-back>Would you change jobs in the future?</card-back></card-item>
+    <card-item label="Part 2：題卡" note="deck-start：從這張另起一組" deck-start><card-back>Describe a book you enjoyed.</card-back></card-item>
+    <card-item label="Part 2：提示" note="deck-start：從這張另起一組"><card-back>what it is, when you read it, why you liked it</card-back></card-item>
+    <card-item label="Part 3：不自動翻回" note="沒有 auto-flip，不參與合併" auto-flip="0" flip-toggle><card-back>Why do people read less nowadays?</card-back></card-item>
+  </ui-cards>
+  <div>
+    <ul style="font-size:.9rem;line-height:1.9;margin:0;padding:0 0 0 20px">
+      <li><code>flip-deck="all"</code>：連續、有 <code>auto-flip</code> 的卡片全部合成一格。</li>
+      <li><code>deck-start</code>：寫在卡片上，從這張另起一組，所以 Part 1 與 Part 2 分成兩格。</li>
+      <li>最後一張「Part 3」寫了 <code>auto-flip="0"</code>，不符合條件，維持獨立一格。卡片也可以寫 <code>flip-deck="false"</code> 排除自己。</li>
+      <li><code>deck-loop="false"</code>：最後一張翻回後停在那張的正面，不會回到第一張。</li>
+    </ul>
+  </div>
+</div>
+
+<h2>程式碼對照</h2>
+<div class="cmp">
+  <div><h3 class="old"><i class="bi bi-x-circle"></i> 原本（每張各佔一格）</h3><pre>&lt;ui-cards cols="3" auto-flip="2500" flip-toggle&gt;
+  &lt;card-item label="mitigate"&gt;&lt;card-back&gt;減輕&lt;/card-back&gt;&lt;/card-item&gt;
+  &lt;card-item label="pervasive"&gt;&lt;card-back&gt;普遍的&lt;/card-back&gt;&lt;/card-item&gt;
+  &lt;card-item label="resilient"&gt;&lt;card-back&gt;有韌性的&lt;/card-back&gt;&lt;/card-item&gt;
+&lt;/ui-cards&gt;</pre></div>
+  <div><h3 class="new"><i class="bi bi-check-circle"></i> 11-11-26（三張合成一格）</h3><pre>&lt;ui-cards cols="3" auto-flip="2500" flip-toggle
+  flip-deck="3"&gt;          &lt;!-- 2 以上的整數或 all；false 為維持原狀 --&gt;
+  &lt;card-item label="mitigate"&gt;&lt;card-back&gt;減輕&lt;/card-back&gt;&lt;/card-item&gt;
+  &lt;card-item label="pervasive"&gt;&lt;card-back&gt;普遍的&lt;/card-back&gt;&lt;/card-item&gt;
+  &lt;card-item label="resilient"&gt;&lt;card-back&gt;有韌性的&lt;/card-back&gt;&lt;/card-item&gt;
+&lt;/ui-cards&gt;
+
+&lt;!-- 其他屬性 --&gt;
+deck-loop="false"     最後一張翻回後停住（預設回到第一張）
+deck-counter="false"  不顯示「目前 / 總數」
+&lt;card-item deck-start&gt;      從這張另起一組
+&lt;card-item flip-deck="false"&gt; 這張不參與合併
+
+// API 與事件
+uc.resetDecks();   // 全部回到第一張的正面
+uc.decks;          // [{ cards, index }, ...]
+uc.flip(4);        // 牌組裡的卡片會先換到那一張再翻面
+uc.addEventListener('ui-cards:deck', e =&gt; e.detail); // { card, index, total, from }</pre></div>
+</div>
+</div>
+
+<script src="ui-cards.js"><\/script>
+<script>
+  (function () {
+    const uc = document.getElementById('deckDemo');
+    const log = document.getElementById('log');
+    uc.addEventListener('ui-cards:deck', (e) => {
+      const d = e.detail;
+      log.className = 'alert alert-success';
+      log.textContent = `ui-cards:deck → 換到「${d.card.getAttribute('label')}」，第 ${d.index + 1} / ${d.total} 張（上一張：${d.from.getAttribute('label')}）`;
+    });
+    document.getElementById('btnReset').addEventListener('click', () => {
+      uc.resetDecks();
+      log.className = 'alert alert-info';
+      log.textContent = 'resetDecks()：所有牌組回到第一張的正面。';
+    });
+    document.getElementById('btnJump').addEventListener('click', () => {
+      uc.flip(4);
+      log.className = 'alert alert-info';
+      log.textContent = 'flip(4)：第二組先換到「viable」，再翻面。';
+    });
+  })();
+<\/script>
+</body>
+</html>
+
+</script>
+
+<script>
+(function () {
+  /* 每個版本的完整原始 HTML 放在 script[type="text/plain"]，載入時才寫入 iframe。
+     原始碼裡的結束 script 標籤與 HTML 註解開頭，為了能放進 script 標籤而被轉義，這裡還原。 */
+  var HELPER = '<style>html,body{min-height:0!important;height:auto!important}</style>' +
+    '<script>(function(){var id="__ID__",last=0;' +
+    'function post(){var h=Math.ceil(document.documentElement.getBoundingClientRect().height);' +
+    'if(Math.abs(h-last)>1){last=h;parent.postMessage({demoFrame:id,h:h},"*");}}' +
+    'new ResizeObserver(post).observe(document.documentElement);addEventListener("load",post);' +
+    'document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href^=\'#\']");' +
+    'if(!a)return;e.preventDefault();var k=a.getAttribute("href").slice(1);' +
+    'var t=k&&document.getElementById(decodeURIComponent(k));if(t)t.scrollIntoView();});})();<\/script>';
+  var frames = document.querySelectorAll('iframe.frame');
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || !d.demoFrame) return;
+    var f = document.getElementById(d.demoFrame);
+    if (f && !f.classList.contains('fixed')) f.style.height = Math.min(d.h, 30000) + 'px';
+  });
+  frames.forEach(function (f) {
+    var src = document.getElementById(f.dataset.src).textContent
+      .replace(/<\\\/script/g, '<' + '/script').replace(/<\\!--/g, '<' + '!--');
+    f.srcdoc = src + HELPER.replace('__ID__', f.id);
+  });
+})();
+</script>
+</body>
+</html>

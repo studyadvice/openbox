@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>link-when 聯動範例與訣竅</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  body{background:#0C0D0C;color:#C6C7BD;font-size:1rem;}
+  .page{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;max-width:1760px;margin:0 auto;padding:24px 32px 120px 32px;}
+  nav.toc{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;background:#2D2D2D;border-radius:12px;padding:16px 16px 16px 16px;}
+  nav.toc h3{font-size:0.8rem;color:#E3D322;margin:14px 0 6px 0;letter-spacing:1px;}
+  nav.toc h3:first-child{margin-top:0;}
+  nav.toc a{display:block;color:#C6C7BD;text-decoration:none;font-size:0.85rem;padding:3px 6px;border-radius:6px;}
+  nav.toc a:hover{background:#0C0D0C;color:#51DBCF;}
+  h1{font-size:1.7rem;color:#DBEDD8;margin:0 0 6px 0;}
+  h1 code{color:#51DBCF;}
+  .sub{color:#A3C4BC;font-size:0.95rem;margin:0 0 28px 0;max-width:1100px;}
+  h2.part{font-size:1.35rem;color:#E3D322;margin:48px 0 16px 0;padding:0 0 8px 0;border-bottom:2px solid #2D2D2D;}
+  section.rc{background:#2D2D2D;border-radius:14px;padding:20px 24px 24px 24px;margin:0 0 28px 0;}
+  section.rc h3{font-size:1.1rem;color:#B484E8;margin:0 0 6px 0;}
+  section.rc h3 .pair{font-size:0.8rem;color:#0C0D0C;background:#51DBCF;border-radius:999px;padding:2px 10px;margin:0 0 0 10px;vertical-align:2px;font-weight:600;}
+  .desc{color:#A3C4BC;font-size:0.92rem;margin:0 0 14px 0;}
+  .two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start;}
+  .live{background:#0C0D0C;border-radius:10px;padding:16px 16px 16px 16px;min-height:120px;}
+  pre.code{background:#0C0D0C;border:1px solid #0C0D0C;border-radius:10px;padding:14px 16px;color:#C6C7BD;font-size:0.76rem;margin:0;white-space:pre-wrap;max-height:560px;overflow:auto;}
+  pre.code .t{color:#5DBAE8;} pre.code .a{color:#E3D322;} pre.code .v{color:#71CD76;} pre.code .lw{color:#FF91D7;font-weight:600;}
+  .tip{margin:14px 0 0 0;border-left:4px solid #E3D322;padding:8px 14px;background:#0C0D0C;border-radius:0 8px 8px 0;font-size:0.88rem;color:#DBEDD8;}
+  .tip b{color:#E3D322;}
+  code{color:#51DBCF;}
+  .done-box{padding:12px 16px;border:1px solid #71CD76;border-radius:8px;color:#DBEDD8;margin:12px 0 0 0;background:#0C0D0C;}
+  .warn-box{padding:12px 16px;border:1px solid #FFA987;border-radius:8px;color:#DBEDD8;margin:12px 0 0 0;background:#0C0D0C;}
+  .gap{height:12px;}
+  table.ref{width:100%;border-collapse:collapse;font-size:0.84rem;background:#2D2D2D;border-radius:12px;overflow:hidden;}
+  table.ref th{position:sticky;top:0;text-align:left;color:#0C0D0C;background:#C6C7BD;padding:8px 12px;}
+  table.ref td{padding:7px 12px;border-bottom:1px solid #0C0D0C;vertical-align:top;color:#DBEDD8;}
+  table.ref td:first-child{color:#51DBCF;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;}
+  table.ref td:nth-child(2){color:#86877F;white-space:nowrap;font-size:0.78rem;}
+  table.ref tr.grp td{background:#0C0D0C;color:#E3D322;font-weight:700;font-family:inherit;padding:10px 12px;}
+  table.ref code{color:#FFC88A;}
+  .tips-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
+  .tips-grid .rc{margin:0;}
+  .tips-grid pre.code{max-height:none;}
+  #log{position:fixed;right:24px;bottom:24px;width:380px;z-index:9500;}
+  .alert-lw{background:#2D2D2D;color:#DBEDD8;border:1px solid #51DBCF;font-size:0.88rem;padding:8px 12px;margin:8px 0 0 0;}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px 0;}
+</style>
+</head>
+<body>
+<div class="page">
+
+<nav class="toc">
+  <h3>總覽</h3>
+  <a href="#ref">元件對照速查表</a>
+  <h3>播放與敘事</h3>
+  <a href="#r1">text-fx → ui-timeline → 結論</a>
+  <a href="#r2">ui-detail-ladder → ui-insight</a>
+  <a href="#r3">ui-post → ui-mask</a>
+  <a href="#r5">bp-stepper ↔ ui-steps</a>
+  <a href="#r6">ui-stream → ui-guide</a>
+  <h3>測驗與作答</h3>
+  <a href="#r7">ui-fillin → ui-dashboard 分流</a>
+  <a href="#r8">ui-blank → sentence-build → ui-toast</a>
+  <a href="#r9">ui-otp → ui-tabs</a>
+  <a href="#r10">ui-drag-ans → ui-mask 全部揭曉</a>
+  <h3>輸入與送進</h3>
+  <a href="#r11">ui-blank → ui-stream、ui-post（feed）</a>
+  <a href="#r12">ui-contacts → ui-stream → 結論</a>
+  <a href="#r13">ui-progrid 當控制面板</a>
+  <h3>遙控與提示</h3>
+  <a href="#r14">card-badge 遙控 ui-stream、bp-popnote</a>
+  <a href="#r15">按鈕 → ui-btn、dual-hr、chalk-mark</a>
+  <h3>訣竅</h3>
+  <a href="#tips">十二個訣竅</a>
+  <a href="#limits">限制與繞道</a>
+</nav>
+
+<main>
+  <h1><code>&lt;link-when&gt;</code> 聯動範例與訣竅</h1>
+  <p class="sub">這一頁把 repo 裡其他元件都當成 A（發出事件）或 B（被執行動作），整理成速查表，再用實際可操作的組合示範。每個範例右邊的程式碼都直接取自左邊的畫面，複製就能用。基本屬性請看 <a href="README.md">README</a> 與 <a href="link-when-demo-11-19-26.html">link-when 範例頁</a>。</p>
+
+  <!-- ================= 速查表 ================= -->
+  <h2 class="part" id="ref">元件對照速查表</h2>
+  <p class="desc">「當 A」欄是寫在 <code>event</code> 的事件，粗體表示 <code>event="done"</code> 會自動對應；括號裡是可以拿來寫 <code>detail-match</code> 的欄位。「當 B」欄是可以寫在 <code>do</code> 的方法；寫成 <code>call</code> 的是全域函式，B 會當第一個參數傳進去。每個元件都可以當 B 被 <code>do="show"</code>、<code>hide</code>、<code>scroll</code> 處理，表裡就不重複列出。</p>
+  <table class="ref">
+    <tr><th>元件</th><th>檔案</th><th>當 A：event（detail 欄位）</th><th>當 B：do／call</th><th>備註</th></tr>
+
+    <tr class="grp"><td colspan="5">播放與敘事</td></tr>
+    <tr><td>ui-play</td><td>flow/ui-play.js</td><td><b>play-end</b></td><td><code>play</code> <code>pause</code> <code>next</code>；<code>feed</code> 搭配 <code>template</code></td><td>只在建立時讀劇本，要放新內容用 template 填進容器。</td></tr>
+    <tr><td>ui-stream</td><td>flow/ui-stream.js</td><td><b>ui-stream:done</b>、ui-stream:item（index 從 0 起、role）、ui-stream:badge（data）、ui-stream:pause</td><td><code>play</code> <code>pause</code> <code>toggle</code> <code>next</code> <code>replay</code> <code>finish</code>；<code>feed</code>（需 mode="live"）</td><td>ui-stream-beyond.js 是外掛，沒有自己的標籤，事件與方法沿用 ui-stream。</td></tr>
+    <tr><td>ui-post</td><td>post/ui-post.js</td><td><b>post-end</b>、post-item-show（index、author）、post-pause、post-continue、post-add-end（best）</td><td><code>play</code> <code>pause</code> <code>restart</code>；<code>feed</code>（需 mode="live"）</td><td>ui-post-beyond.js 是外掛，用法同 ui-post。</td></tr>
+    <tr><td>text-fx</td><td>tfx/text-fx.js</td><td>text-fx:end、text-fx:start、text-fx:seg</td><td><code>play</code> <code>replay</code> <code>reset</code> <code>finish</code> <code>next</code></td><td>不在 done 對照表，要寫 <code>event="text-fx:end"</code>。</td></tr>
+    <tr><td>ui-timeline</td><td>tl/ui-timeline.js</td><td><b>timeline-end</b>、timeline-more（open）</td><td><code>play</code> <code>stop</code></td><td><code>loop</code> 時不會發出 timeline-end。</td></tr>
+    <tr><td>ui-detail-ladder</td><td>ladder/ui-detail-ladder.js</td><td><b>ladder-end</b>、ladder-change（index 從 1 起、label）、ladder-toggle（open）</td><td><code>next</code> <code>prev</code> <code>reset</code> <code>play</code> <code>pause</code> <code>open</code> <code>close</code> <code>toggle</code></td><td>ladder-end 只在自動播放走到最後一階時發出，手動點到最後一階要用 ladder-change。</td></tr>
+    <tr><td>ui-insight</td><td>ladder/ui-insight.js</td><td>insight-change（index 從 1 起）、insight-toggle（open）</td><td><code>next</code> <code>prev</code> <code>open</code> <code>close</code> <code>toggle</code></td><td></td></tr>
+    <tr><td>bp-stepper</td><td>bp-stepper.js</td><td><b>bps:complete</b>、bps:change（index、prevIndex）</td><td><code>next</code> <code>play</code> <code>pause</code> <code>reset</code></td><td>放在 practice-tracker 的 section 裡，完成時會自動標記該節。</td></tr>
+    <tr><td>ui-steps</td><td>layout/ui-steps.js</td><td><b>steps:end</b>、steps:change（index、label）、steps:reset</td><td><code>next</code> <code>prev</code> <code>play</code> <code>pause</code> <code>reset</code></td><td></td></tr>
+    <tr><td>arrow-flow</td><td>arrow-flow.js</td><td><b>flow-complete</b>、step-change（index）、branch-select（branchId、label）</td><td><code>next</code> <code>reset</code></td><td>停在分支時 <code>next</code> 不會自己選路線。</td></tr>
+    <tr><td>slider-show</td><td>slider-show.js</td><td><b>finished</b>、part-changed（part、total）、restarted</td><td><code>nextSlide</code> <code>prevSlide</code> <code>nextPart</code> <code>prevPart</code> <code>restart</code></td><td></td></tr>
+    <tr><td>page-tour</td><td>tour/page-tour.js</td><td>page-tour:done、page-tour:step（index、total）、page-tour:start</td><td><code>play</code> <code>pause</code> <code>toggle</code> <code>next</code> <code>prev</code> <code>restart</code></td><td>不在 done 對照表，要寫 <code>event="page-tour:done"</code>。</td></tr>
+    <tr><td>ui-subtitle</td><td>sub/ui-subtitle.js</td><td>ui-subtitle：<b>subtitle:finish</b>（最後一段播完）；sub-group：<b>subtitle:end</b>（group）、subtitle:line（index 從 0 起、group、text）</td><td><code>play</code> <code>next</code> <code>prev</code> <code>stop</code> <code>reset</code>，target 可以是 ui-subtitle 或 sub-group</td><td>sub-group 不用加 hidden，字幕立刻出現，不經過淡入。</td></tr>
+    <tr><td>route-map</td><td>tour/route-map.js</td><td><b>route-map:train-end</b>（自動加 completed:true，可再加 id）、route-map:train-start</td><td><code>play</code>（第一列火車） <code>stop</code></td><td>多列火車時用 <code>detail-match="id:火車id"</code> 分辨。</td></tr>
+    <tr><td>ui-screen</td><td>scn/ui-screen.js</td><td><b>ui-screen:end</b>（position、orientation）、ui-screen:change</td><td><code>reset</code> <code>replay</code> <code>toggleOrientation</code></td><td>position 是數字，detail-match 要寫成和事件一樣的字串，例如 <code>position:100</code>。</td></tr>
+    <tr><td>ui-connect</td><td>cn/ui-connect.js</td><td><b>ui-connect:end</b>（total）、ui-connect:change（shown、step、total）</td><td><code>show</code> <code>hide</code> <code>toggle</code> <code>next</code> <code>prev</code> <code>reset</code></td><td>目標是 ui-connect 時，<code>do="show"</code>、<code>do="hide"</code> 會呼叫它自己的方法，把線畫出或收回。</td></tr>
+    <tr><td>ui-repeat</td><td>rp/ui-repeat.js</td><td><b>repeat:done</b>（count）、repeat:error（errors）</td><td></td><td>資料展開完成才觸發；違反規則時發出 repeat:error，不會觸發 done。</td></tr>
+    <tr><td>ui-scroll-scene</td><td>scn/ui-scroll-scene.js</td><td>scene:enter（index、id）、scene:progress</td><td><code>next</code> <code>prev</code></td><td>捲動式敘事，<code>scene:enter</code> 搭配 <code>detail-match="id:步驟id"</code> 最好讀。</td></tr>
+
+    <tr class="grp"><td colspan="5">測驗與作答</td></tr>
+    <tr><td>ui-fillin</td><td>ui-fillin.js</td><td><b>fillin-submit</b>（allCorrect、score、total）、fillin-change、fillin-reset</td><td><code>submit</code> <code>reset</code></td><td>送出就觸發，不分對錯；分對錯用 <code>detail-match="allCorrect:true"</code>。</td></tr>
+    <tr><td>ui-blank</td><td>ui-inputs.js</td><td><b>blank-submit</b>（valid、value）；mode="cli" 為 <b>cli-end</b></td><td><code>reset</code> <code>focus</code>；cli：<code>play</code> <code>pause</code> <code>restart</code></td><td>沒設 expected-value 時 valid 是 null，寫 <code>valid:true</code> 永遠不會成立。</td></tr>
+    <tr><td>ui-otp</td><td>ui-inputs.js</td><td>otp-complete（valid、value）、otp-input、otp-generated</td><td><code>reset</code> <code>focus</code> <code>generate</code></td><td>不在 done 對照表，要寫 <code>event="otp-complete"</code>。</td></tr>
+    <tr><td>sentence-build</td><td>sb/sentence-build.js</td><td><b>sb:complete</b>（revealed）、sb:check（correct）、sb:timeout</td><td><code>check</code> <code>showAnswer</code> <code>reset</code> <code>nextQuestion</code></td><td>按「顯示答案」也會觸發 sb:complete，只算答對請加 <code>detail-match="revealed:false"</code>。</td></tr>
+    <tr><td>ui-drag-ans</td><td>drag/ui-drag-ans.js</td><td><b>drag-ans:complete</b>（wrong、total）、drag-ans:correct、drag-ans:wrong</td><td><code>reset</code> <code>revealAll</code></td><td>一次都沒放錯：<code>detail-match="wrong:0"</code>。</td></tr>
+    <tr><td>chunk-demo</td><td>chunk-demo.js</td><td><b>chunk-end</b>、chunk-change（id、level）</td><td><code>resetProgress</code></td><td></td></tr>
+    <tr><td>maze-quiz</td><td>maze/maze-quiz.js</td><td><b>maze-solved</b>；有 show-template 時 <b>template-shown</b>；answer-revealed</td><td><code>play</code> <code>regenerate</code></td><td></td></tr>
+    <tr><td>tetris-quiz</td><td>tetris/tetris-quiz.js</td><td><b>tetris-cleared</b>；有 show-template 時 <b>template-shown</b>；lines-cleared（remaining、total）</td><td><code>play</code> <code>regenerate</code></td><td></td></tr>
+    <tr><td>ui-mask</td><td>msk/ui-mask.js</td><td><b>mask-reveal</b>（revealed、source）</td><td><code>reveal</code> <code>hide</code>；<code>call="UiMask.revealAll"</code> 揭曉 B 裡面所有遮罩</td><td>遮回也會發 mask-reveal，只算揭曉請加 <code>detail-match="revealed:true"</code>。</td></tr>
+    <tr><td>ink-handwrite</td><td>pen/ink-pen.js</td><td>ink-written（empty）、ink-answer（shown）</td><td>（透過畫筆工具列操作）</td><td>事件從 ink-handwrite 冒泡，source 指向那一格。</td></tr>
+
+    <tr class="grp"><td colspan="5">輸入與送進</td></tr>
+    <tr><td>md-editor</td><td>editor/md-editor.js</td><td><b>md-submit</b>（markdown、html、text、name）、md-change、md-tab</td><td><code>submit</code> <code>clear</code> <code>focus</code></td><td>最常當 <code>do="feed"</code> 的來源。</td></tr>
+    <tr><td>ui-contacts</td><td>flow/ui-contacts.js</td><td>ui-contacts:send（name、role、remaining）、ui-contacts:empty（name）</td><td><code>reset</code></td><td>送出的目標是 <code>for</code> 指定的 ui-stream。</td></tr>
+    <tr><td>ui-progrid</td><td>pg/ui-progrid.js</td><td>pg-change（key、value、source）、pg-select（key）、pg-invalid</td><td><code>validate</code> <code>rebuild</code></td><td>把屬性面板當成遙控器，見範例 13。</td></tr>
+    <tr><td>play-maker</td><td>flow/play-maker.js</td><td>（無）</td><td>（無）</td><td>是 ui-play 的劇本製作工具，不參與串接。</td></tr>
+
+    <tr class="grp"><td colspan="5">版面與容器</td></tr>
+    <tr><td>ui-dashboard</td><td>dash/ui-dashboard.js</td><td>（無）</td><td><code>show</code> 隱藏的 <code>dash-cell</code></td><td>格子加 <code>reserve</code> 就先占好位置，顯示時版面不跳動。</td></tr>
+    <tr><td>ui-shelf</td><td>shelf/ui-shelf.js</td><td><b>ui-shelf:end</b>（index 從 1 起、label、id）、ui-shelf:select（index 從 1 起、label、id）、ui-shelf:start</td><td><code>play</code> <code>reset</code> <code>next</code> <code>prev</code>；<code>call="UiShelf.select" call-arg="3"</code>（從 1 起）</td><td>ui-shelf:select 只在點選沒寫 href 的方塊時發出；done=&quot;all&quot; 時 end 改為每塊都點過才發出。</td></tr>
+    <tr><td>ui-tabs</td><td>ui-tabs.js</td><td>（無）</td><td><code>call="UiTabs.select" call-arg="2"</code>（從 0 起，或頁籤標題）</td><td>select 要參數，所以用 call 而不是 do。</td></tr>
+    <tr><td>ui-cards</td><td>layout/ui-cards.js</td><td>ui-cards:flip（flipped）、ui-cards:reveal（id）、ui-cards:deck（index）</td><td><code>unflipAll</code> <code>resetDecks</code></td><td>事件從卡片或被顯示的區塊冒泡，source 寫 ui-cards 本身即可。</td></tr>
+    <tr><td>ui-guide</td><td>guide/ui-guide.js</td><td>ui-guide:change（step、total）、ui-guide:card（num、open）</td><td><code>show</code> <code>hide</code> <code>toggle</code> <code>next</code> <code>prev</code> <code>reset</code> <code>cardsShow</code> <code>cardsHide</code></td><td><code>do="show"</code> 對 ui-guide 是「顯示指引框」，見範例 6。</td></tr>
+    <tr><td>sticky-head</td><td>sthd/sticky-head.js</td><td>sticky-head:stuck、sticky-head:unstuck</td><td><code>scrollToSection</code> <code>refresh</code></td><td></td></tr>
+    <tr><td>layer-switch 等</td><td>r2/ui-reading2.js</td><td>（無）</td><td><code>clear</code></td><td>ui-spotlight、collocation-map 同檔，都沒有自訂事件。</td></tr>
+    <tr><td>mini-table</td><td>mini/mini-table.js</td><td>mini-table:badge</td><td><code>render</code></td><td></td></tr>
+    <tr><td>ui-chart</td><td>charts/ui-charts.js</td><td>ui-chart:render（type）</td><td><code>render</code>；放進容器用 <code>feed</code> 搭配 template</td><td>藏在 hidden 裡的圖表顯示後若尺寸不對，再接一個 <code>do="render"</code>。</td></tr>
+    <tr><td>lens-read</td><td>lens/lens-read.js</td><td>lens-read:open、lens-read:move、lens-read:close</td><td><code>close</code></td><td>open 需要座標參數，無法用 do 呼叫。</td></tr>
+    <tr><td>ui-table</td><td>tbl/ui-table.js</td><td>uit-countdown-end（id）、uit-toggle（source、open）、uit-tree-toggle（open、depth）</td><td><code>call="UiTable.expandAll"</code>、<code>UiTable.collapseAll</code>、<code>UiTable.showHidden</code></td><td>不支援當 B 被 show、hide、in-place 搬動；當 A 與 call 可以用，見「限制與繞道」。</td></tr>
+    <tr><td>info-region</td><td>info/info-region.js</td><td>（無）</td><td>（不支援）</td><td>元件本身不發事件，link-when 也不支援。</td></tr>
+
+    <tr class="grp"><td colspan="5">提示、按鈕與工具</td></tr>
+    <tr><td>card-badge</td><td>bd/card-badge.js</td><td>badge-click、badge-reveal（ids）、badge-rotate（currentIndex）</td><td><code>click</code>（執行徽章自己的動作）</td><td>徽章加 <code>clickable="true"</code> 就是一顆遙控鈕，見範例 14。</td></tr>
+    <tr><td>ui-btn</td><td>ui-plus.js</td><td>ubtn-template-rendered（從 template 發出）、ubtn-removed</td><td><code>click</code>，target 寫成「外層 id 加上 .ubtn」</td><td>ui-btn 本身會被藏起來，另外產生按鈕，見範例 15。</td></tr>
+    <tr><td>read-pulse、chalk-mark、col-pair</td><td>ui-plus.js</td><td>（無）</td><td>（放在 B 裡面）</td><td>B 顯示後會自動初始化，動畫在顯示時才開始。</td></tr>
+    <tr><td>dual-hr、dual-vr</td><td>ui-plus.js</td><td>（無）</td><td>（只有 show 等通用動作）</td><td></td></tr>
+    <tr><td>ui-arc-menu</td><td>ui-plus.js</td><td>arc-select、arc-toggle（open）、arc-navigate</td><td><code>click</code> 某個 ui-arc-item</td><td></td></tr>
+    <tr><td>ui-toast</td><td>ui-toast.js</td><td>（無）</td><td><code>do="click"</code> 點一下帶 <code>toast</code> 屬性的元素</td><td>link-when 自己也可以帶 <code>toast</code>，見範例 8。</td></tr>
+    <tr><td>bp-popnote</td><td>note/bp-popnote.js</td><td>bpn-fold（open）、bp:notice-cta、bp:notice-close</td><td><code>call="BpPopnote.fold" call-arg="true"</code></td><td>見範例 14。</td></tr>
+    <tr><td>dot-go</td><td>pen/dot-go.js</td><td>dot-go（href）</td><td><code>click</code>（跳轉）</td><td></td></tr>
+    <tr><td>ui-list</td><td>numeric-list.js</td><td>（無）</td><td>（只有 show 等通用動作）</td><td></td></tr>
+    <tr><td>phrase-chip</td><td>phrase-chip.js</td><td>（無法當 A）</td><td>（只有 show 等通用動作）</td><td>pt:phrase-collected 發在 document 上，link-when 的 source 選不到 document。</td></tr>
+    <tr><td>practice-tracker</td><td>practice-tracker.js</td><td>（無法當 A）</td><td>（只有 show 等通用動作）</td><td>pt:section-done 同樣發在 document 上。</td></tr>
+    <tr><td>link-when</td><td>lw/link-when.js</td><td>link-when:done、link-when:start、link-when:countdown（value）</td><td><code>fire</code></td><td>link-when 可以串 link-when，見訣竅 1。</td></tr>
+  </table>
+  <p class="desc" style="margin-top:10px">done 對照表裡還有 ui-check、ui-layer-diff、dino-deck，這幾個元件目前不在這個 repo，載入它們的 .js 後一樣可以用 <code>event="done"</code>。</p>
+
+  <!-- ================= 播放與敘事 ================= -->
+  <h2 class="part">播放與敘事</h2>
+
+  <section class="rc" id="r1">
+    <h3>1. 按鈕開播，text-fx 打完字，時間軸逐一出現，最後跳出結論<span class="pair">button → text-fx → ui-timeline → div</span></h3>
+    <p class="desc">任何按鈕都能當 A（<code>event="click"</code>）。text-fx 不在 done 對照表，要寫 <code>text-fx:end</code>；ui-timeline 有，直接省略 event。</p>
+    <div class="two">
+      <div class="live" id="r1-live">
+<button id="r1-go" type="button" class="btn btn-sm btn-outline-info mb-2"><i class="bi bi-play-fill"></i> 開始</button>
+<text-fx id="r1-tx">
+  <p autoplay="false">First, read the question.</p>
+  <p delay="400" typing="900">Then underline the <c-key>key words</c-key>.</p>
+</text-fx>
+<ui-timeline id="r1-tl" theme="arc" play-mode="reveal" interval="600">
+  <tl-item sub-heading="Step 1">讀題</tl-item>
+  <tl-item sub-heading="Step 2">圈出關鍵字</tl-item>
+  <tl-item sub-heading="Step 3" color="pink">回文章定位</tl-item>
+</ui-timeline>
+<div id="r1-end" class="done-box" hidden><i class="bi bi-flag"></i> 三個步驟都到齊，開始作答。</div>
+<link-when source="#r1-go" event="click" target="#r1-tx" do="play"></link-when>
+<link-when source="#r1-tx" event="text-fx:end" target="#r1-tl" do="play" delay="400"></link-when>
+<link-when source="#r1-tl" target="#r1-end" do="show" enter="pop"></link-when>
+      </div>
+      <div><pre class="code" data-for="r1-live"></pre>
+        <div class="tip"><b>訣竅：</b>串成一條線時，每一段都只管「上一個做完 → 下一個開始」，三個 link-when 互不干擾，日後抽掉中間一段也只要改一行。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rc" id="r2">
+    <h3>2. 細節階梯點到最後一階，顯示亮點解說<span class="pair">ui-detail-ladder → ui-insight</span></h3>
+    <p class="desc">按「往上一階」到第 3 階時，下方的 ui-insight 滑入。手動操作不會發出 ladder-end，所以改聽 <code>ladder-change</code>，用 <code>detail-match="index:3"</code> 指定第幾階（從 1 起算）。</p>
+    <div class="two">
+      <div class="live" id="r2-live">
+<ui-detail-ladder id="r2-ld" theme="blue" rail-width="140px">
+  <ladder-step label="籠統"><step-body>I live <mark>near</mark> my school.</step-body></ladder-step>
+  <ladder-step label="數字"><step-body>It's <mark>a ten-minute walk</mark> from my school.</step-body></ladder-step>
+  <ladder-step label="畫面"><step-body>It's a ten-minute walk, <mark>right past the night market</mark>.</step-body></ladder-step>
+</ui-detail-ladder>
+<ui-insight id="r2-in" hidden>
+  <ins-line heading="為什麼第 3 階比較好？">
+    It's <hl why="用時間取代籠統的 near" tag="lr">a ten-minute walk</hl>,
+    <hl why="加上畫面，考官聽得見場景">right past the night market</hl>.
+  </ins-line>
+</ui-insight>
+<link-when source="#r2-ld" event="ladder-change" detail-match="index:3" target="#r2-in" do="show" enter="slide-up"></link-when>
+      </div>
+      <div><pre class="code" data-for="r2-live"></pre>
+        <div class="tip"><b>訣竅：</b>如果階梯用 <code>autoplay</code> 自動播放，就可以直接 <code>event="done"</code>（ladder-end）。手動和自動都要支援時，用 ladder-change 最保險。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rc" id="r3">
+    <h3>3. 某一則留言出現時，揭曉文字遮罩<span class="pair">ui-post → ui-mask</span></h3>
+    <p class="desc">ui-post 每出現一則留言就發 <code>post-item-show</code>。用 <code>detail-match="author:Ben"</code> 只在 Ben 的留言出現時觸發，等 1.2 秒讓觀眾讀完，再對 ui-mask 執行 <code>reveal()</code>。</p>
+    <div class="two">
+      <div class="live" id="r3-live">
+<ui-post id="r3-po" author="IELTS Examiner" badge="Part 1" time="2h" compact delay="600">
+  How often do you exercise?
+  <post-item author="Amy" typing="600">I exercise almost every day.</post-item>
+  <post-item author="Ben" best typing="900">I go <c-key>jogging</c-key> every day, <c-yellow>rain or shine</c-yellow>.</post-item>
+</ui-post>
+<p class="mt-3">好答案的關鍵：<ui-mask id="r3-mk" color="pink">說出具體的運動，再補一個慣用語</ui-mask>。</p>
+<link-when source="#r3-po" event="post-item-show" detail-match="author:Ben" target="#r3-mk" do="reveal" delay="1200"></link-when>
+      </div>
+      <div><pre class="code" data-for="r3-live"></pre>
+        <div class="tip"><b>訣竅：</b>用 <code>author</code> 比對比用 <code>index</code> 好維護，前面插入新留言也不用重算序號。B 不需要 hidden，<code>do</code> 會直接呼叫 B 的方法。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rc" id="r5">
+    <h3>4. 兩個步驟元件同步前進<span class="pair">bp-stepper ↔ ui-steps</span></h3>
+    <p class="desc">bp-stepper 自動推進時，每一步都發 <code>bps:change</code>；把它接到 ui-steps 的 <code>next()</code>，上方的步驟列就跟著走。bp-stepper 全部完成（bps:complete）時再推一格，ui-steps 才算全部完成並發出 steps:end，最後顯示結論。</p>
+    <div class="two">
+      <div class="live" id="r5-live">
+<button id="r5-go" type="button" class="btn btn-sm btn-outline-success mb-2"><i class="bi bi-play-fill"></i> 自動推進</button>
+<ui-steps id="r5-st" numbered line arrows accent="green">
+  <step-item label="審題"></step-item>
+  <step-item label="大綱"></step-item>
+  <step-item label="寫作"></step-item>
+</ui-steps>
+<div class="gap"></div>
+<bp-stepper id="r5-bp" data-theme="green" data-play-interval="1000">
+  <bp-step><bp-step-title>審題</bp-step-title><bp-step-content>找出立場與範圍。</bp-step-content></bp-step>
+  <bp-step><bp-step-title>大綱</bp-step-title><bp-step-content>決定兩個主題句。</bp-step-content></bp-step>
+  <bp-step><bp-step-title>寫作</bp-step-title><bp-step-content>預留五分鐘檢查。</bp-step-content></bp-step>
+</bp-stepper>
+<div id="r5-end" class="done-box" hidden><i class="bi bi-trophy"></i> 兩邊都走完了。</div>
+<link-when source="#r5-go" event="click" target="#r5-bp" do="play"></link-when>
+<link-when source="#r5-bp" event="bps:change" target="#r5-st" do="next" once="false"></link-when>
+<link-when source="#r5-bp" target="#r5-st" do="next"></link-when>
+<link-when source="#r5-st" target="#r5-end" do="show" enter="pop"></link-when>
+      </div>
+      <div><pre class="code" data-for="r5-live"></pre>
+        <div class="tip"><b>訣竅：</b>ui-steps 停在最後一步時 current 等於 total，還不算完成；要再 next 一次（current 變成 total + 1）才會發出 steps:end。所以「每步推一格」之外，bp-stepper 的完成事件要再補一格。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rc" id="r6">
+    <h3>5. 對話播完，指引框自動框出重點<span class="pair">ui-stream → ui-guide</span></h3>
+    <p class="desc">對 ui-guide 執行 <code>do="show"</code> 會畫出所有指引框與說明卡，錄影時不必再按「顯示指引」。</p>
+    <div class="two">
+      <div class="live" id="r6-live">
+<ui-stream id="r6-st" autoplay speed="18" item-delay="300" height="200">
+  <stream-item from="student" name="Amy">My hometown is very nice.</stream-item>
+  <stream-item from="teacher" name="老師">nice 太籠統，換成具體畫面。</stream-item>
+</ui-stream>
+<p id="r6-model" class="mt-3" style="font-size:1.1rem;color:#DBEDD8">My hometown is <b>a stone's throw from</b> the sea.</p>
+<p id="r6-note" style="color:#A3C4BC">a stone's throw from：近在咫尺</p>
+<ui-guide id="r6-gd" color="key">
+  <guide-mark target="r6-model" to="r6-note" exit="right" enter="right">第一句直接給畫面</guide-mark>
+</ui-guide>
+<link-when source="#r6-st" target="#r6-gd" do="show" delay="600"></link-when>
+      </div>
+      <div><pre class="code" data-for="r6-live"></pre>
+        <div class="tip"><b>訣竅：</b>ui-guide 的 <code>mode="step"</code> 搭配 <code>do="next"</code> 與 <code>once="false"</code>，可以讓每一則訊息出現時多框一個重點（A 改聽 <code>ui-stream:item</code>）。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 測驗與作答 ================= -->
+  <h2 class="part">測驗與作答</h2>
+
+  <section class="rc" id="r7">
+    <h3>6. 同一份題目，全對與有錯各走一條路<span class="pair">ui-fillin → ui-dashboard 的兩個格子</span></h3>
+    <p class="desc">兩個 link-when 共用同一個 A，分別用 <code>allCorrect:true</code> 與 <code>allCorrect:false</code> 分流。格子加 <code>reserve</code> 先占位置，出現時版面不跳動；<code>once="false"</code> 讓「重做」後再送出也會觸發。</p>
+    <div class="two">
+      <div class="live" id="r7-live">
+<ui-dashboard id="r7-db" areas="quiz quiz | ok hint" col-widths="1fr 1fr" row-height="minmax(200px,auto) 90">
+  <dash-cell area="quiz" card heading="選出正確的字">
+    <ui-fillin id="r7-fi" option-style="alpha"><main-box source="r7-q"></main-box></ui-fillin>
+  </dash-cell>
+  <dash-cell area="ok" id="r7-ok" card hidden reserve><i class="bi bi-stars"></i> 全對！進入下一單元。</dash-cell>
+  <dash-cell area="hint" id="r7-hint" card hidden reserve><i class="bi bi-lightbulb"></i> 提示：rise 是不規則動詞，過去式是 rose。</dash-cell>
+</ui-dashboard>
+<div id="r7-q">
+  <ol>
+    <li>The figures {*rose|rise|rised} steadily between 2010 and 2020.</li>
+    <li>Choose all contrast words: {*however|*whereas|therefore}.</li>
+  </ol>
+</div>
+<link-when source="#r7-fi" detail-match="allCorrect:true" target="#r7-ok" do="show" enter="pop" once="false"></link-when>
+<link-when source="#r7-fi" detail-match="allCorrect:false" target="#r7-hint" do="show" enter="slide-up" once="false"></link-when>
+      </div>
+      <div><pre class="code" data-for="r7-live"></pre>
+        <div class="tip"><b>訣竅：</b>detail-match 一律以字串比對，布林值寫 <code>true</code>、<code>false</code> 即可。想先錯後對時把提示收起來，再加一個 <code>detail-match="allCorrect:true" target="#r7-hint" do="hide"</code>。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rc" id="r8">
+    <h3>7. 填對單字，翻面換成組句題，並跳出提示訊息<span class="pair">ui-blank → sentence-build → ui-toast</span></h3>
+    <p class="desc">輸入 <code>has risen</code> 送出：ui-blank 翻走，sentence-build 在原位登場。第二個 link-when 聽第一個 link-when 的 <code>link-when:done</code>，自己帶 <code>toast</code> 屬性，<code>do="click"</code> 點自己一下就跳出提示。</p>
+    <div class="two">
+      <div class="live" id="r8-live">
+<p style="color:#DBEDD8">The number of students <b>____</b> sharply.（rise 的現在完成式）</p>
+<ui-blank id="r8-bk" expected-value="has risen" placeholder="輸入答案" button-text="送出" clear-on-invalid></ui-blank>
+<sentence-build id="r8-sb" theme="blue" hidden>
+  <chunk-item>The number of students</chunk-item>
+  <chunk-item>has risen</chunk-item>
+  <chunk-item>sharply</chunk-item>
+</sentence-build>
+<link-when id="r8-a" source="#r8-bk" detail-match="valid:true" target="#r8-sb" do="show" swap="flip" swap-speed="900"></link-when>
+<link-when id="r8-t" source="#r8-a" event="link-when:done" target="#r8-t" do="click" toast="答對了！接著把整句組起來。" toast-theme="green" toast-icon="check-circle-fill"></link-when>
+<link-when source="#r8-sb" detail-match="revealed:false" target="#r8-end" do="show" enter="pop"></link-when>
+<div id="r8-end" class="done-box" hidden><i class="bi bi-check2-all"></i> 單字與句型都會了。</div>
+      </div>
+      <div><pre class="code" data-for="r8-live"></pre>
+        <div class="tip"><b>訣竅：</b><code>target</code> 指向 link-when 自己，配合 <code>do="click"</code>，任何「點擊時才動作」的屬性（<code>toast</code>、<code>toast-target</code>）都能在串接時觸發，不用另外放一顆隱藏按鈕。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rc" id="r9">
+    <h3>8. 驗證碼正確，頁籤自動切到下一頁<span class="pair">ui-otp → ui-tabs</span></h3>
+    <p class="desc">ui-tabs 的 <code>select()</code> 需要參數，用 <code>call="UiTabs.select"</code>，B 當第一個參數、<code>call-arg</code> 當第二個參數（數字從 0 起算，也可以寫頁籤標題）。驗證碼是 <code>2468</code>。</p>
+    <div class="two">
+      <div class="live" id="r9-live">
+<ui-tabs id="r9-tabs" shape="trapezoid" gap="-10px" theme-color="blue">
+  <tab-item label="輸入代碼" icon="key">
+    <p>輸入老師給的 4 位數課堂代碼：</p>
+    <ui-otp id="r9-otp" length="4" expected-value="2468" label-valid="代碼正確" clear-on-invalid accent-color="blue"></ui-otp>
+  </tab-item>
+  <tab-item label="今日任務" icon="list-check" accent="green">
+    <p><i class="bi bi-unlock"></i> 解鎖成功！今天練 Part 2 的開場句。</p>
+  </tab-item>
+</ui-tabs>
+<link-when source="#r9-otp" event="otp-complete" detail-match="valid:true" target="#r9-tabs" call="UiTabs.select" call-arg="1" delay="700"></link-when>
+      </div>
+      <div><pre class="code" data-for="r9-live"></pre>
+        <div class="tip"><b>訣竅：</b>ui-otp 不在 done 對照表，要明確寫 <code>event="otp-complete"</code>。<code>delay</code> 讓「代碼正確」的綠色狀態先停留一下再切頁。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rc" id="r10">
+    <h3>9. 拖曳題完成，一次揭曉整段解說的遮罩<span class="pair">ui-drag-ans → ui-mask（全部）</span></h3>
+    <p class="desc">B 是一個包住多個 ui-mask 的段落。<code>call="UiMask.revealAll"</code> 會把 B 當成範圍，只揭曉 B 裡面的遮罩，頁面其他地方的遮罩不受影響。</p>
+    <div class="two">
+      <div class="live" id="r10-live">
+<ui-drag-ans id="r10-dg">
+  <p>The bus shelter outside my house is {equipped with} a real-time display.</p>
+  <p>It is {popular with} commuters.</p>
+  <drag-card>famous for</drag-card>
+</ui-drag-ans>
+<div id="r10-exp" class="warn-box">
+  <ui-mask color="yellow">equipped with</ui-mask> 表示「配備」，
+  <ui-mask color="pink">popular with</ui-mask> 後面接人。
+</div>
+<link-when source="#r10-dg" target="#r10-exp" call="UiMask.revealAll" delay="400"></link-when>
+      </div>
+      <div><pre class="code" data-for="r10-live"></pre>
+        <div class="tip"><b>訣竅：</b>只想在「一次都沒放錯」時才揭曉，加上 <code>detail-match="wrong:0"</code>；放錯過的人可以另外接一個 link-when 顯示補充說明。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 輸入與送進 ================= -->
+  <h2 class="part">輸入與送進</h2>
+
+  <section class="rc" id="r11">
+    <h3>10. 一個輸入框，同時送進聊天室與貼文<span class="pair">ui-blank → ui-stream、ui-post（feed）</span></h3>
+    <p class="desc"><code>do="feed"</code> 不只能接 md-editor，任何 detail 有 <code>value</code> 的事件都可以。這個 ui-blank 沒有 expected-value，每次送出都會進來（valid 為 null），內容會當作純文字跳脫。</p>
+    <div class="two">
+      <div class="live" id="r11-live">
+<ui-blank id="r11-bk" placeholder="寫一句你的回答，按 Enter 送出" button-icon="bi-send"></ui-blank>
+<div class="gap"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+  <ui-stream id="r11-st" mode="live" height="220"></ui-stream>
+  <ui-post id="r11-po" mode="live" compact author="IELTS Examiner" time="1h" min-height="60">Do you like mornings?</ui-post>
+</div>
+<link-when source="#r11-bk" target="#r11-st" do="feed" item='{"name":"Amy"}'></link-when>
+<link-when source="#r11-bk" target="#r11-po" do="feed" item='{"author":"Amy","likes":2}'></link-when>
+<link-when source="#r11-bk" target="#r11-bk" do="reset" once="false" delay="100"></link-when>
+      </div>
+      <div><pre class="code" data-for="r11-live"></pre>
+        <div class="tip"><b>訣竅：</b>A 和 B 可以是同一個元件。第三個 link-when 讓 ui-blank 送出後清空自己，連續輸入很順手。ui-blank 沒有 <code>name</code>，作者名稱用 <code>item</code> 的 JSON 補上。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rc" id="r12">
+    <h3>11. 把人物拖進聊天室，某人說完時顯示結論<span class="pair">ui-contacts → ui-stream → div</span></h3>
+    <p class="desc">把左邊的卡片拖到右邊的聊天室，就會送出他的下一句。<code>ui-contacts:empty</code> 在某人的訊息用完時發出，用 <code>detail-match="name:Alf Bowman"</code> 指定是誰。</p>
+    <div class="two">
+      <div class="live" id="r12-live">
+<div style="display:grid;grid-template-columns:260px 1fr;gap:12px;align-items:start">
+  <ui-contacts id="r12-ct" for="r12-st">
+    <p-card name="Alf Bowman" ext="120" color="blue">
+      <p-msg>Hi, I have a reservation under the name Bowman.</p-msg>
+      <p-msg>Is there a lift? I have <mark>quite a lot of luggage</mark>.</p-msg>
+    </p-card>
+    <p-card name="Receptionist" ext="100" color="yellow" side="right">
+      <p-msg>Welcome! Let me check that for you.</p-msg>
+    </p-card>
+  </ui-contacts>
+  <ui-stream id="r12-st" mode="live" height="260"></ui-stream>
+</div>
+<div id="r12-end" class="done-box" hidden><i class="bi bi-chat-square-heart"></i> Alf 說完了：注意 quite a lot of 修飾不可數名詞。</div>
+<link-when source="#r12-ct" event="ui-contacts:empty" detail-match="name:Alf Bowman" target="#r12-end" do="show" enter="slide-up"></link-when>
+      </div>
+      <div><pre class="code" data-for="r12-live"></pre>
+        <div class="tip"><b>訣竅：</b>detail-match 的值可以含空白，只有逗號與第一個冒號是分隔符號。要在每一句送出時都做事，改聽 <code>ui-contacts:send</code>，搭配 <code>remaining:0</code> 也能判斷最後一句。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rc" id="r13">
+    <h3>12. 屬性面板當控制台：改設定就切換內容<span class="pair">ui-progrid → div、ui-steps</span></h3>
+    <p class="desc"><code>pg-change</code> 帶有 <code>key</code> 與 <code>value</code>，兩個條件一起寫就能指定「哪個欄位改成哪個值」。這裡把難度改成「進階」會顯示進階提示，打開「示範模式」會讓步驟列自動播放。</p>
+    <div class="two">
+      <div class="live" id="r13-live">
+<ui-progrid id="r13-pg" heading="練習設定" accent="violet">
+  <pg-row key="level" label="難度" type="select" value="basic">
+    <pg-opt value="basic">基礎</pg-opt>
+    <pg-opt value="hard">進階</pg-opt>
+  </pg-row>
+  <pg-row key="demo" label="示範模式" type="bool" on-text="開" off-text="關"></pg-row>
+</ui-progrid>
+<div class="gap"></div>
+<ui-steps id="r13-st" numbered line accent="violet" play-interval="900">
+  <step-item label="開場"></step-item>
+  <step-item label="細節"></step-item>
+  <step-item label="結尾"></step-item>
+</ui-steps>
+<div id="r13-hard" class="warn-box" hidden><i class="bi bi-fire"></i> 進階：每一步都要加一個具體數字。</div>
+<link-when source="#r13-pg" event="pg-change" detail-match="key:level, value:hard" target="#r13-hard" do="show" enter="slide-down" once="false"></link-when>
+<link-when source="#r13-pg" event="pg-change" detail-match="key:level, value:basic" target="#r13-hard" do="hide" once="false"></link-when>
+<link-when source="#r13-pg" event="pg-change" detail-match="key:demo, value:true" target="#r13-st" do="play" once="false"></link-when>
+      </div>
+      <div><pre class="code" data-for="r13-live"></pre>
+        <div class="tip"><b>訣竅：</b>同一個 A 要做「開」與「關」兩件事時，就寫兩個 link-when，用 detail-match 分開，各自 <code>once="false"</code>。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 遙控與提示 ================= -->
+  <h2 class="part">遙控與提示</h2>
+
+  <section class="rc" id="r14">
+    <h3>13. 徽章當遙控器：一則一則播，最後展開便條<span class="pair">card-badge → ui-stream、bp-popnote</span></h3>
+    <p class="desc">徽章加 <code>clickable="true"</code> 就會發出 <code>badge-click</code>。第一顆每按一次推一則訊息；第二顆用 <code>call="BpPopnote.fold" call-arg="true"</code> 展開摺角便條。對話播完也會自動展開。</p>
+    <div class="two">
+      <div class="live" id="r14-live">
+<div class="btn-row">
+  <card-badge id="r14-next" theme="key" icon="bi-skip-forward-fill" text="下一則" clickable="true"></card-badge>
+  <card-badge id="r14-note" theme="playful" icon="bi-sticky" text="看評語" clickable="true"></card-badge>
+</div>
+<ui-stream id="r14-st" height="200">
+  <stream-item from="student" name="Amy">I am interested on photography.</stream-item>
+  <stream-item from="teacher" name="老師">interested 後面接 <mark>in</mark>。</stream-item>
+  <stream-item from="student" name="Amy">I am interested in photography.</stream-item>
+</ui-stream>
+<p id="r14-fold" data-popover-fold data-popover-title="評語" data-popover-content="介系詞錯誤是 Part 1 最常被扣分的地方，背搭配詞時連介系詞一起背。">Amy 的回答：I am interested in photography.</p>
+<link-when source="#r14-next" event="badge-click" target="#r14-st" do="next" once="false"></link-when>
+<link-when source="#r14-note" event="badge-click" target="#r14-fold" call="BpPopnote.fold" call-arg="true" once="false"></link-when>
+<link-when source="#r14-st" target="#r14-fold" call="BpPopnote.fold" call-arg="true" delay="800"></link-when>
+      </div>
+      <div><pre class="code" data-for="r14-live"></pre>
+        <div class="tip"><b>訣竅：</b>錄影時把遙控徽章放在畫面外或側邊，就不必在元件上找控制鈕。ui-stream 沒寫 <code>autoplay</code> 時停在開頭，完全由徽章推進。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rc" id="r15">
+    <h3>14. 一顆按鈕，同時打開提示、畫出分隔線<span class="pair">button → ui-btn、dual-hr、chalk-mark</span></h3>
+    <p class="desc">ui-btn 載入後會把自己藏起來，另外產生一顆 <code>.ubtn</code> 按鈕。target 寫成「外層 id 加上 .ubtn」，再 <code>do="click"</code>，就等於幫使用者點一下。隱藏區塊裡的 dual-hr 與 chalk-mark 會在顯示的那一刻才出現。</p>
+    <div class="two">
+      <div class="live" id="r15-live">
+<button id="r15-go" type="button" class="btn btn-sm btn-outline-light mb-2"><i class="bi bi-magic"></i> 看解析</button>
+<p style="color:#DBEDD8">I've <chalk-mark color="yellow">managed to stick to</chalk-mark> a routine.</p>
+<div id="r15-hint">
+  <ui-btn icon="bi-lightbulb" icon-active="bi-lightbulb-fill" theme="yellow" chevron label-open="收起提示">看提示</ui-btn>
+  <div style="display:none">manage to 表示「好不容易做到」，比 can 更有努力的感覺。</div>
+</div>
+<div id="r15-more" hidden>
+  <dual-hr color-left="pink" color-right="key"></dual-hr>
+  <p class="mt-2">同義說法：<chalk-mark color="pink">keep up with</chalk-mark> a routine。</p>
+</div>
+<link-when source="#r15-go" event="click" target="#r15-hint .ubtn" do="click"></link-when>
+<link-when source="#r15-go" event="click" target="#r15-more" do="show" enter="slide-up" delay="300"></link-when>
+      </div>
+      <div><pre class="code" data-for="r15-live"></pre>
+        <div class="tip"><b>訣竅：</b>link-when 在觸發的那一刻才去找 target，所以可以指向元件執行後才產生的元素。不要直接 target ui-btn 本身：它已被藏起來，link-when 會先把它顯示出來，而且 ui-btn 不是註冊的元件，<code>do</code> 會多等 3 秒。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 訣竅 ================= -->
+  <h2 class="part" id="tips">十二個訣竅</h2>
+  <div class="tips-grid">
+    <section class="rc">
+      <h3>1. link-when 串 link-when</h3>
+      <p class="desc">link-when 做完會在自己身上發出 <code>link-when:done</code>。把它當 A，就能在「退場、搬位置、進場都跑完」之後才做下一件事，比聽 B 的事件更準。</p>
+<pre class="code">&lt;link-when id="step1" source="#a" target="#b" do="show" swap="zoom"&gt;&lt;/link-when&gt;
+&lt;link-when source="#step1" event="link-when:done" target="#c" do="play"&gt;&lt;/link-when&gt;</pre>
+    </section>
+    <section class="rc">
+      <h3>2. do="click" 是萬用鑰匙</h3>
+      <p class="desc">沒有公開方法、只對點擊有反應的元件，都可以 <code>do="click"</code>。target 指向 link-when 自己，再帶上 <code>toast</code> 屬性，就能在串接時跳出提示。</p>
+<pre class="code">&lt;link-when id="t1" source="#quiz" target="#t1" do="click"
+           toast="完成！" toast-theme="green"&gt;&lt;/link-when&gt;</pre>
+    </section>
+    <section class="rc">
+      <h3>3. 方法要參數時，改用 call</h3>
+      <p class="desc"><code>call</code> 呼叫全域函式，參數順序固定是 (B, call-arg)。repo 裡現成可用的有 <code>UiTabs.select</code>、<code>BpPopnote.fold</code>、<code>UiMask.revealAll</code>、<code>UiTable.expandAll</code>、<code>UiTable.collapseAll</code>、<code>UiTable.showHidden</code>。</p>
+<pre class="code">&lt;link-when source="#q" target="#tabs" call="UiTabs.select" call-arg="2"&gt;&lt;/link-when&gt;
+&lt;link-when source="#q" target="#tbl" call="UiTable.expandAll" call-arg="1"&gt;&lt;/link-when&gt;</pre>
+    </section>
+    <section class="rc">
+      <h3>4. 一個 A，多條路</h3>
+      <p class="desc">同一個 source 可以掛任意多個 link-when，各自用 detail-match 分流，互不影響。分對錯、分難度、分角色都用這招。</p>
+<pre class="code">&lt;link-when source="#f" detail-match="allCorrect:true"  target="#ok"   do="show" once="false"&gt;&lt;/link-when&gt;
+&lt;link-when source="#f" detail-match="allCorrect:false" target="#hint" do="show" once="false"&gt;&lt;/link-when&gt;</pre>
+    </section>
+    <section class="rc">
+      <h3>5. 序號從 0 還是從 1？</h3>
+      <p class="desc">detail-match 寫 index 前先確認起算方式：ui-stream:item 從 0 起；ladder-change、insight-change 從 1 起；ui-tabs 的 call-arg 從 0 起。能用名稱比對時（author、name、id、key）就不用序號。</p>
+<pre class="code">&lt;!-- ui-stream 的第 4 則 --&gt;
+&lt;link-when source="#s" event="ui-stream:item" detail-match="index:3" …&gt;&lt;/link-when&gt;
+&lt;!-- ui-detail-ladder 的第 3 階 --&gt;
+&lt;link-when source="#ld" event="ladder-change" detail-match="index:3" …&gt;&lt;/link-when&gt;</pre>
+    </section>
+    <section class="rc">
+      <h3>6. 「完成」不等於「答對」</h3>
+      <p class="desc">有幾個 done 事件在使用者放棄時也會發出，記得加條件：sentence-build 按「顯示答案」也算 sb:complete（加 <code>revealed:false</code>）；ui-fillin 送出就算（加 <code>allCorrect:true</code>）；ui-mask 遮回也發 mask-reveal（加 <code>revealed:true</code>）。</p>
+<pre class="code">&lt;link-when source="#sb" detail-match="revealed:false" target="#next" do="show"&gt;&lt;/link-when&gt;</pre>
+    </section>
+    <section class="rc">
+      <h3>7. 一個事件推一格</h3>
+      <p class="desc"><code>once="false"</code> 加 <code>do="next"</code>，讓 A 每發一次事件，B 就前進一步。可以當 B 的有 ui-steps、bp-stepper、arrow-flow、ui-stream、ui-play、text-fx、ui-guide、ui-detail-ladder、page-tour。</p>
+<pre class="code">&lt;link-when source="#s" event="ui-stream:item" target="#steps" do="next" once="false"&gt;&lt;/link-when&gt;</pre>
+    </section>
+    <section class="rc">
+      <h3>8. 不在 done 對照表，就寫出事件名稱</h3>
+      <p class="desc">text-fx、ui-otp、page-tour、ui-insight、ui-guide、ui-cards、ui-progrid、ui-contacts、card-badge 都沒有 done 對照，請寫完整的事件名稱。寫錯時主控台會出現「沒有對應的完成事件」。</p>
+<pre class="code">&lt;link-when source="#tour" event="page-tour:done" target="#quiz" do="show"&gt;&lt;/link-when&gt;</pre>
+    </section>
+    <section class="rc">
+      <h3>9. 不要換位置的 B，就別加 in-place</h3>
+      <p class="desc">B 加 <code>hidden</code> 是「先藏好、觸發才出現」；加 <code>in-place</code> 或 <code>swap</code> 是「搬到 A 的位置」。dash-cell、tab-item 裡的內容、表格裡的格子都有固定位置，只用 show，不要搬動。</p>
+<pre class="code">&lt;dash-cell id="tip" area="tip" card hidden reserve&gt;…&lt;/dash-cell&gt;
+&lt;link-when source="#quiz" target="#tip" do="show" enter="slide-up"&gt;&lt;/link-when&gt;</pre>
+    </section>
+    <section class="rc">
+      <h3>10. 先載入元件，最後載入 link-when.js</h3>
+      <p class="desc">link-when 等頁面載入完才綁定事件，對 B 呼叫方法前也會等 B 的元件註冊（最多 3 秒），所以載入順序不嚴格。習慣上把 <code>link-when.js</code> 放在最後，主控台的警告也比較好對照。</p>
+<pre class="code">&lt;script src="../flow/ui-stream.js"&gt;&lt;/script&gt;
+&lt;script src="../layout/ui-steps.js"&gt;&lt;/script&gt;
+&lt;script src="link-when.js"&gt;&lt;/script&gt;</pre>
+    </section>
+    <section class="rc">
+      <h3>11. target 可以指向元件產生的元素</h3>
+      <p class="desc">target 在觸發時才尋找，可以寫任何 CSS 選擇器。元件把原標籤換成別的畫面時（ui-btn 產生 <code>.ubtn</code> 按鈕），用「外層 id 加上產生的 class」就能點到真正的按鈕。class 名稱可以在瀏覽器按右鍵「檢查」找到。</p>
+<pre class="code">&lt;div id="hint"&gt;&lt;ui-btn&gt;看提示&lt;/ui-btn&gt;&lt;div style="display:none"&gt;…&lt;/div&gt;&lt;/div&gt;
+&lt;link-when source="#q" target="#hint .ubtn" do="click"&gt;&lt;/link-when&gt;</pre>
+    </section>
+    <section class="rc">
+      <h3>12. 沒有註冊的標籤，do 會多等 3 秒</h3>
+      <p class="desc">標籤名稱有連字號時，link-when 會先等該元件註冊完成再呼叫方法，最多等 3 秒。ui-btn、tab-item、lens-word、ls-mark、chalk-mark、phrase-chip、ui-list、ui-toast 是由腳本掃描處理，不是註冊的元件，對它們用 <code>do="click"</code> 等方法會晚 3 秒才發生。<code>show</code>、<code>hide</code>、<code>scroll</code> 不受影響。改把 target 指向它們裡面或產生出來的一般元素即可。</p>
+<pre class="code">&lt;!-- 會晚 3 秒 --&gt;
+&lt;link-when source="#q" target="ui-btn" do="click"&gt;&lt;/link-when&gt;
+&lt;!-- 立刻執行 --&gt;
+&lt;link-when source="#q" target="#hint .ubtn" do="click"&gt;&lt;/link-when&gt;</pre>
+    </section>
+  </div>
+
+  <h2 class="part" id="limits">限制與繞道</h2>
+  <div class="tips-grid">
+    <section class="rc">
+      <h3>ui-table：可以當 A，也可以用 call，但不要當 B 搬動</h3>
+      <p class="desc">ui-table 不支援被 link-when 顯示、隱藏或用 in-place 搬位置。它發出的事件可以當 A，例如 icons-list 倒數播完的 <code>uit-countdown-end</code>；要操作表格就用 call 呼叫 UiTable 的全域函式。需要「表格稍後才出現」時，把表格放在 ui-tabs 的另一頁或 ui-btn 的展開區。</p>
+<pre class="code">&lt;link-when source="#tb" event="uit-countdown-end" detail-match="id:cdA" target="#go" do="show"&gt;&lt;/link-when&gt;
+&lt;link-when source="#quiz" target="#tree" call="UiTable.expandAll"&gt;&lt;/link-when&gt;</pre>
+    </section>
+    <section class="rc">
+      <h3>info-region：不支援</h3>
+      <p class="desc">info-region 本身不發出自訂事件，也不支援當 B。它有自己的 <code>next</code>、<code>countdown</code>、<code>manual</code> 屬性處理逐步顯示，和其他元件混用時，把 info-region-group 整組放在 link-when 處理不到的位置即可。</p>
+    </section>
+    <section class="rc">
+      <h3>phrase-chip、practice-tracker：事件發在 document 上</h3>
+      <p class="desc">這兩個元件的事件（pt:phrase-collected、pt:section-done）發在 document，link-when 的 source 選不到。practice-tracker 已經會自動監聽同一個 section 裡 bp-stepper 的 bps:complete，進度標記交給它就好。</p>
+    </section>
+    <section class="rc">
+      <h3>open(x, y)、show(id) 這類需要參數的方法</h3>
+      <p class="desc">lens-read 的 <code>open(x, y)</code>、layer-switch 的 <code>show(id, label)</code>、ui-cards 的 <code>flip(n)</code> 需要參數，<code>do</code> 無法傳入，也沒有現成的全域函式可以用 call。如果使用者在畫面上點某個地方就能達到同樣效果，把 target 指向那個實際被點的元素，改用 <code>do="click"</code>（見訣竅 11、12）。</p>
+    </section>
+  </div>
+</main>
+</div>
+
+<div id="log"></div>
+
+<script>
+  /* 元件載入前，把每個範例的原始碼複製到右邊的程式碼區 */
+  (function () {
+    function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    document.querySelectorAll('pre.code[data-for]').forEach(function (pre) {
+      var box = document.getElementById(pre.getAttribute('data-for'));
+      if (!box) return;
+      var lines = box.innerHTML.replace(/=""/g, '').replace(/^\n+|\s+$/g, '').split('\n');
+      var html = lines.map(function (l) {
+        var e = esc(l);
+        if (/^&lt;link-when/.test(l.trim())) return '<span class="lw">' + e + '</span>';
+        return e;
+      }).join('\n');
+      pre.innerHTML = html;
+    });
+  })();
+</script>
+<script src="../flow/ui-stream.js"></script>
+<script src="../flow/ui-contacts.js"></script>
+<script src="../post/ui-post.js"></script>
+<script src="../tfx/text-fx.js"></script>
+<script src="../tl/ui-timeline.js"></script>
+<script src="../ladder/ui-detail-ladder.js"></script>
+<script src="../ladder/ui-insight.js"></script>
+<script src="../arrow-flow.js"></script>
+<script src="../bp-stepper.js"></script>
+<script src="../layout/ui-steps.js"></script>
+<script src="../guide/ui-guide.js"></script>
+<script src="../dash/ui-dashboard.js"></script>
+<script src="../ui-fillin.js"></script>
+<script src="../ui-inputs.js"></script>
+<script src="../sb/sentence-build.js"></script>
+<script src="../ui-toast.js"></script>
+<script src="../ui-tabs.js"></script>
+<script src="../drag/ui-drag-ans.js"></script>
+<script src="../msk/ui-mask.js"></script>
+<script src="../pg/ui-progrid.js"></script>
+<script src="../bd/card-badge.js"></script>
+<script src="../note/bp-popnote.js"></script>
+<script src="../ui-plus.js"></script>
+<script src="link-when.js"></script>
+<script>
+  /* 每次串接完成，在右下角以 Bootstrap alert 顯示 */
+  document.addEventListener('link-when:done', function (e) {
+    var t = e.detail.target, a = e.detail.source;
+    var d = document.createElement('div');
+    d.className = 'alert alert-lw';
+    d.textContent = '串接完成：' + (a ? a.localName + (a.id ? '#' + a.id : '') : '?') + ' → ' + (t ? t.localName + (t.id ? '#' + t.id : '') : '?');
+    document.getElementById('log').appendChild(d);
+    setTimeout(function () { d.remove(); }, 4000);
+  });
+</script>
+</body>
+</html>

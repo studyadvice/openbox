@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-stream 內容流：範例、屬性總覽與版本對照</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  body{background:#0C0D0C;color:#C6C7BD;font-size:1rem;}
+  .wrap{max-width:1600px;margin:0 auto;padding:24px 32px 64px 32px;}
+  h1{font-size:1.7rem;font-weight:800;color:#DBEDD8;margin:0 0 6px 0;}
+  h1 code{color:#51DBCF;font-size:1.2rem;}
+  .sub{color:#86877F;font-size:0.95rem;margin:0 0 20px 0;}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 36px 0;}
+  .toc a{border:1px solid #3B2A20;border-radius:999px;padding:4px 14px;color:#DBEDD8;text-decoration:none;font-size:0.9rem;}
+  .toc a:hover{border-color:#51DBCF;color:#51DBCF;}
+  h2.part{font-size:1.45rem;font-weight:800;color:#E3D322;margin:56px 0 24px 0;padding:0 0 10px 0;border-bottom:2px solid #3B2A20;}
+  section{margin:0 0 56px 0;}
+  .sec-title{display:flex;align-items:baseline;gap:12px;margin:0 0 14px 0;}
+  .sec-title h2{font-size:1.25rem;font-weight:700;color:#B484E8;margin:0;flex:0 0 auto;}
+  .sec-title p{margin:0 0 0 auto;font-size:0.85rem;color:#86877F;}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
+  pre{background:#161716;border:1px solid #3B2A20;border-radius:8px;padding:14px 18px;color:#C6C7BD;font-size:0.78rem;margin:0;white-space:pre-wrap;}
+  pre code{color:inherit;font-size:inherit;}
+  .cap{font-size:0.8rem;color:#86877F;margin:0 0 6px 0;}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px 0;}
+  .btns .btn{font-size:0.85rem;}
+  .log{margin:12px 0 0 0;font-size:0.9rem;}
+  table.attr{width:100%;border-collapse:collapse;font-size:0.88rem;margin:0 0 28px 0;}
+  table.attr th{text-align:left;color:#0C0D0C;background:#C6C7BD;padding:6px 12px;font-weight:700;}
+  table.attr td{padding:7px 12px;border-bottom:1px solid #3B2A20;vertical-align:top;color:#DBEDD8;}
+  table.attr td:first-child{color:#51DBCF;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;}
+  table.attr td:nth-child(2){color:#E3D322;white-space:nowrap;}
+  h3.cat{font-size:1.05rem;font-weight:700;margin:24px 0 8px 0;padding:0 0 0 12px;border-left:4px solid #FF91D7;color:#FF91D7;}
+  h3.cat.c-key{border-color:#51DBCF;color:#51DBCF;}
+  .diff{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .diff h4{font-size:0.95rem;margin:0 0 8px 0;}
+  .diff h4.old{color:#EF6661;}.diff h4.new{color:#71CD76;}
+  .stage-w{max-width:720px;}
+  .v15 h3.cat.c-key{border-color:#51DBCF;color:#51DBCF;}.v15 h3.cat.c-yellow{border-color:#E3D322;color:#E3D322;}.v15 h3.cat.c-green{border-color:#71CD76;color:#71CD76;}.v15 h3.cat.c-blue{border-color:#5DBAE8;color:#5DBAE8;}.v15 h3.cat.c-playful{border-color:#FFA987;color:#FFA987;}.v15 h3.cat.c-dreamy{border-color:#DE8EC9;color:#DE8EC9;}.v15 h3.cat.c-energetic{border-color:#B6FF00;color:#B6FF00;}
+  .v15 mark{background:#E3D322;color:#0C0D0C;padding:0 4px;border-radius:3px;}
+  .v15 table.attr td:nth-child(2){color:#86877F;white-space:normal;}
+  .v15 table.attr td:nth-child(3){color:#E3D322;white-space:nowrap;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><code>&lt;ui-stream&gt;</code> 內容流</h1>
+  <p class="sub">在 stream-item 裡寫 <code>&lt;stamp-fx&gt;</code>、<code>&lt;note-fx&gt;</code>、<code>&lt;mark-fx&gt;</code>、<code>&lt;remove-fx&gt;</code>、<code>&lt;swap-fx&gt;</code>，訊息出現後依序執行。寫法與 ui-play、ui-post 相同，程式碼內建在 ui-stream.js，不需要載入 ui-play.js。本頁合併了歷次範例：最上面是最新的 swap-fx，接著是 mark-fx 與 remove-fx、接著是可點 badge、舞台漸層，往下依序是 11-16 的特效、排版與畫面區，最後是 11-15 的基礎範例（v0.3 到 v0.5）。</p>
+  <nav class="toc"><a href="#itemdelay">修改：item-delay</a><a href="#markkinds">新：mark-fx 新樣式</a><a href="#palette">修改：色票 background</a><a href="#swapfx">新：swap-fx</a><a href="#markfx">新：mark-fx、remove-fx</a><a href="#badge">新：可點 badge</a><a href="#grad">新：舞台漸層</a><a href="#ex">範例 1 到 4</a><a href="#layout">排版 layout（範例 5 到 8）</a><a href="#stage">畫面區 stage（範例 9 到 11）</a><a href="#attrs">屬性總覽</a><a href="#base">基礎範例 v0.3 到 v0.5（11-15）</a><a href="#attrs-v05">完整屬性（v0.5）</a><a href="#diff">版本對照</a></nav>
+
+  <h2 class="part" id="itemdelay">修改：容器的 delay 改名為 item-delay</h2>
+  <section>
+    <div class="sec-title"><h2>時間屬性統一名稱</h2><p>容器上的間隔是「一則結束到下一則出現」，改叫 item-delay，和 ui-post 一致；delay 只留給「開始前等待」與單則的覆寫。舊名稱已停用。stream-item 與效果標籤上的 delay 不變。全域設定的欄位也從 delay 改成 itemDelay。</p></div>
+    <div class="diff">
+      <div><h4 class="old">修改前</h4><pre><code>&lt;ui-stream delay="800"&gt;
+  &lt;stream-item delay="1500"&gt;…&lt;/stream-item&gt;
+&lt;/ui-stream&gt;
+window.UiStreamConfig = { delay: 800 };</code></pre></div>
+      <div><h4 class="new">修改後</h4><pre><code>&lt;ui-stream item-delay="800"&gt;
+  &lt;stream-item delay="1500"&gt;…&lt;/stream-item&gt;
+&lt;/ui-stream&gt;
+window.UiStreamConfig = { itemDelay: 800 };</code></pre></div>
+    </div>
+  </section>
+
+  <h2 class="part" id="markkinds">新增：mark-fx 新增 highlight、underline、double、circle、bracket 與指向型 arrow</h2>
+  <section>
+    <div class="sec-title"><h2>新範例 H：與 ui-play 相同的六種標記</h2><p>highlight 螢光筆、bracket 括號、underline 底線（line-style 可改虛線、點線）、circle 圈起來、double 雙底線；arrow 沒寫 to 時，依 direction 從旁邊指向文字。寫了 kind，三個元件畫出來的效果一致；沒寫 kind 時 ui-stream 仍預設 box。</p></div>
+    <div class="two">
+      <div class="stage-w">
+<ui-stream id="mk2" title="Speaking Part 1：與 ui-play 相同的標記" controls speed-control height="300" speed="20" item-delay="600">
+  <stream-item from="student" name="Amy">I go jogging every day, rain or shine, and I swim on weekends too.</stream-item>
+  <stream-item from="teacher" name="老師">五個好用的片語，一個一個看。
+    <mark-fx target="#mk2 .us-msg:first-child .us-bubble" text="jogging" kind="highlight"></mark-fx>
+    <mark-fx target="#mk2 .us-msg:first-child .us-bubble" text="every day" kind="bracket"></mark-fx>
+    <mark-fx target="#mk2 .us-msg:first-child .us-bubble" text="rain or shine" kind="underline" line-style="dashed"></mark-fx>
+    <mark-fx target="#mk2 .us-msg:first-child .us-bubble" text="swim" kind="circle"></mark-fx>
+    <mark-fx target="#mk2 .us-msg:first-child .us-bubble" text="weekends" kind="double" color="yellow"></mark-fx>
+    <mark-fx target="#mk2 .us-msg:first-child .us-bubble" text="too" kind="arrow" direction="right" color="pink"></mark-fx>
+  </stream-item>
+</ui-stream>
+      </div>
+      <div>
+        <pre><code>&lt;ui-stream id="mk2" title="Speaking Part 1：與 ui-play 相同的標記" controls speed-control height="300" speed="20" item-delay="600"&gt;
+  &lt;stream-item from="student" name="Amy"&gt;I go jogging every day, rain or shine, and I swim on weekends too.&lt;/stream-item&gt;
+  &lt;stream-item from="teacher" name="老師"&gt;五個好用的片語，一個一個看。
+    &lt;mark-fx target="#mk2 .us-msg:first-child .us-bubble" text="jogging" kind="highlight"&gt;&lt;/mark-fx&gt;
+    &lt;mark-fx target="#mk2 .us-msg:first-child .us-bubble" text="every day" kind="bracket"&gt;&lt;/mark-fx&gt;
+    &lt;mark-fx target="#mk2 .us-msg:first-child .us-bubble" text="rain or shine" kind="underline" line-style="dashed"&gt;&lt;/mark-fx&gt;
+    &lt;mark-fx target="#mk2 .us-msg:first-child .us-bubble" text="swim" kind="circle"&gt;&lt;/mark-fx&gt;
+    &lt;mark-fx target="#mk2 .us-msg:first-child .us-bubble" text="weekends" kind="double" color="yellow"&gt;&lt;/mark-fx&gt;
+    &lt;mark-fx target="#mk2 .us-msg:first-child .us-bubble" text="too" kind="arrow" direction="right" color="pink"&gt;&lt;/mark-fx&gt;
+  &lt;/stream-item&gt;
+&lt;/ui-stream&gt;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="part" id="palette">修改：色票 base 改名為 background</h2>
+  <section>
+    <div class="sec-title"><h2>色票名稱與 ui-post 一致</h2><p>最深的底色 #0C0D0C 改叫 background，和 ui-post 的色票名稱相同；background 屬性的預設值也改成 background。舊名 base 仍可使用，既有頁面不用改。</p></div>
+    <div class="diff">
+      <div><h4 class="old">修改前</h4><pre><code>&lt;ui-stream background="base" stage="left" stage-to="base"&gt;…&lt;/ui-stream&gt;</code></pre></div>
+      <div><h4 class="new">修改後</h4><pre><code>&lt;ui-stream background="background" stage="left" stage-to="background"&gt;…&lt;/ui-stream&gt;</code></pre></div>
+    </div>
+  </section>
+
+  <h2 class="part" id="swapfx">新增：swap-fx 改寫文字</h2>
+  <section>
+    <div class="sec-title"><h2>新範例 G：strike、replace、retype 三種改寫</h2><p>寫法與 ui-play 相同：<code>to</code> 是新字；<code>mode="strike"</code>（預設）劃掉舊字、新字接在後面，<code>replace</code> 淡出淡入，<code>retype</code> 逐字刪除再打出。用 target 可以改前面的訊息；逐字打出的訊息也能改。試著在 retype 途中按暫停或改成 2x，再按「下一則」看它直接跳到改好的狀態。</p></div>
+    <div class="two">
+      <div class="stage-w">
+<ui-stream id="sw1" title="Writing Task 1：當場改寫" controls speed-control progress height="460" speed="20" item-delay="600">
+  <stream-item from="student" name="Ben">The number of visitors <span id="sw-a">were increased</span> sharply, and the <span id="sw-b">amount</span> of hotels also <span id="sw-c">raised</span>.</stream-item>
+  <stream-item from="teacher" name="老師">三個地方，用三種改法。
+    <swap-fx target="#sw-a" to="increased"></swap-fx>
+    <swap-fx target="#sw-b" to="number" mode="replace"></swap-fx>
+    <swap-fx target="#sw-c" to="rose" mode="retype"></swap-fx>
+    <note-fx target="#sw-c" position="bottom" stay="2500">raise 是及物動詞，這裡要用 rise</note-fx>
+  </stream-item>
+  <stream-item from="student" name="Ben" typed>So it should be: the number of hotels also rose.
+    <swap-fx text="also rose" to="rose as well" mode="retype" delay="400"></swap-fx>
+    <stamp-fx color="green" icon="check2" anchor="right" offset-x="-20" start="with" delay="300">Band 7</stamp-fx>
+  </stream-item>
+</ui-stream>
+      </div>
+      <div>
+        <pre><code>&lt;ui-stream id="sw1" title="Writing Task 1：當場改寫" controls speed-control progress height="460" speed="20" item-delay="600"&gt;
+  &lt;stream-item from="student" name="Ben"&gt;The number of visitors &lt;span id="sw-a"&gt;were increased&lt;/span&gt; sharply, and the &lt;span id="sw-b"&gt;amount&lt;/span&gt; of hotels also &lt;span id="sw-c"&gt;raised&lt;/span&gt;.&lt;/stream-item&gt;
+  &lt;stream-item from="teacher" name="老師"&gt;三個地方，用三種改法。
+    &lt;swap-fx target="#sw-a" to="increased"&gt;&lt;/swap-fx&gt;
+    &lt;swap-fx target="#sw-b" to="number" mode="replace"&gt;&lt;/swap-fx&gt;
+    &lt;swap-fx target="#sw-c" to="rose" mode="retype"&gt;&lt;/swap-fx&gt;
+    &lt;note-fx target="#sw-c" position="bottom" stay="2500"&gt;raise 是及物動詞，這裡要用 rise&lt;/note-fx&gt;
+  &lt;/stream-item&gt;
+  &lt;stream-item from="student" name="Ben" typed&gt;So it should be: the number of hotels also rose.
+    &lt;swap-fx text="also rose" to="rose as well" mode="retype" delay="400"&gt;&lt;/swap-fx&gt;
+    &lt;stamp-fx color="green" icon="check2" anchor="right" offset-x="-20" start="with" delay="300"&gt;Band 7&lt;/stamp-fx&gt;
+  &lt;/stream-item&gt;
+&lt;/ui-stream&gt;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="part" id="markfx">新增：mark-fx 文字標記、remove-fx 移除先前的效果</h2>
+  <section>
+    <div class="sec-title"><h2>新範例 E：mark-fx 六種標記</h2><p>寫法與 ui-post、ui-play 相同：box 框起來、strike 刪除線、wavy 波浪底線、cross 打叉、arrow 箭頭、color 文字變色。用 target 可以標記前面的訊息。暫停、倍速、重播、next()、goto() 都會影響它。</p></div>
+    <div class="two">
+      <div class="stage-w">
+<ui-stream id="mk1" title="Speaking Part 1：文字標記" controls speed-control progress height="480" speed="20" item-delay="600">
+  <stream-item from="student" name="Amy">Yes, I <span id="mk-v">very</span> like reading novels, because it <span id="mk-m">make</span> me relax.</stream-item>
+  <stream-item from="teacher" name="老師" typed>先看這兩個地方。
+    <mark-fx target="#mk-v" kind="strike"></mark-fx>
+    <note-fx target="#mk-v" start="with">very 不能修飾動詞，改成 really</note-fx>
+    <mark-fx target="#mk-m" kind="wavy"></mark-fx>
+  </stream-item>
+  <stream-item from="student" name="Amy">I really like reading novels, because it helps me unwind.
+    <mark-fx kind="box" text="really"></mark-fx>
+    <mark-fx kind="arrow" text="it" to="novels" color="yellow" start="with"></mark-fx>
+    <mark-fx kind="color" text="unwind" color="green"></mark-fx>
+  </stream-item>
+  <stream-item from="teacher" name="老師">Nice. "relax" 也可以，但 "me relax" 前面少了 help。
+    <mark-fx kind="cross" text="me relax"></mark-fx>
+  </stream-item>
+</ui-stream>
+      </div>
+      <div>
+        <pre><code>&lt;ui-stream id="mk1" title="Speaking Part 1：文字標記" controls speed-control progress height="480" speed="20" item-delay="600"&gt;
+  &lt;stream-item from="student" name="Amy"&gt;Yes, I &lt;span id="mk-v"&gt;very&lt;/span&gt; like reading novels, because it &lt;span id="mk-m"&gt;make&lt;/span&gt; me relax.&lt;/stream-item&gt;
+  &lt;stream-item from="teacher" name="老師" typed&gt;先看這兩個地方。
+    &lt;mark-fx target="#mk-v" kind="strike"&gt;&lt;/mark-fx&gt;
+    &lt;note-fx target="#mk-v" start="with"&gt;very 不能修飾動詞，改成 really&lt;/note-fx&gt;
+    &lt;mark-fx target="#mk-m" kind="wavy"&gt;&lt;/mark-fx&gt;
+  &lt;/stream-item&gt;
+  &lt;stream-item from="student" name="Amy"&gt;I really like reading novels, because it helps me unwind.
+    &lt;mark-fx kind="box" text="really"&gt;&lt;/mark-fx&gt;
+    &lt;mark-fx kind="arrow" text="it" to="novels" color="yellow" start="with"&gt;&lt;/mark-fx&gt;
+    &lt;mark-fx kind="color" text="unwind" color="green"&gt;&lt;/mark-fx&gt;
+  &lt;/stream-item&gt;
+  &lt;stream-item from="teacher" name="老師"&gt;Nice. "relax" 也可以，但 "me relax" 前面少了 help。
+    &lt;mark-fx kind="cross" text="me relax"&gt;&lt;/mark-fx&gt;
+  &lt;/stream-item&gt;
+&lt;/ui-stream&gt;</code></pre>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="sec-title"><h2>新範例 F：remove-fx 依名稱或位置移除</h2><p>效果標籤加 name，&lt;remove-fx name="a,b"&gt; 依名稱移除，可以跨訊息；沒寫 name 時用 target、text、nth 指到先前效果的位置，effect 限定只移除 stamp、note 或 mark。淡出時間用 speed 或 fade-out，預設 300。</p></div>
+    <div class="two">
+      <div class="stage-w">
+<ui-stream id="rm1" title="Writing Task 1：標完再拿掉" controls speed-control height="440" speed="20" item-delay="600">
+  <stream-item from="student" name="Ben">The number of visitors <span id="rm-w">were increased</span> sharply in 2020.</stream-item>
+  <stream-item from="teacher" name="老師">兩個問題：主詞是 number，而且 increase 不用被動。
+    <mark-fx target="#rm-w" kind="strike" name="m1"></mark-fx>
+    <stamp-fx target="#rm-w" color="red" size="1rem" start="with" delay="200" name="st">文法</stamp-fx>
+    <note-fx target="#rm-w" position="bottom" name="n1">改成 increased</note-fx>
+    <remove-fx name="st" delay="1200" speed="500"></remove-fx>
+  </stream-item>
+  <stream-item from="student" name="Ben">The number of visitors increased sharply in 2020.
+    <remove-fx name="m1,n1"></remove-fx>
+    <stamp-fx color="green" icon="check2" anchor="right" offset-x="-20">Band 7</stamp-fx>
+  </stream-item>
+  <stream-item from="teacher" name="老師">另一種寫法：依位置移除，不必取名。
+    <mark-fx kind="box" text="另一種寫法"></mark-fx>
+    <remove-fx text="另一種寫法" effect="mark" delay="1000"></remove-fx>
+  </stream-item>
+</ui-stream>
+      </div>
+      <div>
+        <pre><code>&lt;ui-stream id="rm1" title="Writing Task 1：標完再拿掉" controls speed-control height="440" speed="20" item-delay="600"&gt;
+  &lt;stream-item from="student" name="Ben"&gt;The number of visitors &lt;span id="rm-w"&gt;were increased&lt;/span&gt; sharply in 2020.&lt;/stream-item&gt;
+  &lt;stream-item from="teacher" name="老師"&gt;兩個問題：主詞是 number，而且 increase 不用被動。
+    &lt;mark-fx target="#rm-w" kind="strike" name="m1"&gt;&lt;/mark-fx&gt;
+    &lt;stamp-fx target="#rm-w" color="red" size="1rem" start="with" delay="200" name="st"&gt;文法&lt;/stamp-fx&gt;
+    &lt;note-fx target="#rm-w" position="bottom" name="n1"&gt;改成 increased&lt;/note-fx&gt;
+    &lt;remove-fx name="st" delay="1200" speed="500"&gt;&lt;/remove-fx&gt;
+  &lt;/stream-item&gt;
+  &lt;stream-item from="student" name="Ben"&gt;The number of visitors increased sharply in 2020.
+    &lt;remove-fx name="m1,n1"&gt;&lt;/remove-fx&gt;
+    &lt;stamp-fx color="green" icon="check2" anchor="right" offset-x="-20"&gt;Band 7&lt;/stamp-fx&gt;
+  &lt;/stream-item&gt;
+  &lt;stream-item from="teacher" name="老師"&gt;另一種寫法：依位置移除，不必取名。
+    &lt;mark-fx kind="box" text="另一種寫法"&gt;&lt;/mark-fx&gt;
+    &lt;remove-fx text="另一種寫法" effect="mark" delay="1000"&gt;&lt;/remove-fx&gt;
+  &lt;/stream-item&gt;
+&lt;/ui-stream&gt;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="part" id="badge">11-20-26 新增：可點擊的 badge（badge-click、data-chart）</h2>
+  <section>
+    <div class="sec-title"><h2>新範例 D：點徽章，在旁邊產生圖表</h2><p><code>stream-item</code> 加 <code>badge-click</code>，徽章變成可點；點下去發出 <code>ui-stream:badge</code>，<code>detail.data</code> 是 <code>data-chart</code> 的值。搭配 <code>link-when do="feed"</code>，就會把它指向的 template 複製進目標容器（需要載入 <code>ui-charts.js</code> 與 <code>link-when.js</code>）。</p></div>
+    <style>.bc-fill > ui-chart{width:100%;height:100%}</style>
+    <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:16px;align-items:start">
+  <ui-stream id="bc-st" autoplay height="320" speed="15" item-delay="300">
+    <stream-item from="teacher" name="老師" badge="看圖 1" badge-click data-chart="#bc-tpl-a">先看海外遊客的變化。</stream-item>
+    <stream-item from="teacher" name="老師" badge="看圖 2" badge-click badge-color="playful" data-chart="#bc-tpl-b">再看花費分布。</stream-item>
+  </ui-stream>
+  <div id="bc-slot" class="bc-fill" style="height:340px;background:#242424;border:1px solid #3B2A20;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:center;color:#86877F">點左邊的徽章，圖表會出現在這裡</div>
+</div>
+<template id="bc-tpl-a">
+  <ui-chart type="column" title="Visitors (thousands)" series="Local,Overseas" show-values>
+    <chart-row label="2020" values="48,21"></chart-row>
+    <chart-row label="2021" values="51,44"></chart-row>
+    <chart-row label="2022" values="53,61"></chart-row>
+  </ui-chart>
+</template>
+<template id="bc-tpl-b">
+  <ui-chart type="pie" title="Tourist spending" unit="%" show-values>
+    <chart-row label="Accommodation" value="32"></chart-row>
+    <chart-row label="Food" value="26"></chart-row>
+    <chart-row label="Transport" value="14"></chart-row>
+    <chart-row label="Other" value="28"></chart-row>
+  </ui-chart>
+</template>
+<link-when source="#bc-st" event="ui-stream:badge" target="#bc-slot" do="feed"></link-when>
+    <pre style="margin:16px 0 0 0"><code>&lt;div style="display:grid;grid-template-columns:1fr 1.2fr;gap:16px;align-items:start"&gt;
+  &lt;ui-stream id="bc-st" autoplay height="320" speed="15" item-delay="300"&gt;
+    &lt;stream-item from="teacher" name="老師" badge="看圖 1" badge-click data-chart="#bc-tpl-a"&gt;先看海外遊客的變化。&lt;/stream-item&gt;
+    &lt;stream-item from="teacher" name="老師" badge="看圖 2" badge-click badge-color="playful" data-chart="#bc-tpl-b"&gt;再看花費分布。&lt;/stream-item&gt;
+  &lt;/ui-stream&gt;
+  &lt;div id="bc-slot" style="height:340px;background:#242424;border:1px solid #3B2A20;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:center;color:#86877F"&gt;點左邊的徽章，圖表會出現在這裡&lt;/div&gt;
+&lt;/div&gt;
+&lt;template id="bc-tpl-a"&gt;
+  &lt;ui-chart type="column" title="Visitors (thousands)" series="Local,Overseas" show-values&gt;
+    &lt;chart-row label="2020" values="48,21"&gt;&lt;/chart-row&gt;
+    &lt;chart-row label="2021" values="51,44"&gt;&lt;/chart-row&gt;
+    &lt;chart-row label="2022" values="53,61"&gt;&lt;/chart-row&gt;
+  &lt;/ui-chart&gt;
+&lt;/template&gt;
+&lt;template id="bc-tpl-b"&gt;
+  &lt;ui-chart type="pie" title="Tourist spending" unit="%" show-values&gt;
+    &lt;chart-row label="Accommodation" value="32"&gt;&lt;/chart-row&gt;
+    &lt;chart-row label="Food" value="26"&gt;&lt;/chart-row&gt;
+    &lt;chart-row label="Transport" value="14"&gt;&lt;/chart-row&gt;
+    &lt;chart-row label="Other" value="28"&gt;&lt;/chart-row&gt;
+  &lt;/ui-chart&gt;
+&lt;/template&gt;
+&lt;link-when source="#bc-st" event="ui-stream:badge" target="#bc-slot" do="feed"&gt;&lt;/link-when&gt;</code></pre>
+  </section>
+
+  <h2 class="part" id="grad">11-18-26 新增：舞台背景漸層 stage-from、stage-to</h2>
+  <template id="g-cover"><div style="text-align:center"><div style="font-size:1rem;color:#86877F;margin:0 0 8px 0">Lesson 6</div><div style="font-size:2.2rem;font-weight:800;color:#DBEDD8">語塊個論</div><div style="font-size:1.2rem;color:#51DBCF;margin:10px 0 0 0">舞台背景：由上到下的雙色漸層</div></div></template>
+  <template id="g-note"><div style="font-size:1.4rem;line-height:1.7;color:#DBEDD8"><span style="color:#FF91D7">It</span> really helps me get going in the morning <span style="color:#51DBCF">to have a black coffee before work</span>.</div></template>
+  <section>
+    <div class="sec-title"><h2>新範例 C：stage-from、stage-to</h2><p>左邊用色票名稱，右邊用 #242424 (rgb 36,36,36) 當上層底色，往下漸層到 background。</p></div>
+    <div class="two">
+      <ui-stream id="g1" stage="left" stage-width="55" stage-from="bg-alternative" stage-to="background" stage-start="#g-cover" step height="360">
+        <stream-item from="teacher" name="老師">Where do you usually get your coffee?</stream-item>
+        <stream-item from="student" name="Amy" stage="#g-note">It really helps me get going in the morning to have a black coffee before work.</stream-item>
+      </ui-stream>
+      <ui-stream id="g2" stage="left" stage-width="55" stage-from="#242424" stage-to="background" stage-start="#g-cover" step height="360">
+        <stream-item from="teacher" name="老師">Where do you usually get your coffee?</stream-item>
+        <stream-item from="student" name="Amy" stage="#g-note">It really helps me get going in the morning to have a black coffee before work.</stream-item>
+      </ui-stream>
+    </div>
+    <pre style="margin:16px 0 0 0">&lt;ui-stream stage="left" stage-from="bg-alternative" stage-to="background" …&gt;…&lt;/ui-stream&gt;   ← 色票名稱
+&lt;ui-stream stage="left" stage-from="#242424" stage-to="background" …&gt;…&lt;/ui-stream&gt;          ← #242424 即 rgb(36,36,36)
+
+規則
+  方向固定由上到下，兩端都是實色，不用透明度
+  值可以是色票名稱或色碼；只寫一端時，另一端用外框背景（background 屬性，預設色票 background）
+  兩個都不寫就維持原狀（沒有漸層）
+  漸層鋪在整個畫面區，圖片與 template 都疊在上面；有自己背景色的 template 會蓋住漸層
+  文字顏色不會自動調整，兩端建議都選深色</pre>
+  </section>
+
+  <h2 class="part" id="ex">11-16-26 範例</h2>
+  <section>
+    <div class="sec-title"><h2>範例 1：批改重播，特效配合播放控制</h2><p>試著在蓋章途中按暫停，或把速度改成 2x：特效會停住、加速。特效播完才會進入下一則。</p></div>
+    <div class="two">
+      <div class="stage-w">
+<ui-stream id="s1" title="Writing Task 2：批改重播" controls speed-control progress height="460" speed="22" item-delay="700">
+  <stream-item from="student" name="Amy">Nowadays, social media <span id="w1">make</span> people more lonely than before.</stream-item>
+  <stream-item from="teacher" name="老師" typed>主詞和動詞要一致，再看一次這句。
+    <note-fx target="#w1">主詞 social media 是單數，動詞要用 makes</note-fx>
+    <stamp-fx target="#w1" start="with" delay="400" color="red" size="1.1rem">文法</stamp-fx>
+  </stream-item>
+  <stream-item from="student" name="Amy">Nowadays, social media makes people lonelier than before.
+    <stamp-fx color="green" icon="check2" anchor="right" offset-x="-20">Band 7</stamp-fx>
+  </stream-item>
+  <stream-item from="system">文法範圍與準確度 6.0 → 6.5</stream-item>
+</ui-stream>
+      </div>
+      <div>
+        <pre><code>&lt;ui-stream id="s1" title="Writing Task 2：批改重播" controls speed-control progress height="460" speed="22" item-delay="700"&gt;
+  &lt;stream-item from="student" name="Amy"&gt;Nowadays, social media &lt;span id="w1"&gt;make&lt;/span&gt; people more lonely than before.&lt;/stream-item&gt;
+  &lt;stream-item from="teacher" name="老師" typed&gt;主詞和動詞要一致，再看一次這句。
+    &lt;note-fx target="#w1"&gt;主詞 social media 是單數，動詞要用 makes&lt;/note-fx&gt;
+    &lt;stamp-fx target="#w1" start="with" delay="400" color="red" size="1.1rem"&gt;文法&lt;/stamp-fx&gt;
+  &lt;/stream-item&gt;
+  &lt;stream-item from="student" name="Amy"&gt;Nowadays, social media makes people lonelier than before.
+    &lt;stamp-fx color="green" icon="check2" anchor="right" offset-x="-20"&gt;Band 7&lt;/stamp-fx&gt;
+  &lt;/stream-item&gt;
+  &lt;stream-item from="system"&gt;文法範圍與準確度 6.0 → 6.5&lt;/stream-item&gt;
+&lt;/ui-stream&gt;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title"><h2>範例 2：text 對準一段文字、暫時評語、直書章</h2><p>stay 設定停留時間，時間到淡出移除。</p></div>
+    <div class="two">
+      <div class="stage-w">
+<ui-stream id="s2" controls height="420" speed="20" item-delay="600" autoplay>
+  <stream-item from="student" name="Ken">I <span id="k1">very like</span> reading books in my free time, it make me relax.</stream-item>
+  <stream-item from="teacher" name="老師" typed>這句有兩個常見錯誤。
+    <note-fx target="#k1" position="bottom" stay="2600" border-color="urgent" color="urgent">very 不能修飾動詞</note-fx>
+  </stream-item>
+  <stream-item from="teacher" name="老師">改成：I <b>really</b> like reading books, and it <b>helps me relax</b>.
+    <stamp-fx text="really" anchor="top" shape="rect" size="0.9rem" color="yellow" rotate="random" stay="2500">改</stamp-fx>
+    <stamp-fx text="helps me relax" start="after" shape="circle" direction="vertical" color="key" size="1rem">通過</stamp-fx>
+  </stream-item>
+</ui-stream>
+      </div>
+      <div>
+        <pre><code>&lt;ui-stream id="s2" controls height="420" speed="20" item-delay="600" autoplay&gt;
+  &lt;stream-item from="student" name="Ken"&gt;I &lt;span id="k1"&gt;very like&lt;/span&gt; reading books in my free time, it make me relax.&lt;/stream-item&gt;
+  &lt;stream-item from="teacher" name="老師" typed&gt;這句有兩個常見錯誤。
+    &lt;note-fx target="#k1" position="bottom" stay="2600" border-color="urgent" color="urgent"&gt;very 不能修飾動詞&lt;/note-fx&gt;
+  &lt;/stream-item&gt;
+  &lt;stream-item from="teacher" name="老師"&gt;改成：I &lt;b&gt;really&lt;/b&gt; like reading books, and it &lt;b&gt;helps me relax&lt;/b&gt;.
+    &lt;stamp-fx text="really" anchor="top" shape="rect" size="0.9rem" color="yellow" rotate="random" stay="2500"&gt;改&lt;/stamp-fx&gt;
+    &lt;stamp-fx text="helps me relax" start="after" shape="circle" direction="vertical" color="key" size="1rem"&gt;通過&lt;/stamp-fx&gt;
+  &lt;/stream-item&gt;
+&lt;/ui-stream&gt;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title"><h2>範例 3：step 模式、next() 與 goto()</h2><p>next() 遇到特效進行中，會先快轉完成；goto() 跳過去的訊息直接畫出最終狀態。</p></div>
+    <div class="two">
+      <div class="stage-w">
+<div class="btns">
+  <button class="btn btn-outline-info" id="s3-next"><i class="bi bi-skip-end-fill"></i> next()</button>
+  <button class="btn btn-outline-warning" id="s3-goto"><i class="bi bi-fast-forward-fill"></i> goto(3)</button>
+  <button class="btn btn-outline-light" id="s3-reset"><i class="bi bi-arrow-counterclockwise"></i> goto(0)</button>
+</div>
+<ui-stream id="s3" step height="380">
+  <stream-item from="student" name="Mia">The graph shows the number of tourists increased dramatically.</stream-item>
+  <stream-item from="teacher" name="老師">動詞時態沒問題，但少了數據。
+    <note-fx position="left" speed="900">補上具體數字，例如 from 2 million to 5 million</note-fx>
+    <stamp-fx start="after" color="playful" speed="1600">缺數據</stamp-fx>
+  </stream-item>
+  <stream-item from="student" name="Mia">The number of tourists rose dramatically from 2 million to 5 million.
+    <stamp-fx color="green" icon="check2-all">Task Achievement</stamp-fx>
+  </stream-item>
+</ui-stream>
+<div class="alert alert-dark log" id="s3-log">step 模式：每按一次 next() 前進一則。</div>
+      </div>
+      <div>
+        <pre><code>&lt;ui-stream id="s3" step height="380"&gt;
+  &lt;stream-item from="student" name="Mia"&gt;The graph shows…&lt;/stream-item&gt;
+  &lt;stream-item from="teacher" name="老師"&gt;動詞時態沒問題，但少了數據。
+    &lt;note-fx position="left" speed="900"&gt;補上具體數字…&lt;/note-fx&gt;
+    &lt;stamp-fx start="after" color="playful" speed="1600"&gt;缺數據&lt;/stamp-fx&gt;
+  &lt;/stream-item&gt;
+  &lt;stream-item from="student" name="Mia"&gt;The number of tourists rose…
+    &lt;stamp-fx color="green" icon="check2-all"&gt;Task Achievement&lt;/stamp-fx&gt;
+  &lt;/stream-item&gt;
+&lt;/ui-stream&gt;
+
+&lt;script&gt;
+  const s3 = document.getElementById('s3');
+  s3.next();     // 特效進行中按：先快轉完成特效，再顯示下一則
+  s3.goto(3);    // 直接跳到第 3 則，特效以最終狀態畫出，不播動畫
+&lt;/script&gt;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title"><h2>範例 4：live 模式，用 add() 送出含特效的訊息</h2><p>ui-contacts 送出的 p-msg 裡寫特效標籤也一樣有效。</p></div>
+    <div class="two">
+      <div class="stage-w">
+<div class="btns">
+  <button class="btn btn-outline-info" id="s4-a">學生送出答案</button>
+  <button class="btn btn-outline-danger" id="s4-b">老師蓋章退回</button>
+  <button class="btn btn-outline-success" id="s4-c">老師蓋章通過</button>
+</div>
+<ui-stream id="s4" mode="live" height="360"></ui-stream>
+      </div>
+      <div>
+        <pre><code>&lt;ui-stream id="s4" mode="live" height="360"&gt;&lt;/ui-stream&gt;
+
+&lt;script&gt;
+  const s4 = document.getElementById('s4');
+  // html 裡直接寫 stamp-fx、note-fx，add() 會自動拆出來執行
+  s4.add({ from: 'student', name: 'Leo', text: 'In my opinion, I think online learning is better.' });
+  s4.add({ from: 'teacher', name: '老師',
+           html: 'In my opinion 和 I think 重複了。&lt;stamp-fx color="red"&gt;重複&lt;/stamp-fx&gt;' });
+  s4.add({ from: 'teacher', name: '老師',
+           html: '改成 I believe online learning is better. &lt;stamp-fx color="green" icon="check2"&gt;通過&lt;/stamp-fx&gt;' });
+&lt;/script&gt;</code></pre>
+      </div>
+    </div>
+  </section>
+
+
+  <h2 class="part" id="layout">排版 layout（flat、tail、split）</h2>
+  <p style="font-size:0.95rem;color:#86877F;margin:-8px 0 28px 0;">layout 改的是整個內容流的排法，跟 data-style（單一氣泡外觀）是不同層次。每種排版都有得有失：flat 不分左右、tail 沒有頭像、split 的 side 改成決定左欄或右欄。</p>
+
+  <!-- ══════════ 範例 5 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>範例 5：layout="flat" 平鋪式</h2><p>像 Slack。全部靠左、沒有氣泡框，同一人連續發言合併；system 變成左邊有色條的引用區塊，和文字對齊。</p></div>
+    <div class="two">
+      <ui-stream id="e15" layout="flat" controls autoplay item-delay="500" height="460">
+        <stream-role name="examiner" label="Examiner" color="playful" icon="person-badge-fill"></stream-role>
+        <stream-role name="candidate" label="Candidate" color="blue"></stream-role>
+        <stream-item from="examiner" time="10:02">Do you drink coffee?</stream-item>
+        <stream-item from="candidate" time="10:02">Yes, every day.</stream-item>
+        <stream-item from="candidate">It really helps me get going in the morning <c-key>to have a black coffee before work</c-key>.</stream-item>
+        <stream-item from="system" color="calm"><c-key>不定詞片語當名詞</c-key>：It 是虛主詞，真正的主詞是句尾的 to have a black coffee before work。</stream-item>
+        <stream-item from="examiner" time="10:03">Do you usually make it at home?</stream-item>
+        <stream-item from="candidate" time="10:03">Not really. I <c-key>need to grab one</c-key> on my way to the office.</stream-item>
+      </ui-stream>
+      <pre>&lt;ui-stream layout="flat" controls autoplay height="460"&gt;
+  &lt;stream-role name="examiner" label="Examiner" color="playful"
+               icon="person-badge-fill"&gt;&lt;/stream-role&gt;
+  &lt;stream-role name="candidate" label="Candidate" color="blue"&gt;&lt;/stream-role&gt;
+  &lt;stream-item from="examiner" time="10:02"&gt;Do you drink coffee?&lt;/stream-item&gt;
+  &lt;stream-item from="candidate" time="10:02"&gt;Yes, every day.&lt;/stream-item&gt;
+  &lt;stream-item from="candidate"&gt;It really helps me …&lt;/stream-item&gt;
+  &lt;stream-item from="system" color="calm"&gt;不定詞片語當名詞：…&lt;/stream-item&gt;
+&lt;/ui-stream&gt;
+
+flat 的規則
+  side：left、right 一律靠左；center 變成引用區塊
+  data-style：不套用
+  頭像：圓角方形；連續發言時隱藏，且不佔高度
+  avatar-repeat：沒寫時等同 first（名字只在第一則）
+  gap-same：沒寫時是 4
+  引用區塊和 reveal 會縮排到文字的位置（avatar="false" 時不縮排）</pre>
+    </div>
+  </section>
+
+  <!-- ══════════ 範例 6 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>範例 6：layout="tail" 尾巴氣泡</h2><p>像 iMessage。實心大圓角、不顯示頭像，同一人連續發言只有最後一則有尾巴；system 變成置中小字。</p></div>
+    <div class="two">
+      <ui-stream id="e16" layout="tail" controls autoplay item-delay="500" height="460" bubble-width="72">
+        <stream-role name="examiner" label="Examiner" color="bg-alternative" text-color="vanilla" side="left"></stream-role>
+        <stream-role name="candidate" label="Candidate" color="blue" side="right"></stream-role>
+        <stream-item from="examiner">Do you drink coffee?</stream-item>
+        <stream-item from="candidate">Yes, every day.</stream-item>
+        <stream-item from="candidate">It really helps me get going in the morning to have a black coffee before work.</stream-item>
+        <stream-item from="system">不定詞片語當名詞：It 是虛主詞，真主詞在句尾。</stream-item>
+        <stream-item from="examiner">Do you usually make it at home?</stream-item>
+        <stream-item from="candidate" typed>Not really. I need to grab one on my way to the office.</stream-item>
+      </ui-stream>
+      <pre>&lt;ui-stream layout="tail" controls autoplay height="460" bubble-width="72"&gt;
+  &lt;stream-role name="examiner" label="Examiner" color="bg-alternative"
+               text-color="vanilla" side="left"&gt;&lt;/stream-role&gt;
+  &lt;stream-role name="candidate" label="Candidate" color="blue"
+               side="right"&gt;&lt;/stream-role&gt;
+  …
+&lt;/ui-stream&gt;
+
+tail 的規則
+  頭像：不顯示（avatar、avatar-size 不作用）
+  data-style：不套用，一律用角色顏色填滿
+  文字色：預設深色，用角色的 text-color 覆寫
+  圓角：bubble-radius + 6；尾巴那一角固定 4px
+  尾巴：只留在同一人連續發言的最後一則
+  avatar-repeat：沒寫時等同 first（名字只在第一則）
+  gap-same：沒寫時是 4</pre>
+    </div>
+  </section>
+
+  <!-- ══════════ 範例 7 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>範例 7：layout="split" 雙欄對照</h2><p>side="left" 進左欄、side="right" 進右欄，另一欄留空；center 橫跨兩欄。split-labels 加上欄位標題。</p></div>
+    <div class="two">
+      <ui-stream id="e17" layout="split" split-labels="Band 6 原句:playful, Band 7 改寫:green" controls autoplay item-delay="500" height="460" avatar="false">
+        <stream-role name="b6" label="原句" color="playful" side="left"></stream-role>
+        <stream-role name="b7" label="改寫" color="green" side="right"></stream-role>
+        <stream-item from="b6">I drink black coffee every morning because it helps me.</stream-item>
+        <stream-item from="b7">It really helps me get going in the morning <c-key>to have a black coffee</c-key>.</stream-item>
+        <stream-item from="system" color="calm">改寫用了 It 虛主詞，把不定詞片語放到句尾當真主詞。</stream-item>
+        <stream-item from="b6">I buy coffee before the meeting.</stream-item>
+        <stream-item from="b7">I <c-key>need to grab a black coffee</c-key> before the meeting.</stream-item>
+      </ui-stream>
+      <pre>&lt;ui-stream layout="split"
+           split-labels="Band 6 原句:playful, Band 7 改寫:green"
+           controls autoplay height="460" avatar="false"&gt;
+  &lt;stream-role name="b6" label="原句" color="playful" side="left"&gt;&lt;/stream-role&gt;
+  &lt;stream-role name="b7" label="改寫" color="green" side="right"&gt;&lt;/stream-role&gt;
+  &lt;stream-item from="b6"&gt;I drink black coffee every morning …&lt;/stream-item&gt;
+  &lt;stream-item from="b7"&gt;It really helps me …&lt;/stream-item&gt;
+  &lt;stream-item from="system" color="calm"&gt;改寫用了 It 虛主詞 …&lt;/stream-item&gt;
+&lt;/ui-stream&gt;
+
+split 的規則
+  side：left 左欄、right 右欄、center 橫跨兩欄
+  每則訊息佔滿自己那一欄的寬度（bubble-width 不作用）
+  靠右欄的訊息，頭像和名字也在左邊，兩欄讀起來一致
+  data-style：照常套用
+  split-labels：逗號分隔兩個標題，冒號後面是顏色（可省略）
+  中間的分隔線用 border-color</pre>
+    </div>
+  </section>
+
+  <!-- ══════════ 範例 8 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>範例 8：搭配 ui-contacts 拖放與 reveal</h2><p>三個 mode="live" 的內容流，各有一組通訊錄。把卡片拖進下方的內容流（或按電話圖示）；Candidate 的第二則會用 reveal 帶出文法解說。</p></div>
+    <template id="note18"><c-key>不定詞片語當名詞</c-key>：<code>to + 原形動詞</code>（加上受詞或修飾語）整串當一個名詞，可以當主詞、及物動詞的受詞、主詞補語或受詞補語。主詞太長時，常用 <c-yellow>It</c-yellow> 當虛主詞，把不定詞片語移到句尾。</template>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:start;">
+      <div>
+        <ui-contacts for="f18" columns="2" show-menu="false">
+          <p-card name="Examiner" color="playful" icon="person-badge-fill"><p-msg>Do you drink coffee?</p-msg><p-msg>Do you usually make it at home?</p-msg></p-card>
+          <p-card name="Candidate" color="blue"><p-msg>Yes, every day.</p-msg><p-msg reveal="note18">It really helps me get going in the morning to have a black coffee before work.</p-msg><p-msg>Not really. I need to grab one on my way to the office.</p-msg></p-card>
+        </ui-contacts>
+        <div style="margin:12px 0 0 0"><ui-stream id="f18" mode="live" layout="flat" height="420" title="flat" title-size="1rem" animation="pop"></ui-stream></div>
+      </div>
+      <div>
+        <ui-contacts for="t18" columns="2" show-menu="false">
+          <p-card name="Examiner" color="bg-alternative" text-color="vanilla" icon="person-badge-fill"><p-msg>Do you drink coffee?</p-msg><p-msg>Do you usually make it at home?</p-msg></p-card>
+          <p-card name="Candidate" color="blue" side="right"><p-msg>Yes, every day.</p-msg><p-msg reveal="note18">It really helps me get going in the morning to have a black coffee before work.</p-msg><p-msg>Not really. I need to grab one on my way to the office.</p-msg></p-card>
+        </ui-contacts>
+        <div style="margin:12px 0 0 0"><ui-stream id="t18" mode="live" layout="tail" height="420" title="tail" title-size="1rem" animation="pop"></ui-stream></div>
+      </div>
+      <div>
+        <ui-contacts for="s18" columns="2" show-menu="false">
+          <p-card name="Examiner" color="playful" icon="person-badge-fill"><p-msg>Do you drink coffee?</p-msg><p-msg>Do you usually make it at home?</p-msg></p-card>
+          <p-card name="Candidate" color="blue" side="right"><p-msg>Yes, every day.</p-msg><p-msg reveal="note18">It really helps me get going in the morning to have a black coffee before work.</p-msg><p-msg>Not really. I need to grab one on my way to the office.</p-msg></p-card>
+        </ui-contacts>
+        <div style="margin:12px 0 0 0"><ui-stream id="s18" mode="live" layout="split" split-labels="Examiner:playful, Candidate:blue" height="420" title="split" title-size="1rem" animation="pop" avatar-size="32"></ui-stream></div>
+      </div>
+    </div>
+    <pre style="margin:16px 0 0 0">&lt;template id="note18"&gt;&lt;c-key&gt;不定詞片語當名詞&lt;/c-key&gt;：…&lt;/template&gt;
+
+&lt;ui-contacts for="s18" columns="2" show-menu="false"&gt;
+  &lt;p-card name="Examiner" color="playful"&gt;…&lt;/p-card&gt;
+  &lt;p-card name="Candidate" color="blue" side="right"&gt;      ← split、tail 靠 side 分邊；flat 不看 side
+    &lt;p-msg&gt;Yes, every day.&lt;/p-msg&gt;
+    &lt;p-msg reveal="note18"&gt;It really helps me …&lt;/p-msg&gt;    ← 這一則之後出現解說
+  &lt;/p-card&gt;
+&lt;/ui-contacts&gt;
+
+&lt;ui-stream id="s18" mode="live" layout="split"
+           split-labels="Examiner:playful, Candidate:blue" height="420"&gt;&lt;/ui-stream&gt;</pre>
+  </section>
+
+
+  <h2 class="part" id="stage">畫面區 stage</h2>
+  <p style="font-size:0.95rem;color:#86877F;margin:-8px 0 28px 0;">在外框裡切出一塊畫面區。訊息一出現，畫面區就淡入切換成那一則 stage 屬性指定的圖片或 template；沒寫 stage 的訊息不動畫面區。stage 和 reveal 各自獨立，同一則可以同時使用。</p>
+
+  <!-- 畫面區用的 template：範例 9 到 21 共用 -->
+  <template id="st-cover"><div style="text-align:center"><div style="font-size:1rem;color:#86877F;margin:0 0 8px 0">Lesson 6</div><div style="font-size:2.4rem;font-weight:800;color:#DBEDD8">語塊個論</div><div style="font-size:1.3rem;color:#51DBCF;margin:10px 0 0 0">不定詞片語</div></div></template>
+  <template id="st-adj"><div style="font-size:1.6rem;line-height:1.6;color:#DBEDD8">hot <u style="text-decoration-color:#51DBCF">drinks</u> <span style="color:#51DBCF">to go</span></div><div style="font-size:1.05rem;margin:14px 0 0 0;line-height:1.7"><span style="color:#E3D322">形容詞</span>：後位修飾名詞 drinks。<br>to go 在這裡就是「外帶」。</div></template>
+  <template id="st-noun-s"><div style="font-size:1.4rem;line-height:1.7;color:#DBEDD8"><span style="color:#FF91D7">It</span> really helps me get going in the morning <span style="color:#51DBCF">to have a black coffee before work</span>.</div><div style="font-size:1.05rem;margin:14px 0 0 0;line-height:1.7"><span style="color:#E3D322">名詞</span>：真主詞。It 是虛主詞，把太長的主詞移到句尾。</div></template>
+  <template id="st-noun-o"><div style="font-size:1.5rem;line-height:1.7;color:#DBEDD8">I <u style="text-decoration-color:#5DBAE8">need</u> <span style="color:#51DBCF">to grab a black coffee</span> before the meeting.</div><div style="font-size:1.05rem;margin:14px 0 0 0;line-height:1.7"><span style="color:#E3D322">名詞</span>：當及物動詞 need 的受詞。</div></template>
+  <template id="st-table"><table style="border-collapse:collapse;font-size:1rem;min-width:420px"><tr><th style="text-align:left;padding:6px 12px;background:#3B2A20;color:#DBEDD8">詞性</th><th style="text-align:left;padding:6px 12px;background:#3B2A20;color:#DBEDD8">功能</th></tr><tr><td style="padding:6px 12px;border-bottom:1px solid #3B2A20;color:#51DBCF">形容詞</td><td style="padding:6px 12px;border-bottom:1px solid #3B2A20">後位修飾名詞</td></tr><tr><td style="padding:6px 12px;border-bottom:1px solid #3B2A20;color:#51DBCF">名詞</td><td style="padding:6px 12px;border-bottom:1px solid #3B2A20">主詞、受詞、主詞補語、受詞補語</td></tr><tr><td style="padding:6px 12px;color:#51DBCF">副詞</td><td style="padding:6px 12px">修飾整句</td></tr></table></template>
+  <template id="note19"><c-key>不定詞片語當名詞</c-key>：It 是虛主詞，真主詞是句尾的 to have a black coffee before work。</template>
+
+  <!-- ══════════ 範例 9 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>範例 9：stage="left" stage-width="60"</h2><p>stage 的值以 # 開頭是 template，其他當成圖片網址。stage-start 是開場畫面，重播時會回到它。</p></div>
+    <ui-stream id="e19" stage="left" stage-width="60" stage-start="#st-cover" controls autoplay item-delay="1800" height="440">
+      <stream-role name="examiner" label="Examiner" color="playful" icon="person-badge-fill" side="left"></stream-role>
+      <stream-role name="candidate" label="Candidate" color="blue" side="right" data-style="filled"></stream-role>
+      <stream-item from="examiner">Where do you usually get your coffee?</stream-item>
+      <stream-item from="candidate" stage="#st-adj">Usually from a cafe near my office, because this cafe doesn't serve hot drinks to go.</stream-item>
+      <stream-item from="candidate" stage="#st-noun-s">It really helps me get going in the morning to have a black coffee before work.</stream-item>
+      <stream-item from="examiner" stage="../msk/classroom_adult_illu.svg">Do you study after work?</stream-item>
+      <stream-item from="candidate" stage="#st-noun-o">Sometimes. But I need to grab a black coffee before the meeting first.</stream-item>
+      <stream-item from="system" stage="#st-table">本題整理：不定詞片語的三種詞性</stream-item>
+    </ui-stream>
+    <pre style="margin:16px 0 0 0">&lt;template id="st-cover"&gt;…開場畫面…&lt;/template&gt;
+&lt;template id="st-adj"&gt;…hot drinks to go 的拆解…&lt;/template&gt;
+
+&lt;ui-stream stage="left" stage-width="60" stage-start="#st-cover" controls autoplay height="440"&gt;
+  &lt;stream-item from="examiner"&gt;Where do you usually get your coffee?&lt;/stream-item&gt;              ← 沒寫 stage：畫面區不動
+  &lt;stream-item from="candidate" stage="#st-adj"&gt;… hot drinks to go.&lt;/stream-item&gt;          ← # 開頭：template
+  &lt;stream-item from="examiner" stage="../msk/classroom_adult_illu.svg"&gt;…&lt;/stream-item&gt;   ← 其他：圖片網址
+  &lt;stream-item from="system" stage="#st-table"&gt;本題整理&lt;/stream-item&gt;
+&lt;/ui-stream&gt;
+
+畫面區的規則
+  訊息一出現就切換（不等逐字打完、不等 pause），淡入 0.4 秒
+  圖片等比縮放，完整放進畫面區；template 內容置中，超出時畫面區內部捲動
+  stage="clear"：清空畫面區
+  寬度：stage-width 是佔整個外框的百分比（10 到 90），內容流用剩下的寬度
+  建議搭配 height，畫面區和內容流等高</pre>
+  </section>
+
+  <!-- ══════════ 範例 10 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>範例 10：搭配 ui-contacts，同一則同時用 stage 與 reveal</h2><p>p-msg 寫 stage 就會傳給 ui-stream（ui-contacts 同步更新）。第二則左邊換圖，右邊同時帶出解說。</p></div>
+    <div style="display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:start;">
+      <ui-contacts for="e20" columns="1" show-menu="false">
+        <p-card name="不定詞片語、名詞" card-theme="indigo">
+          <p-msg stage="#st-adj">This cafe doesn't serve hot drinks to go.</p-msg>
+          <p-msg stage="#st-noun-s" reveal="note19">It really helps me get going in the morning to have a black coffee before work.</p-msg>
+          <p-msg stage="#st-noun-o">I need to grab a black coffee before the meeting.</p-msg>
+          <p-msg stage="#st-table">I force myself to drink black coffee before work just to jump-start my day.</p-msg>
+        </p-card>
+      </ui-contacts>
+      <ui-stream id="e20" mode="live" stage="left" stage-width="60" stage-start="#st-cover" height="400" animation="pop" avatar-size="36"></ui-stream>
+    </div>
+    <pre style="margin:16px 0 0 0">&lt;ui-contacts for="e20" columns="1" show-menu="false"&gt;
+  &lt;p-card name="不定詞片語、名詞" card-theme="indigo"&gt;
+    &lt;p-msg stage="#st-adj"&gt;This cafe doesn't serve hot drinks to go.&lt;/p-msg&gt;
+    &lt;p-msg stage="#st-noun-s" reveal="note19"&gt;It really helps me …&lt;/p-msg&gt;   ← 左邊換圖，右邊帶出解說
+    &lt;p-msg stage="#st-noun-o"&gt;I need to grab a black coffee before the meeting.&lt;/p-msg&gt;
+  &lt;/p-card&gt;
+&lt;/ui-contacts&gt;
+
+&lt;ui-stream id="e20" mode="live" stage="left" stage-width="60" stage-start="#st-cover" height="400"&gt;&lt;/ui-stream&gt;</pre>
+  </section>
+
+  <!-- ══════════ 範例 11 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>範例 11：stage="right"、搭配 layout，以及 setStage()</h2><p>畫面區放右邊，內容流用 flat 排版；按鈕從外部切換畫面區。</p></div>
+    <div class="two">
+      <div>
+        <div class="btns">
+          <button class="btn btn-outline-info" id="e21-a">setStage('#st-table')</button>
+          <button class="btn btn-outline-info" id="e21-b">setStage('../msk/classroom_adult_illu.svg')</button>
+          <button class="btn btn-outline-info" id="e21-c">setStage('clear')</button>
+        </div>
+        <ui-stream id="e21" stage="right" stage-width="50" layout="flat" controls step height="400">
+          <stream-role name="teacher" label="Nelson" color="key" icon="mortarboard-fill"></stream-role>
+          <stream-item from="teacher" stage="#st-cover">今天看不定詞片語。</stream-item>
+          <stream-item from="teacher" stage="#st-adj">第一種：當形容詞，放在名詞後面修飾它。</stream-item>
+          <stream-item from="teacher" stage="#st-noun-o">第二種：當名詞，例如當 need 的受詞。</stream-item>
+        </ui-stream>
+        <div class="log" id="e21-log"></div>
+      </div>
+      <pre>&lt;ui-stream id="e21" stage="right" stage-width="50" layout="flat" controls step height="400"&gt;
+  &lt;stream-item from="teacher" stage="#st-cover"&gt;今天看不定詞片語。&lt;/stream-item&gt;
+  …
+&lt;/ui-stream&gt;
+
+const s = document.getElementById('e21');
+s.setStage('#st-table');                        // template
+s.setStage('../msk/classroom_adult_illu.svg');  // 圖片
+s.setStage('clear');                            // 清空
+
+/* 訊息切換畫面區時觸發（setStage 不觸發） */
+s.addEventListener('ui-stream:stage', e =&gt; {
+  e.detail.index;   // 第幾則
+  e.detail.value;   // stage 的值
+});</pre>
+    </div>
+  </section>
+
+
+  <h2 class="part" id="attrs">屬性總覽</h2>
+  <section>
+
+  <h3 class="cat">共用屬性（stamp-fx、note-fx、mark-fx）</h3>
+  <table class="attr">
+    <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+    <tr><td>target</td><td>這則內容</td><td>CSS 選擇器。先在這則訊息裡找，找不到再找整頁。省略時作用在這則訊息的文字內容。</td></tr>
+    <tr><td>text</td><td>無</td><td>只對準目標裡的某段文字，例如 <code>text="make"</code>。</td></tr>
+    <tr><td>nth</td><td>1</td><td>同一段文字出現多次時，指定第幾次。</td></tr>
+    <tr><td>start</td><td>after</td><td><code>after</code> 等前一個特效結束才開始；<code>with</code> 與前一個特效同時開始。</td></tr>
+    <tr><td>delay</td><td>0</td><td>開始前等待的毫秒數，受倍速與暫停影響。</td></tr>
+    <tr><td>speed</td><td>380 ／ 300</td><td>動畫時間（毫秒）。stamp-fx 預設 380，note-fx 預設 300。</td></tr>
+    <tr><td>stay</td><td>forever</td><td>停留多久後淡出移除（毫秒）。</td></tr>
+    <tr><td>fade-out</td><td>400 ／ 300</td><td>淡出時間（毫秒）。</td></tr>
+    <tr><td>offset-x、offset-y</td><td>0</td><td>位置微調（px），mark-fx 不適用。</td></tr>
+    <tr><td>name</td><td>無</td><td>效果名稱，給 remove-fx 依名稱移除用。</td></tr>
+  </table>
+
+  <h3 class="cat">stamp-fx 蓋章（標籤內文就是章上的字，用 | 分行）</h3>
+  <table class="attr">
+    <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+    <tr><td>color</td><td>red</td><td>章的顏色，可用色名或色碼。</td></tr>
+    <tr><td>icon</td><td>無</td><td>Bootstrap Icons 名稱，<code>check2</code> 或 <code>bi-check2</code> 都可以。</td></tr>
+    <tr><td>icon-position、icon-size、icon-gap</td><td>left、1.1、6px</td><td>圖示位置（left、right、top、bottom）、相對字級的大小、與文字的間距。</td></tr>
+    <tr><td>size</td><td>1.4rem</td><td>字級。</td></tr>
+    <tr><td>shape</td><td>round</td><td>rect、round、circle、ellipse。</td></tr>
+    <tr><td>border-width</td><td>3</td><td>外框粗細（px）。</td></tr>
+    <tr><td>inner-border</td><td>single</td><td>內框：single、double、none。</td></tr>
+    <tr><td>direction</td><td>horizontal</td><td>vertical 為直書。</td></tr>
+    <tr><td>letter-spacing、padding、font-family</td><td>6px、自動、繼承</td><td>字距、內距、字型。</td></tr>
+    <tr><td>rotate、rotate-range</td><td>-8、12</td><td>旋轉角度；<code>rotate="random"</code> 時在正負 rotate-range 之間隨機。</td></tr>
+    <tr><td>anchor</td><td>center</td><td>對準目標的哪個位置，可組合 top、bottom、left、right，例如 <code>top-right</code>。</td></tr>
+    <tr><td>ink、edge、bleed</td><td>0.5、0.4、0.2</td><td>墨色缺漏程度、邊緣磨損、暈染，0 到 1。</td></tr>
+    <tr><td>pressure</td><td>random</td><td>壓力偏向：left、right、top、bottom、even、random。</td></tr>
+    <tr><td>seed</td><td>依文字</td><td>墨跡亂數種子，同樣的 seed 每次長得一樣。</td></tr>
+    <tr><td>drop-scale、bounce</td><td>2.6、0.3</td><td>落下前的放大倍數、落地回彈程度。</td></tr>
+    <tr><td>shake</td><td>2</td><td>落地時氣泡震動幅度（px），0 為不震動。</td></tr>
+  </table>
+
+  <h3 class="cat">note-fx 評語（標籤內文就是評語，可含 HTML）</h3>
+  <table class="attr">
+    <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+    <tr><td>position</td><td>auto</td><td>top、bottom、left、right；auto 上方放得下就放上方，否則放下方。</td></tr>
+    <tr><td>color、bg-color、border-color</td><td>vanilla、bg-alternative、ui-stream 的 accent</td><td>文字、底色、框線顏色。</td></tr>
+    <tr><td>font-size、max-width</td><td>1rem、320px</td><td>字級、最大寬度。</td></tr>
+    <tr><td>pointer</td><td>true</td><td>false 時不顯示小三角。</td></tr>
+  </table>
+
+
+  <h3 class="cat">mark-fx 文字標記（標籤不需要內文）</h3>
+  <table class="attr">
+    <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+    <tr><td>kind</td><td>box</td><td>box 框起來（每一行各一個圓角框）、strike 刪除線、wavy 波浪底線、cross 打叉、arrow 箭頭、color 文字變色、highlight 螢光筆、underline 底線、double 雙底線、circle 圈起來、bracket 括號。可用的 kind 與 ui-play 相同，只有沒寫 kind、color 時的預設不同。</td></tr>
+    <tr><td>color</td><td>key（strike、wavy、cross 為 red，highlight 為 yellow）</td><td>線條顏色；kind="color" 時是文字要換成的顏色；highlight 時是底色。</td></tr>
+    <tr><td>text-color</td><td>background</td><td>只用於 highlight：文字改成的顏色。</td></tr>
+    <tr><td>line-style</td><td>solid</td><td>線型：solid、dashed、dotted；highlight、color 不適用。</td></tr>
+    <tr><td>thickness</td><td>3（box、wavy 為 2）</td><td>線條粗細（px）。</td></tr>
+    <tr><td>rough、seed</td><td>0.5、依文字</td><td>手繪感 0 到 1，0 是工整的線；亂數種子。</td></tr>
+    <tr><td>padding</td><td>4（cross 為 2）</td><td>線條超出文字的範圍（px）。</td></tr>
+    <tr><td>radius</td><td>4</td><td>只用於 box：圓角半徑（px）。</td></tr>
+    <tr><td>to、to-nth、to-target</td><td>無、1、無</td><td>只用於 arrow：終點文字、第幾次出現、或用選擇器指定終點。寫了但找不到終點時不畫。</td></tr>
+    <tr><td>direction、arrow-length</td><td>left、48</td><td>只用於沒寫 to、to-target 的 arrow：箭頭從哪一側指向文字（left、right、top、bottom）、箭身長度（px）。</td></tr>
+    <tr><td>side、bend、head</td><td>自動、自動、9</td><td>只用於 arrow：同一行時弧線走上方（top）或下方（bottom）、弧線高度、箭頭尖端長度（px）。</td></tr>
+    <tr><td>speed</td><td>600（color 為 300）</td><td>畫線時間（毫秒）。</td></tr>
+    <tr><td>stay、fade-out</td><td>forever、300</td><td>停留後淡出移除；kind="color"、highlight 則是換回原樣。</td></tr>
+  </table>
+
+  <h3 class="cat">remove-fx 移除先前的效果（標籤不需要內文）</h3>
+  <table class="attr">
+    <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+    <tr><td>name</td><td>無</td><td>依效果標籤的 name 移除，逗號分隔多個；寫了就只比對名稱。同名的效果一起移除，可以跨訊息。</td></tr>
+    <tr><td>target、text、nth</td><td>這則內容、無、1</td><td>沒寫 name 時，指到先前效果作用的位置，寫法同其他效果標籤。</td></tr>
+    <tr><td>effect</td><td>全部</td><td>stamp、note、mark，只移除該類。</td></tr>
+    <tr><td>speed、fade-out</td><td>300</td><td>淡出毫秒數，兩個都寫時 speed 優先。</td></tr>
+    <tr><td>start、delay</td><td>after、0</td><td>用法同其他效果標籤。</td></tr>
+  </table>
+
+  <h3 class="cat">swap-fx 改寫文字（標籤不需要內文）</h3>
+  <table class="attr">
+    <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+    <tr><td>to</td><td>必填</td><td>替換後的文字。</td></tr>
+    <tr><td>mode</td><td>strike</td><td>strike 劃掉舊字、新字接在後面；replace 舊字淡出新字淡入；retype 逐字刪除再逐字打出。</td></tr>
+    <tr><td>del-color、ins-color</td><td>red、green</td><td>舊字、新字顏色。</td></tr>
+    <tr><td>speed</td><td>500（retype 為每字 60）</td><td>動畫時間（毫秒）。</td></tr>
+  </table>
+  <p class="cap">目標裡的行內標籤（c-key、mark 等）會被攤平成純文字，請用 text 或短的 span 指定要改的字。改寫不會被 remove-fx 還原。export() 匯出的是原句。</p>
+
+    <h3 class="cat c-key">與播放控制的關係</h3>
+    <table class="attr">
+      <tr><th>操作</th><th>結果</th><th>說明</th></tr>
+      <tr><td>pause()</td><td>特效停住</td><td>正在落下的章、正在浮現的評語停在當下。</td></tr>
+      <tr><td>play()</td><td>特效繼續</td><td>特效播完後照常進入下一則。</td></tr>
+      <tr><td>speed-control</td><td>特效跟著倍速</td><td>動畫、delay、stay 都依倍速縮放。</td></tr>
+      <tr><td>next()</td><td>快轉完成</td><td>特效進行中按一下，特效直接完成並顯示下一則；若這則有 pause 暫停點，停在暫停點。</td></tr>
+      <tr><td>goto()、finish()、mode="live" 預先寫好的訊息</td><td>直接畫出</td><td>不播動畫、不震動。</td></tr>
+      <tr><td>replay()、loop</td><td>全部清除</td><td>重新播放時特效從頭再跑。</td></tr>
+    </table>
+  </section>
+
+
+  <h3 class="cat c-key">排版 layout（ui-stream）</h3>
+  <table class="attr"><tr><th>屬性</th><th>值</th><th>預設</th><th>說明</th></tr>
+    <tr><td>layout</td><td>flat、tail、split</td><td>無</td><td>整個內容流的排法。flat：平鋪式，全部靠左、沒有氣泡框，system 變成引用區塊。tail：尾巴氣泡，不顯示頭像，連續發言只有最後一則有尾巴。split：雙欄對照，left 左欄、right 右欄、center 橫跨。flat、tail 不套用 data-style。</td></tr>
+    <tr><td>split-labels</td><td>「標題:顏色, 標題:顏色」</td><td>無</td><td>layout="split" 時左右兩欄的標題，冒號後的顏色可省略（省略時用 text-color）。</td></tr>
+    <tr><td>gap-same</td><td>px</td><td>同 gap</td><td>layout 為 flat、tail 時沒寫則是 4。</td></tr>
+    <tr><td>avatar-repeat</td><td>all、first、last</td><td>all</td><td>layout 為 flat、tail 時沒寫則等同 first。</td></tr>
+  </table>
+
+  <h3 class="cat c-key">畫面區 stage</h3>
+  <table class="attr"><tr><th>屬性</th><th>值</th><th>預設</th><th>說明</th></tr>
+    <tr><td>stage</td><td>left、right</td><td>無</td><td>寫在 ui-stream：在外框裡切出畫面區，內容流放另一邊。只寫 stage 等同 left。</td></tr>
+    <tr><td>stage-from、stage-to</td><td>色票名稱或色碼</td><td>無</td><td>畫面區背景由上到下的雙色漸層，from 在上、to 在下；只寫一端時另一端用外框背景色；兩個都不寫就沒有漸層。</td></tr>
+    <tr><td>stage-width</td><td>百分比數字</td><td>60</td><td>畫面區佔整個外框寬度的百分比，10 到 90。</td></tr>
+    <tr><td>stage-start</td><td>#id、圖片網址</td><td>無</td><td>畫面區的開場內容；重播、goto、loop 時回到它。</td></tr>
+    <tr><td>stage（訊息）</td><td>#id、圖片網址、clear</td><td>無</td><td>寫在 stream-item 或 p-msg：這一則一出現就切換畫面區。# 開頭是 template 或元素的內容，clear 是清空，其他當成圖片網址。</td></tr>
+    <tr><td>setStage(v)</td><td colspan="3">從外部切換畫面區，值同上。</td></tr>
+    <tr><td>ui-stream:stage</td><td colspan="3">訊息切換畫面區時觸發，detail 為 index、value；setStage 不觸發。</td></tr>
+  </table>
+
+  <h2 class="part" id="diff">版本對照</h2>
+  <section>
+    <div class="diff">
+      <div><h4 class="old">修改前：只能用 highlight 閃框、mark 底色提示</h4><pre><code>&lt;stream-item from="teacher" typed highlight&gt;
+  主詞是 social media，動詞要用 &lt;mark&gt;makes&lt;/mark&gt;。
+&lt;/stream-item&gt;</code></pre></div>
+      <div><h4 class="new">修改後：在訊息裡加入 note-fx、stamp-fx</h4><pre><code>&lt;stream-item from="teacher" typed&gt;
+  主詞和動詞要一致，再看一次這句。
+  &lt;note-fx target="#w1"&gt;主詞 social media 是單數，動詞要用 makes&lt;/note-fx&gt;
+  &lt;stamp-fx target="#w1" start="with" delay="400"&gt;文法&lt;/stamp-fx&gt;
+&lt;/stream-item&gt;</code></pre></div>
+    </div>
+    <table class="attr" style="margin-top:20px">
+      <tr><th>項目</th><th>修改前</th><th>修改後</th></tr>
+      <tr><td>stamp-fx、note-fx</td><td>不支援，標籤原文會被當成內容</td><td>寫在 stream-item 裡，訊息出現後依序執行</td></tr>
+      <tr><td>add(item) 的 html</td><td>原樣顯示</td><td>自動拆出特效標籤再顯示</td></tr>
+      <tr><td>其他屬性、方法、事件</td><td colspan="2">都沒有改動</td></tr>
+    </table>
+  </section>
+  <!-- ══════════ 排版 layout ══════════ -->
+  <section>
+    <div class="sec-title"><h2>排版 layout</h2><p>沒有寫 layout 時，外觀與修改前完全相同。</p></div>
+    <div class="diff">
+      <div>
+        <h4 class="old">修改前</h4>
+<pre>/* 只有一種排版：頭像加氣泡，左右對話 */
+const role = Object.assign({}, role0, {
+  side: d.side || role0.side, dataStyle: d.dataStyle || role0.dataStyle });
+const msg = el('div', `us-msg us-${role.side} us-${role.dataStyle}`);
+
+/* 連續發言判斷只看 from */
+const same = this._prev &amp;&amp; this._prev.from === d.from &amp;&amp; role.side !== 'center';
+
+/* avatar-repeat 預設 all，gap-same 預設同 gap */</pre>
+      </div>
+      <div>
+        <h4 class="new">修改後</h4>
+<pre>/* 新增 layout、split-labels */
+DEFAULTS.layout = '';        // flat | tail | split
+DEFAULTS.splitLabels = '';   // "左欄標題:顏色, 右欄標題:顏色"
+
+/* flat 強制靠左；flat、tail 改用自己的外觀，不套 data-style */
+if (lay === 'flat' &amp;&amp; side !== 'center') side = 'left';
+if (lay === 'flat') look = side === 'center' ? 'us-fnote' : 'us-plain';
+else if (lay === 'tail') look = side === 'center' ? 'us-tsys' : 'us-tbub';
+
+/* 連續發言：同一個 from 且同一邊 */
+const same = … &amp;&amp; this._prev.side === role.side &amp;&amp; …;
+
+/* tail：尾巴只留在最後一則；不畫頭像 */
+if (same) this._prevMsg.classList.remove('us-tend'); msg.classList.add('us-tend');
+
+/* flat、tail：avatar-repeat 沒寫時等同 first，gap-same 沒寫時是 4 */</pre>
+      </div>
+    </div>
+  </section>
+  <!-- ══════════ 畫面區 stage ══════════ -->
+  <section>
+    <div class="sec-title"><h2>畫面區 stage</h2><p>沒寫 stage 時，外觀與修改前完全相同。ui-contacts.js 同步更新：p-msg 的 stage 會傳給 ui-stream。</p></div>
+    <div class="diff">
+      <div>
+        <h4 class="old">修改前</h4>
+<pre>/* 外框裡只有：控制列 → 進度條 → 欄位標題 → 內容流 */
+this._feed = el('div', 'us-feed'); wrap.append(this._feed);
+
+/* 想在旁邊顯示圖片，只能借用 reveal + reveal-target：
+   要等訊息打完才換、同一則不能再帶出解說、
+   圖片也得包成 template、版面要自己排 */
+&lt;p-msg reveal="pic-1" reveal-target="stage-1"&gt;
+
+/* ui-contacts 傳給 ui-stream 的欄位 */
+['time', …, 'pause', 'reveal', 'revealTarget']</pre>
+      </div>
+      <div>
+        <h4 class="new">修改後</h4>
+<pre>/* 新增 stage、stage-width（預設 60）、stage-start */
+DEFAULTS.stage = '';  DEFAULTS.stageWidth = 60;  DEFAULTS.stageStart = '';
+
+/* 有 stage 時：外框裡切成「畫面區 + 內容流」兩欄 */
+main = el('div', 'us-main');  main.append(this._stage, col);
+
+/* 訊息一出現就切換，不等逐字打完 */
+if (this._stage &amp;&amp; d.stage) this._stageSet(d.stage, !silent);
+
+/* #id → template；clear → 清空；其他 → 圖片網址 */
+_stageSet(v, anim) { … }
+
+/* 重播、goto、loop 會回到 stage-start */
+/* 新增 setStage(v)、事件 ui-stream:stage */
+
+/* ui-contacts 多傳 stage */
+['time', …, 'pause', 'reveal', 'revealTarget', 'stage']</pre>
+      </div>
+    </div>
+  </section>
+
+  <div class="v15">
+  <h2 class="part" id="base" style="margin-top:72px">11-15-26 基礎範例（v0.3 到 v0.5，範例編號前加「基礎」避免與上方重複）</h2>
+  <h2 class="part" id="v03">v0.3（11-11-26）：基本功能</h2>
+  <!-- ══════════ 範例 1 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>基礎範例 1：批改過程重播</h2><p>控制列、進度條、逐字打出（含 mark 底色同步出現）、暫停點、暫停後揭露參考答案。</p></div>
+    <div class="two">
+      <ui-stream id="ex1" title="Speaking Part 2：Describe a river" controls progress autoplay speed="26" item-delay="700" height="520" accent="key">
+        <stream-item from="student" name="Amy" time="14:41">I think the river is very beautiful and there are many trees.</stream-item>
+        <stream-item from="teacher" name="老師" time="14:42" typed pause="先想想：老師會先改哪個字？" reveal="ans-1">beautiful 和 many 都太籠統了。先把 beautiful 換成能「看見」的描述。</stream-item>
+        <stream-item from="teacher" name="老師" typed>試試看：The river <mark>winds through</mark> the valley, <mark>lined with</mark> willow trees.</stream-item>
+        <stream-item from="system">字彙資源 6.0 → 6.5</stream-item>
+        <stream-item from="student" name="Amy" time="14:45">The river winds through the valley, lined with willow trees, and the water is very clear.</stream-item>
+        <stream-item from="teacher" name="老師" typed badge="升級" badge-color="energetic">很好。最後一句的 very clear 也可以升級：<mark>crystal clear</mark> 或 <mark>so clear you can see the riverbed</mark>。</stream-item>
+        <stream-item from="system" delay="1200">本題完成。</stream-item>
+      </ui-stream>
+      <div>
+        <div class="alert alert-dark log" id="log1">事件會顯示在這裡。</div>
+        <pre>&lt;ui-stream title="Speaking Part 2：Describe a river"
+           controls progress autoplay speed="26" item-delay="700" height="520" accent="key"&gt;
+  &lt;stream-item from="student" name="Amy" time="14:41"&gt;I think the river is…&lt;/stream-item&gt;
+  &lt;stream-item from="teacher" name="老師" time="14:42" typed
+               pause="先想想：老師會先改哪個字？" reveal="ans-1"&gt;beautiful 和 many 都太籠統了…&lt;/stream-item&gt;
+  &lt;stream-item from="teacher" typed&gt;試試看：The river &lt;mark&gt;winds through&lt;/mark&gt;…&lt;/stream-item&gt;
+  &lt;stream-item from="system"&gt;字彙資源 6.0 → 6.5&lt;/stream-item&gt;
+  &lt;stream-item from="teacher" typed badge="升級" badge-color="energetic"&gt;很好…&lt;/stream-item&gt;
+  &lt;stream-item from="system" delay="1200"&gt;本題完成。&lt;/stream-item&gt;
+&lt;/ui-stream&gt;
+
+&lt;template id="ans-1"&gt;&lt;p&gt;參考答案：…&lt;/p&gt;&lt;/template&gt;   ← 按「繼續」後插入內容流</pre>
+      </div>
+    </div>
+    <template id="ans-1"><p><b>參考答案：</b>beautiful → <c-key>picturesque</c-key> / <c-key>lined with willow trees</c-key>；many → <c-key>dozens of</c-key> / <c-key>rows of</c-key>。</p></template>
+  </section>
+
+  <!-- ══════════ 範例 2 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>基礎範例 2：自訂角色、控制列在下、pop 動畫</h2><p>stream-role 新增「考官」與「考生」，system 改色；avatar-size、bubble-width、bubble-radius 調整版面。</p></div>
+    <div class="two">
+      <ui-stream id="ex2" controls controls-position="bottom" counter="false" animation="pop" height="420"
+                 avatar-size="44" bubble-width="70" bubble-radius="4" gap="18" accent="playful" system-color="indigo" border-color="gray" labels="開始,停,下一句,再來一次">
+        <stream-role name="examiner" label="Examiner" color="playful" icon="person-badge-fill" side="left" data-style="filled"></stream-role>
+        <stream-role name="candidate" label="Candidate" color="blue" icon="person-fill" side="right" data-style="outline"></stream-role>
+        <stream-item from="system">Part 3 討論：Rivers and cities</stream-item>
+        <stream-item from="examiner" typed>Why do you think so many cities were built next to rivers?</stream-item>
+        <stream-item from="candidate" name="Ken" pause="換你答一次，再看範例">Because… water. People need water to drink and to grow food.</stream-item>
+        <stream-item from="examiner" typed badge="追問" badge-color="urgent">Can you think of any other reasons, apart from drinking water?</stream-item>
+        <stream-item from="candidate" name="Ken" source="ken-2"></stream-item>
+        <stream-item from="system">注意 Ken 第二次用了 <c-playful>apart from</c-playful> 和 <c-playful>trade routes</c-playful>，回應了考官的用字。</stream-item>
+      </ui-stream>
+      <div>
+        <pre>&lt;ui-stream controls controls-position="bottom" counter="false" animation="pop" height="420"
+           avatar-size="44" bubble-width="70" bubble-radius="4" gap="18"
+           accent="playful" system-color="indigo" border-color="gray"
+           labels="開始,停,下一句,再來一次"&gt;
+  &lt;stream-role name="examiner" label="Examiner" color="playful" icon="person-badge-fill"
+               side="left" data-style="filled"&gt;&lt;/stream-role&gt;
+  &lt;stream-role name="candidate" label="Candidate" color="blue" side="right" data-style="outline"&gt;&lt;/stream-role&gt;
+  &lt;stream-item from="examiner" typed&gt;Why do you think…&lt;/stream-item&gt;
+  &lt;stream-item from="candidate" name="Ken" pause="換你答一次，再看範例"&gt;Because… water.&lt;/stream-item&gt;
+  &lt;stream-item from="candidate" name="Ken" source="ken-2"&gt;&lt;/stream-item&gt;   ← 內容來自 template
+&lt;/ui-stream&gt;</pre>
+      </div>
+    </div>
+    <template id="ken-2"><p>Apart from drinking water, rivers were <c-blue>trade routes</c-blue>. Goods could be moved by boat long before there were decent roads, so <c-blue>merchants settled</c-blue> where the river was easiest to cross.</p></template>
+  </section>
+
+  <!-- ══════════ 範例 3 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>基礎範例 3：JSON 資料、全部逐字、無外框、API 與事件</h2><p>data-id 讀全域變數（src 讀網址也可以），type-all 讓每一則都逐字打出，loop 播完重來。</p></div>
+    <div class="two">
+      <div>
+        <div class="btns">
+          <button class="btn btn-outline-info" onclick="ex3.play()">play()</button>
+          <button class="btn btn-outline-info" onclick="ex3.pause()">pause()</button>
+          <button class="btn btn-outline-info" onclick="ex3.next()">next()</button>
+          <button class="btn btn-outline-info" onclick="ex3.goto(2)">goto(2)</button>
+          <button class="btn btn-outline-info" onclick="ex3.finish()">finish()</button>
+          <button class="btn btn-outline-info" onclick="ex3.replay()">replay()</button>
+        </div>
+        <ui-stream id="ex3" data-id="streamData" type-all speed="18" item-delay="900" loop bordered="false" avatar="false" height="360" accent="dreamy" cursor="false"></ui-stream>
+        <div class="alert alert-dark log" id="log3">事件會顯示在這裡。</div>
+      </div>
+      <pre>&lt;script&gt;
+window.streamData = {
+  roles: { coach: { color: "dreamy", icon: "chat-heart-fill", side: "right", dataStyle: "filled", label: "Coach" } },
+  items: [
+    { from: "student", name: "Lily", text: "I go to the river every weekends." },
+    { from: "coach", html: "every &lt;mark&gt;weekend&lt;/mark&gt;，every 後面接單數。", typed: true },
+    { from: "student", name: "Lily", text: "I go to the river every weekend.", badge: "修正" },
+    { from: "system", text: "文法準確度 +1" }
+  ]
+};
+&lt;/script&gt;
+&lt;ui-stream data-id="streamData" type-all speed="18" item-delay="900" loop
+           bordered="false" avatar="false" height="360" accent="dreamy" cursor="false"&gt;&lt;/ui-stream&gt;
+
+const s = document.querySelector('ui-stream');
+s.play(); s.pause(); s.toggle(); s.next(); s.replay(); s.goto(2); s.finish();
+s.index; s.total;
+s.addEventListener('ui-stream:item',   e =&gt; e.detail);  // { index, item, role }
+s.addEventListener('ui-stream:typed',  e =&gt; e.detail);  // { index }
+s.addEventListener('ui-stream:pause',  e =&gt; e.detail);  // { index, text }
+s.addEventListener('ui-stream:resume', e =&gt; e.detail);  // { index }
+s.addEventListener('ui-stream:done',   e =&gt; e.detail);  // { total }
+
+// 全域預設（載入 ui-stream.js 之前）
+window.UiStreamConfig = { speed: 20, itemDelay: 800, teacherColor: 'green' };</pre>
+    </div>
+  </section>
+
+  <!-- ══════════ 範例 4 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>基礎範例 4：v0.3 新增屬性一次看</h2><p>step 逐則、速度選單、三種間隔、頭像靠下、底色與 mark 色、整頁遮罩暫停、輸入中動畫、highlight、reveal-target、add()、export()。</p></div>
+    <div class="two">
+      <div>
+        <div class="btns">
+          <button class="btn btn-outline-info" onclick="ex4.add({from:'student',name:'Amy',text:'老師，那 very big 可以換什麼？'})">add() 加一則學生問題</button>
+          <button class="btn btn-outline-info" onclick="document.getElementById('exp4').textContent = ex4.export()">export() 純文字</button>
+          <button class="btn btn-outline-info" onclick="document.getElementById('exp4').textContent = ex4.export('html')">export('html')</button>
+        </div>
+        <ui-stream id="ex4" controls step speed-control progress height="520"
+                   gap="22" gap-same="6" gap-system="30" bubble-padding="12px 18px" line-height="1.8" avatar-position="bottom"
+                   background="bg-alternative" border-color="shell" mark-color="energetic" accent="yellow"
+                   pause-style="overlay" typing-indicator labels=",,,">
+          <stream-role name="teacher" text-color="vanilla" color="indigo"></stream-role>
+          <stream-role name="student" image="https://i.pravatar.cc/80?img=47"></stream-role>
+          <stream-item from="system">step 模式：每一則都要按「下一則」。gap-system 讓這一則前後留白更多。</stream-item>
+          <stream-item from="student" name="Amy">The city is very big and very crowded.</stream-item>
+          <stream-item from="student" name="Amy">And there are a lot of cars.</stream-item>
+          <stream-item from="teacher" name="老師" typed highlight>兩個 very 都可以升級：very big → <mark>sprawling</mark>，very crowded → <mark>densely populated</mark>。</stream-item>
+          <stream-item from="teacher" name="老師" typed pause="遮罩暫停：按任何地方繼續" reveal="ans-4" reveal-target="side-4">a lot of cars → <mark>heavy traffic</mark>。參考答案會揭露到右側的區塊，不是插在內容流裡。</stream-item>
+          <stream-item from="student" name="Amy" gap="48">（這一則用 gap="48" 單獨留白）The city is sprawling and densely populated, with heavy traffic.</stream-item>
+        </ui-stream>
+        <pre id="exp4" style="margin:12px 0 0 0;">export() 的結果會顯示在這裡。</pre>
+      </div>
+      <div>
+        <div id="side-4" class="alert alert-dark" hidden></div>
+        <pre>&lt;ui-stream controls step speed-control progress height="520"
+           gap="22" gap-same="6" gap-system="30"
+           bubble-padding="12px 18px" line-height="1.8" avatar-position="bottom"
+           background="bg-alternative" border-color="shell" mark-color="energetic" accent="yellow"
+           pause-style="overlay" typing-indicator labels=",,,"&gt;
+  &lt;stream-role name="teacher" text-color="vanilla" color="indigo"&gt;&lt;/stream-role&gt;   ← 覆寫內建角色
+  &lt;stream-role name="student" image="https://…/avatar.jpg"&gt;&lt;/stream-role&gt;
+  &lt;stream-item from="student" name="Amy"&gt;The city is very big…&lt;/stream-item&gt;
+  &lt;stream-item from="student" name="Amy"&gt;And there are a lot of cars.&lt;/stream-item&gt;   ← 同角色連續，用 gap-same
+  &lt;stream-item from="teacher" typed highlight&gt;兩個 very 都可以升級…&lt;/stream-item&gt;
+  &lt;stream-item from="teacher" typed pause="遮罩暫停：按任何地方繼續"
+               reveal="ans-4" reveal-target="side-4"&gt;…&lt;/stream-item&gt;
+  &lt;stream-item from="student" gap="48"&gt;…&lt;/stream-item&gt;   ← 單則留白
+&lt;/ui-stream&gt;
+
+&lt;div id="side-4" hidden&gt;&lt;/div&gt;   ← reveal-target：揭露到內容流外面
+
+ex4.add({ from: 'student', name: 'Amy', text: '…' });   // 動態加一則
+ex4.export();        // 純文字，每行「名稱 時間：內容」
+ex4.export('html');  // 訊息的 HTML</pre>
+      </div>
+    </div>
+    <template id="ans-4"><p><b>參考答案：</b>The city is <c-energetic>sprawling</c-energetic> and <c-energetic>densely populated</c-energetic>, and the <c-energetic>traffic is heavy</c-energetic> at almost any hour.</p></template>
+  </section>
+
+  <h2 class="part" id="v04">v0.4（11-13-26）：新增氣泡樣式與外框粗細</h2>
+  <!-- ══════════ 範例 1 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>基礎範例 5：三種新樣式，左右各一</h2><p>stream-role 的 data-style 屬性指定樣式；靠右的氣泡會自動鏡像。</p></div>
+    <div class="two">
+      <ui-stream id="b1" autoplay item-delay="350" height="760" border-width="3">
+        <stream-role name="d1" color="blue" side="left" data-style="double" label="double 靠左"></stream-role>
+        <stream-role name="d2" color="key" side="right" data-style="double" label="double 靠右"></stream-role>
+        <stream-role name="n1" color="quiet" side="left" data-style="notch" label="notch 靠左"></stream-role>
+        <stream-role name="n2" color="playful" side="right" data-style="notch" label="notch 靠右"></stream-role>
+        <stream-role name="c1" color="quiet" side="left" data-style="callout" label="callout 靠左"></stream-role>
+        <stream-role name="c2" color="yellow" side="right" data-style="callout" label="callout 靠右"></stream-role>
+        <stream-item from="d1">Describe a time you helped someone.</stream-item>
+        <stream-item from="d2">雙線框適合用來標示題目或重點句。</stream-item>
+        <stream-item from="n1">I helped my neighbour carry boxes when she moved house last summer.</stream-item>
+        <stream-item from="n2">切角框像一張便條，適合放範例答案。</stream-item>
+        <stream-item from="c1">It was exhausting, but I felt genuinely useful.</stream-item>
+        <stream-item from="c2">引線框適合放旁白或補充說明。</stream-item>
+      </ui-stream>
+      <pre>&lt;ui-stream autoplay item-delay="350" height="760" border-width="3"&gt;
+  &lt;stream-role name="d1" color="blue"    side="left"  data-style="double"  label="double 靠左"&gt;&lt;/stream-role&gt;
+  &lt;stream-role name="d2" color="key"     side="right" data-style="double"  label="double 靠右"&gt;&lt;/stream-role&gt;
+  &lt;stream-role name="n1" color="quiet"   side="left"  data-style="notch"   label="notch 靠左"&gt;&lt;/stream-role&gt;
+  &lt;stream-role name="n2" color="playful" side="right" data-style="notch"   label="notch 靠右"&gt;&lt;/stream-role&gt;
+  &lt;stream-role name="c1" color="quiet"   side="left"  data-style="callout" label="callout 靠左"&gt;&lt;/stream-role&gt;
+  &lt;stream-role name="c2" color="yellow"  side="right" data-style="callout" label="callout 靠右"&gt;&lt;/stream-role&gt;
+  &lt;stream-item from="d1"&gt;Describe a time you helped someone.&lt;/stream-item&gt;
+  &lt;stream-item from="d2"&gt;雙線框適合用來標示題目或重點句。&lt;/stream-item&gt;
+  &lt;stream-item from="n1"&gt;I helped my neighbour carry boxes…&lt;/stream-item&gt;
+  &lt;stream-item from="n2"&gt;切角框像一張便條，適合放範例答案。&lt;/stream-item&gt;
+  &lt;stream-item from="c1"&gt;It was exhausting, but I felt genuinely useful.&lt;/stream-item&gt;
+  &lt;stream-item from="c2"&gt;引線框適合放旁白或補充說明。&lt;/stream-item&gt;
+&lt;/ui-stream&gt;</pre>
+    </div>
+  </section>
+
+  <!-- ══════════ 範例 2 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>基礎範例 6：調整粗細與切角大小</h2><p>bubble-border-width 統一氣泡邊框粗細；notch 的切角大小沿用 bubble-radius；頭像在下時，callout 引線改為往下指。</p></div>
+    <div class="two">
+      <ui-stream id="b2" autoplay item-delay="350" height="460" border-width="1" bubble-border-width="2" bubble-radius="24" avatar-position="bottom">
+        <stream-role name="n" color="green" side="left" data-style="notch" label="notch，切角 24px，邊框 2px"></stream-role>
+        <stream-role name="c" color="pink" side="right" data-style="callout" label="callout，邊框 2px"></stream-role>
+        <stream-role name="d" color="violet" side="left" data-style="double" label="double，邊框 2px（雙線至少需要 3px 才看得出兩條）"></stream-role>
+        <stream-item from="n">A cut corner makes the bubble look like a sticky note.</stream-item>
+        <stream-item from="c">The leader line points back to the speaker.</stream-item>
+        <stream-item from="d">Thin double border.</stream-item>
+      </ui-stream>
+      <pre>&lt;ui-stream autoplay item-delay="350" height="460"
+           border-width="1" bubble-border-width="2" bubble-radius="24" avatar-position="bottom"&gt;
+  &lt;stream-role name="n" color="green"  side="left"  data-style="notch"&gt;&lt;/stream-role&gt;
+  &lt;stream-role name="c" color="pink"   side="right" data-style="callout"&gt;&lt;/stream-role&gt;
+  &lt;stream-role name="d" color="violet" side="left"  data-style="double"&gt;&lt;/stream-role&gt;
+  …
+&lt;/ui-stream&gt;</pre>
+    </div>
+  </section>
+
+  <!-- ══════════ 範例 3 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>基礎範例 7：標題樣式</h2><p>title-size、title-weight、title-color 調整 title 的字級、粗細與顏色。</p></div>
+    <div class="two">
+      <div>
+        <ui-stream id="b3a" autoplay item-delay="300" height="200" title="預設標題樣式">
+          <stream-item from="teacher" name="老師">預設為 1.2rem、700、violet。</stream-item>
+        </ui-stream>
+        <div style="height:16px"></div>
+        <ui-stream id="b3b" autoplay item-delay="300" height="200" title="Speaking Part 3" title-size="1.6rem" title-weight="400" title-color="key">
+          <stream-item from="teacher" name="老師">標題改為 1.6rem、400、key。</stream-item>
+        </ui-stream>
+      </div>
+      <pre>&lt;ui-stream title="預設標題樣式"&gt;…&lt;/ui-stream&gt;
+
+&lt;ui-stream title="Speaking Part 3"
+           title-size="1.6rem" title-weight="400" title-color="key"&gt;
+  …
+&lt;/ui-stream&gt;</pre>
+    </div>
+  </section>
+
+  <!-- ══════════ 範例 4 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>基礎範例 8：對齊、色彩標籤、連續發言頭像、圖片頭像</h2><p>text-align、&lt;c-色名&gt;、avatar-repeat、image。</p></div>
+    <div class="two">
+      <div>
+        <ui-stream id="b4a" autoplay item-delay="300" height="640" avatar-repeat="first" title="avatar-repeat=&quot;first&quot;" title-size="1rem">
+          <stream-role name="amy" color="playful" side="left" label="Amy" image="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240'%3E%3Crect width='400' height='240' fill='%233B2A20'/%3E%3Ccircle cx='200' cy='120' r='90' fill='%23FFA987'/%3E%3Ctext x='200' y='150' font-size='90' text-anchor='middle' fill='%230C0D0C' font-family='sans-serif'%3EA%3C/text%3E%3C/svg%3E"></stream-role>
+          <stream-item from="amy">I'd like to talk about <c-key>a book</c-key> I read last year.</stream-item>
+          <stream-item from="amy">It was <c-urgent>very good</c-urgent>.</stream-item>
+          <stream-item from="amy">And the ending was <c-calm>surprising</c-calm>.</stream-item>
+          <stream-item from="teacher" name="老師">連續三則只有第一則有頭像。</stream-item>
+          <stream-item from="teacher" name="老師">老師的第二則也一樣。</stream-item>
+          <stream-item from="system">系統訊息預設置中。<br>第二行比較短。</stream-item>
+          <stream-item from="system" text-align="left">這則加了 text-align="left"，<br>多行時就看得出靠左。</stream-item>
+        </ui-stream>
+        <div style="height:16px"></div>
+        <ui-stream id="b4b" autoplay item-delay="300" height="330" avatar-repeat="last" avatar-position="bottom" title="avatar-repeat=&quot;last&quot;（搭配頭像在下）" title-size="1rem">
+          <stream-item from="student" name="Ben">First message.</stream-item>
+          <stream-item from="student" name="Ben">Second message.</stream-item>
+          <stream-item from="student" name="Ben">Only this last one keeps the avatar.</stream-item>
+        </ui-stream>
+      </div>
+      <pre>&lt;ui-stream avatar-repeat="first"&gt;
+  &lt;stream-role name="amy" color="playful" side="left" label="Amy"
+               image="avatar-amy.png"&gt;&lt;/stream-role&gt;
+  &lt;stream-item from="amy"&gt;I'd like to talk about &lt;c-key&gt;a book&lt;/c-key&gt; I read last year.&lt;/stream-item&gt;
+  &lt;stream-item from="amy"&gt;It was &lt;c-urgent&gt;very good&lt;/c-urgent&gt;.&lt;/stream-item&gt;
+  &lt;stream-item from="amy"&gt;And the ending was &lt;c-calm&gt;surprising&lt;/c-calm&gt;.&lt;/stream-item&gt;
+  &lt;stream-item from="teacher" name="老師"&gt;…&lt;/stream-item&gt;
+  &lt;stream-item from="system" text-align="left"&gt;…&lt;/stream-item&gt;
+&lt;/ui-stream&gt;
+
+&lt;ui-stream avatar-repeat="last" avatar-position="bottom"&gt;
+  &lt;stream-item from="student" name="Ben"&gt;First message.&lt;/stream-item&gt;
+  …
+&lt;/ui-stream&gt;
+
+&lt;!-- 對齊也可以設在角色或整個元件上 --&gt;
+&lt;stream-role name="t" text-align="right"&gt;&lt;/stream-role&gt;
+&lt;ui-stream text-align="left"&gt;…&lt;/ui-stream&gt;
+
+&lt;!-- 範例中的頭像是 400×240 的長方形圖，會自動裁切縮放成 avatar-size 的圓形 --&gt;</pre>
+    </div>
+  </section>
+
+  <!-- ══════════ 屬性 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>v0.4 新增的屬性與樣式</h2></div>
+    <table class="attr">
+      <tr><th>屬性／值</th><th>預設值</th><th>說明</th></tr>
+      <tr><td>border-width</td><td>1</td><td>整個元件外框粗細（px）。bordered="false" 時仍為無外框。</td></tr>
+      <tr><td>bubble-border-width</td><td>0</td><td>所有氣泡的邊框粗細（px）。0 表示依各樣式的預設值：filled、outline、dashed 為 1，double 為 4，notch 為 1.5，callout 為 3。</td></tr>
+      <tr><td>title-size</td><td>1.2rem</td><td>標題字級。只寫數字視為 rem。</td></tr>
+      <tr><td>title-weight</td><td>700</td><td>標題粗細，例如 400、700、800。</td></tr>
+      <tr><td>title-color</td><td>violet</td><td>標題顏色，可用色票名稱或 hex。</td></tr>
+      <tr><td>text-align</td><td></td><td>訊息內容對齊：left、center、right、justify。可設在 ui-stream（全部）、stream-role（該角色）或 stream-item（單則），越細的優先。未設定時維持原樣，system 置中、其他靠左。</td></tr>
+      <tr><td>avatar-repeat</td><td>all</td><td>同一人連續發言時的頭像：all 每則都顯示；first 只在第一則顯示；last 只在最後一則顯示（適合搭配 avatar-position="bottom"）。隱藏的頭像保留空位，訊息不會錯位。設為 first 或 last 時，名字只在連續發言的第一則顯示；時間與徽章照常顯示。</td></tr>
+      <tr><td>&lt;c-色名&gt;</td><td></td><td>訊息內可用 &lt;c-key&gt;、&lt;c-calm&gt;、&lt;c-urgent&gt; 等色名標籤，逐字打出時顏色同步出現。ui-stream.js 已內建，頁面上不需要其他元件。</td></tr>
+      <tr><td>data-style="double"</td><td></td><td>雙線框。雙線需要 3px 以上才看得出兩條線。</td></tr>
+      <tr><td>data-style="notch"</td><td></td><td>切角框：邊框為角色色，底色是角色色和背景色調和出的實色。靠左切右上角，靠右切左上角，切角大小沿用 bubble-radius（最小 6px）。</td></tr>
+      <tr><td>data-style="callout"</td><td></td><td>引線框：粗框外側有一條分離的直線，直線上拉出折線引線指向頭像。頭像在上（預設）時引線往上，avatar-position="bottom" 時往下。氣泡會往內縮 78px 讓出引線空間。</td></tr>
+    </table>
+    <p style="color:#86877F;font-size:0.9rem">全域設定同樣適用：<code>window.UiStreamConfig = { borderWidth: 2, bubbleBorderWidth: 0, titleSize: '1.4rem', titleColor: 'key' }</code>。JSON 的 roles 寫 <code>"dataStyle": "notch"</code>。</p>
+  </section>
+
+  <!-- ══════════ 版本對照 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>版本對照：v0.3 → v0.4</h2></div>
+    <div class="diff">
+      <div>
+        <h4 class="old">v0.3</h4>
+<pre>/* 預設值 */
+bordered: true, avatar: true, …
+
+/* 標題 */
+.us-title{font-size:1.2rem;font-weight:700;color:${PALETTE.violet};…}
+
+/* 外框與氣泡 */
+.us-wrap{border:1px solid var(--us-border);…}
+.us-bubble{border:1px solid var(--us-c);…}
+
+/* 樣式：filled | outline | dashed */</pre>
+      </div>
+      <div>
+        <h4 class="new">v0.4</h4>
+<pre>/* 預設值 */
+bordered: true, borderWidth: 1, bubbleBorderWidth: 0, avatar: true, …
+titleSize: '1.2rem', titleWeight: 700, titleColor: 'violet',
+
+/* 標題 */
+.us-title{font-size:var(--us-tfs);font-weight:var(--us-tfw);color:var(--us-tc);…}
+
+/* 外框與氣泡 */
+.us-wrap{border:var(--us-wbw,1px) solid var(--us-border);…}
+.us-bubble{border:var(--us-bbw,1px) solid var(--us-c);…}
+
+/* 樣式：filled | outline | dashed | double | notch | callout */
+.us-double .us-bubble{border-style:double;border-width:var(--us-bbw,4px);}
+.us-notch .us-bubble{clip-path:polygon(…);background:var(--us-c);}
+.us-notch .us-bubble::before{inset:var(--nb);background:color-mix(…);}
+.us-callout .us-bubble{border-width:var(--cb);margin-left:78px;}
+.us-callout .us-bubble::before{/* 分離的直線 */}
+.us-callout .us-bubble::after{/* 折線引線，skewX */}</pre>
+      </div>
+    </div>
+  </section>
+  <h2 class="part" id="v041">v0.4.1（11-14-26）：dashed 氣泡套用 font-size</h2>
+  <section>
+    <div class="sec-title"><h2>基礎範例 9：font-size="0.9rem"</h2><p>candidate（dashed）與 examiner（filled）字級一致，皆為 0.9rem。</p></div>
+    <div class="two">
+      <div>
+      <ui-stream autoplay title="應用示範：a number of" title-color="blue" counter="false" animation="pop" height="360" speed="18"
+                 avatar-size="56" bubble-width="108" bubble-radius="6" gap="18" text-align="left" avatar-repeat="first"
+                 accent="blue" system-color="shell" pause-color="calm" border-color="vanilla" font-size="0.9rem"
+                 labels="開始,停止">
+        <stream-role name="examiner" label="考官" color="blue" icon="person-badge-fill" side="left" data-style="filled"></stream-role>
+        <stream-role name="candidate" label="高分考生" color="vanilla" side="right" data-style="dashed"></stream-role>
+        <stream-item from="examiner" typed>Do you think public spaces in your city are well maintained?</stream-item>
+        <stream-item from="candidate" name="高分考生" typed><mark>Generally speaking, yes.</mark> <mark>A number of</mark> parks have been renovated in the past few years.<br>整體來說是的。過去幾年有許多公園完成翻新。</stream-item>
+      </ui-stream>
+      </div>
+      <pre><code>&lt;ui-stream autoplay title="應用示範：a number of" font-size="0.9rem" ...&gt;
+  &lt;stream-role name="examiner" label="考官" side="left" data-style="filled"&gt;&lt;/stream-role&gt;
+  &lt;stream-role name="candidate" label="高分考生" side="right" data-style="dashed"&gt;&lt;/stream-role&gt;
+  &lt;stream-item from="examiner" typed&gt;Do you think public spaces in your city are well maintained?&lt;/stream-item&gt;
+  &lt;stream-item from="candidate" name="高分考生" typed&gt;&lt;mark&gt;A number of&lt;/mark&gt; parks have been renovated.&lt;br&gt;整體來說是的。&lt;/stream-item&gt;
+&lt;/ui-stream&gt;</code></pre>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title"><h2>基礎範例 10：font-size="1.4rem"</h2><p>修正後 candidate（dashed）跟著變大；修正前會停在 0.9rem。</p></div>
+    <div class="two">
+      <div>
+      <ui-stream autoplay title="應用示範：a number of（字級 1.4rem）" title-color="blue" counter="false" animation="pop" height="420" speed="18"
+                 avatar-size="56" bubble-width="108" bubble-radius="6" gap="18" text-align="left" avatar-repeat="first"
+                 accent="blue" system-color="shell" pause-color="calm" border-color="vanilla" font-size="1.4rem"
+                 labels="開始,停止">
+        <stream-role name="examiner" label="考官" color="blue" icon="person-badge-fill" side="left" data-style="filled"></stream-role>
+        <stream-role name="candidate" label="高分考生" color="vanilla" side="right" data-style="dashed"></stream-role>
+        <stream-item from="examiner" typed>Do you think public spaces in your city are well maintained?</stream-item>
+        <stream-item from="candidate" name="高分考生" typed><mark>Generally speaking, yes.</mark> <mark>A number of</mark> parks have been renovated in the past few years.<br>整體來說是的。過去幾年有許多公園完成翻新。</stream-item>
+      </ui-stream>
+      </div>
+      <pre><code>&lt;ui-stream autoplay title="應用示範：a number of（字級 1.4rem）" font-size="1.4rem" ...&gt;
+  ...同範例 9的角色與訊息...
+&lt;/ui-stream&gt;</code></pre>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title"><h2>版本對照：v0.4 → v0.4.1（dashed 氣泡字級）</h2><p>flow/ui-stream.js 中 <code>.us-dashed .us-bubble</code> 的 <code>font-size</code> 由 <code>0.9rem</code> 改為 <code>inherit</code>。</p></div>
+    <pre><code>/* 修改前 */
+ui-stream .us-dashed .us-bubble{border-style:dashed;color:var(--us-rt,...);font-size:0.9rem;text-align:center;}
+
+/* 修改後 */
+ui-stream .us-dashed .us-bubble{border-style:dashed;color:var(--us-rt,...);font-size:inherit;text-align:center;}</code></pre>
+  </section>
+  <h2 class="part" id="v05">v0.5（11-15-26）：live 模式、單則樣式、縮寫頭像、底部留白</h2>
+
+  <!-- ══════════ 範例 11 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>基礎範例 11：mode="live" 接收模式與 addRole()</h2><p>不顯示控制列，預先寫好的訊息直接顯示。按下方按鈕用 add() 送訊息；ui-contacts 拖放也是走同一條路。</p></div>
+    <div class="two">
+      <div>
+        <div class="btns">
+          <button class="btn btn-outline-info" id="d1-role">addRole('ar', …) 註冊縮寫頭像角色</button>
+          <button class="btn btn-outline-info" id="d1-a">add() AR 說一句</button>
+          <button class="btn btn-outline-info" id="d1-b">add() 老師回一句（逐字）</button>
+          <button class="btn btn-outline-info" id="d1-c">add() 單則改成 notch 靠右</button>
+        </div>
+        <ui-stream id="d1" mode="live" height="420" title="mode=&quot;live&quot;" title-size="1rem" animation="pop">
+          <stream-item from="system">預先寫好的開場白，一載入就直接顯示。</stream-item>
+          <stream-item from="teacher" name="老師">接下來的訊息都由外部送進來。</stream-item>
+        </ui-stream>
+        <div class="alert alert-dark log" id="d1-log">按按鈕試試看。</div>
+      </div>
+      <pre>&lt;ui-stream id="d1" mode="live" height="420"&gt;
+  &lt;stream-item from="system"&gt;預先寫好的開場白…&lt;/stream-item&gt;
+  &lt;stream-item from="teacher" name="老師"&gt;接下來的訊息都由外部送進來。&lt;/stream-item&gt;
+&lt;/ui-stream&gt;
+
+const s = document.getElementById('d1');
+s.addRole('ar', { label: 'AI Receptionist', color: 'gray', initials: 'AR',
+                  side: 'left', dataStyle: 'outline' });
+s.add({ from: 'ar', text: 'Hello, how can I help you today?' });
+s.add({ from: 'teacher', name: '老師', html: '…&lt;mark&gt;…&lt;/mark&gt;', typed: true });
+s.add({ from: 'ar', text: '…', side: 'right', dataStyle: 'notch' });   ← 只改這一則
+
+s.live;          // true
+s.hasRole('ar'); // true
+
+/* live 模式下 controls、loop、autoplay、start 一律失效 */</pre>
+    </div>
+  </section>
+
+  <!-- ══════════ 範例 12 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>基礎範例 12：stream-item 單則設定 side、data-style，縮寫頭像</h2><p>同一個角色，個別訊息可以換邊、換氣泡樣式；initials 讓頭像顯示縮寫文字。</p></div>
+    <div class="two">
+      <ui-stream id="d2" autoplay item-delay="400" height="480" avatar-size="40">
+        <stream-role name="dt" label="Dolly The Horse" color="playful" initials="DT" side="left" data-style="outline"></stream-role>
+        <stream-role name="jl" label="Jane Leon" color="quiet" initials="JL" side="right" data-style="filled"></stream-role>
+        <stream-item from="dt">角色預設：靠左、outline。</stream-item>
+        <stream-item from="jl">角色預設：靠右、filled。</stream-item>
+        <stream-item from="dt" data-style="notch">同一個角色，這一則改成 notch。</stream-item>
+        <stream-item from="dt" side="right" data-style="double">這一則改成靠右、double。</stream-item>
+        <stream-item from="jl" side="center" data-style="dashed">這一則改成置中、dashed，像旁白。</stream-item>
+        <stream-item from="jl" initials="J">initials 也能只覆寫這一則。</stream-item>
+      </ui-stream>
+      <pre>&lt;ui-stream autoplay item-delay="400" height="480" avatar-size="40"&gt;
+  &lt;stream-role name="dt" label="Dolly The Horse" color="playful" initials="DT"
+               side="left" data-style="outline"&gt;&lt;/stream-role&gt;
+  &lt;stream-role name="jl" label="Jane Leon" color="quiet" initials="JL"
+               side="right" data-style="filled"&gt;&lt;/stream-role&gt;
+  &lt;stream-item from="dt"&gt;角色預設：靠左、outline。&lt;/stream-item&gt;
+  &lt;stream-item from="dt" data-style="notch"&gt;…&lt;/stream-item&gt;
+  &lt;stream-item from="dt" side="right" data-style="double"&gt;…&lt;/stream-item&gt;
+  &lt;stream-item from="jl" side="center" data-style="dashed"&gt;…&lt;/stream-item&gt;
+  &lt;stream-item from="jl" initials="J"&gt;…&lt;/stream-item&gt;
+&lt;/ui-stream&gt;
+
+頭像優先順序：image → initials → icon
+氣泡樣式優先順序：stream-item → stream-role</pre>
+    </div>
+  </section>
+
+  <!-- ══════════ 範例 13 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>基礎範例 13：scroll-space（有 height）</h2><p>左邊 scroll-space="0"，最後一行貼著底邊；右邊 scroll-space="96"，捲到底後下方保留空白。按「重播」比較。</p></div>
+    <div class="two">
+      <ui-stream id="d3a" controls autoplay type-all speed="14" item-delay="300" height="300" scroll-space="0" title="scroll-space=&quot;0&quot;" title-size="1rem">
+        <stream-item from="student" name="Amy">The first line of the answer.</stream-item>
+        <stream-item from="teacher" name="老師">Good. Keep going and add one detail.</stream-item>
+        <stream-item from="student" name="Amy">The river is lined with willow trees and the water is crystal clear.</stream-item>
+        <stream-item from="teacher" name="老師">Nice. Now finish with a feeling.</stream-item>
+        <stream-item from="student" name="Amy">It always makes me feel calm and grounded.</stream-item>
+      </ui-stream>
+      <ui-stream id="d3b" controls autoplay type-all speed="14" item-delay="300" height="300" scroll-space="96" title="scroll-space=&quot;96&quot;" title-size="1rem">
+        <stream-item from="student" name="Amy">The first line of the answer.</stream-item>
+        <stream-item from="teacher" name="老師">Good. Keep going and add one detail.</stream-item>
+        <stream-item from="student" name="Amy">The river is lined with willow trees and the water is crystal clear.</stream-item>
+        <stream-item from="teacher" name="老師">Nice. Now finish with a feeling.</stream-item>
+        <stream-item from="student" name="Amy">It always makes me feel calm and grounded.</stream-item>
+      </ui-stream>
+    </div>
+    <pre style="margin:16px 0 0 0;">&lt;ui-stream height="300" scroll-space="0"&gt;…&lt;/ui-stream&gt;
+&lt;ui-stream height="300" scroll-space="96"&gt;…&lt;/ui-stream&gt;   ← 預設 48</pre>
+  </section>
+
+  <!-- ══════════ 範例 14 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>基礎範例 14：沒有 height 時捲動整個頁面</h2><p>元件跟著內容往下長。播放時頁面自動往下捲，最後一行與視窗底部保持 scroll-space 的距離。元件不在畫面上時不會捲動。</p></div>
+    <div class="two">
+      <ui-stream id="d4" controls type-all speed="16" item-delay="300" scroll-space="80" title="沒有 height，scroll-space=&quot;80&quot;" title-size="1rem">
+        <stream-item from="system">按「播放」，然後看頁面捲動。</stream-item>
+        <stream-item from="student" name="Ken">Why were so many cities built next to rivers?</stream-item>
+        <stream-item from="teacher" name="老師">Think about water, food and transport.</stream-item>
+        <stream-item from="student" name="Ken">People needed water to drink and to grow crops.</stream-item>
+        <stream-item from="teacher" name="老師">Good. What about transport?</stream-item>
+        <stream-item from="student" name="Ken">Rivers were trade routes, so goods could be moved by boat.</stream-item>
+        <stream-item from="teacher" name="老師">Exactly. Merchants settled where the river was easiest to cross.</stream-item>
+        <stream-item from="student" name="Ken">So the river shaped both the economy and the layout of the city.</stream-item>
+        <stream-item from="teacher" name="老師">That is a strong conclusion for Part 3.</stream-item>
+        <stream-item from="system">本題完成。</stream-item>
+      </ui-stream>
+      <pre>&lt;ui-stream controls type-all scroll-space="80"&gt;   ← 沒有 height
+  …
+&lt;/ui-stream&gt;
+
+auto-scroll（預設開）
+  有 height：捲動內容流
+  沒有 height：捲動頁面，只在元件可見時才捲
+auto-scroll="false"：都不捲</pre>
+    </div>
+  </section>
+
+  <!-- ══════════ 版本對照 v0.5 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>版本對照：v0.4.1 → v0.5</h2><p>搭配新元件 <a href="ui-contacts-demo-11-15-26.html" style="color:#51DBCF">ui-contacts（通訊錄拖放）</a> 使用，但 ui-stream 本身不依賴它。</p></div>
+    <div class="diff">
+      <div>
+        <h4 class="old">v0.4.1</h4>
+<pre>/* 角色樣式寫在 style 屬性，和 HTML 的 style 重名 */
+&lt;stream-role name="x" style="filled"&gt;
+roles: { coach: { style: 'filled' } }
+
+/* 樣式只能跟著角色 */
+const role = this._roles[d.from] || this._roles.student;
+msg.className = `us-msg us-${role.side} us-${role.style}`;
+
+/* 頭像：image 或 icon */
+
+/* 捲動：只捲內容流，沒有底部留白 */
+_scroll() { this._feed.scrollTop = this._feed.scrollHeight; }
+
+/* 角色只在初始化時讀一次，外部無法新增 */</pre>
+      </div>
+      <div>
+        <h4 class="new">v0.5</h4>
+<pre>/* 改用 data-style，不再讀取 style */
+&lt;stream-role name="x" data-style="filled"&gt;
+roles: { coach: { dataStyle: 'filled' } }
+
+/* stream-item 與 add() 可以單則覆寫 side、data-style */
+const role = Object.assign({}, role0, {
+  side: d.side || role0.side, dataStyle: d.dataStyle || role0.dataStyle });
+
+/* 頭像：image → initials → icon */
+&lt;stream-role initials="AR"&gt;
+
+/* scroll-space：底部留白；沒有 height 時捲動頁面 */
+.us-wrap.us-fixed .us-feed::after{flex:0 0 var(--us-ss);…}
+if (!height) window.scrollBy({ top: rect.bottom + scrollSpace - innerHeight });
+
+/* 新增 */
+mode="live"
+addRole(name, opts)、hasRole(name)、live</pre>
+      </div>
+    </div>
+  </section>
+  <h2 class="part" id="attrs-v05">屬性總覽</h2>
+  <!-- ══════════ 屬性總覽 ══════════ -->
+  <section>
+    <div class="sec-title"><h2>屬性總覽（依分類，v0.5）</h2><p>數字單位：px；字級：rem 或 CSS 長度；顏色：品牌色名稱或色碼。布林屬性寫 <code>false</code> 可以關掉預設開啟的功能。</p></div>
+
+    <h3 class="cat c-key">一、播放控制（ui-stream）</h3>
+    <table class="attr"><tr><th>屬性</th><th>值</th><th>預設</th><th>說明</th></tr>
+      <tr><td>autoplay</td><td>布林</td><td>關</td><td>載入後自動開始播放。</td></tr>
+      <tr><td>speed</td><td>毫秒</td><td>30</td><td>逐字打出時每個字的間隔。</td></tr>
+      <tr><td>item-delay</td><td>毫秒</td><td>600</td><td>一則結束到下一則出現的間隔。</td></tr>
+      <tr><td>start</td><td>整數</td><td>0</td><td>載入時直接顯示到第幾則（不播動畫），從那裡開始。</td></tr>
+      <tr><td>loop</td><td>布林</td><td>關</td><td>播完清空重來。</td></tr>
+      <tr><td>type-all</td><td>布林</td><td>關</td><td>每一則都逐字打出，不必個別寫 typed。</td></tr>
+      <tr><td>mode</td><td>live</td><td>無</td><td>接收模式：不顯示控制列，loop、autoplay、start 失效；預先寫好的 stream-item 一載入就直接顯示，之後用 add() 或 ui-contacts 拖放送進來的訊息逐則播出。</td></tr>
+      <tr><td>auto-scroll</td><td>布林</td><td>開</td><td>新內容出現時自動捲到底。有 height 時捲動內容流；沒有 height 時改捲動整個頁面，讓最後一行留在視窗內（元件不在畫面上時不捲）。設 false 則由使用者自己捲。</td></tr>
+      <tr><td>scroll-space</td><td>px</td><td>48</td><td>捲到底時最後一行下方保留的空白，方便螢幕錄影時不出界。有 height 時是內容流底部的留白；沒有 height 時是元件底部到視窗底部的距離。</td></tr>
+      <tr><td>step</td><td>布林</td><td>關</td><td>逐則模式：每一則播完就停，要按「下一則」或 play() 才出下一則。上課逐則講解用。</td></tr>
+    </table>
+
+    <h3 class="cat c-yellow">二、控制列與進度（ui-stream）</h3>
+    <table class="attr"><tr><th>屬性</th><th>值</th><th>預設</th><th>說明</th></tr>
+      <tr><td>controls</td><td>布林</td><td>關</td><td>顯示控制列：播放 / 暫停切換、下一則、重播。</td></tr>
+      <tr><td>controls-position</td><td>top、bottom</td><td>top</td><td>控制列放在內容流上方或下方。</td></tr>
+      <tr><td>counter</td><td>布林</td><td>開</td><td>控制列右側的「目前 / 總數」。</td></tr>
+      <tr><td>progress</td><td>布林</td><td>關</td><td>控制列下方 3px 進度條，用 accent 色。</td></tr>
+      <tr><td>labels</td><td>逗號分隔四個文字</td><td>播放,暫停,下一則,重播</td><td>按鈕文字。留空字串只顯示圖示，例如 <code>labels=",,,"</code>。</td></tr>
+      <tr><td>speed-control</td><td>布林</td><td>關</td><td>控制列多一個速度選單（0.5x、1x、1.5x、2x），同時影響逐字速度與則間延遲。</td></tr>
+    </table>
+
+    <h3 class="cat c-green">三、版面（ui-stream）</h3>
+    <table class="attr"><tr><th>屬性</th><th>值</th><th>預設</th><th>說明</th></tr>
+      <tr><td>title</td><td>文字</td><td>無</td><td>元件上方標題，讀取後移除屬性，避免瀏覽器提示。</td></tr>
+      <tr><td>height</td><td>px</td><td>自動</td><td>整體固定高度，內容超出時在內部捲動。</td></tr>
+      <tr><td>gap</td><td>px</td><td>14</td><td>訊息之間的上下間隔。</td></tr>
+      <tr><td>gap-same</td><td>px</td><td>同 gap</td><td>同一角色連續發言時的間隔，通常比 gap 小。</td></tr>
+      <tr><td>gap-system</td><td>px</td><td>同 gap</td><td>system 訊息前後的間隔，讓它像分隔線。</td></tr>
+      <tr><td>padding</td><td>px</td><td>16</td><td>內容流四周內距。</td></tr>
+      <tr><td>bubble-width</td><td>百分比數字</td><td>78</td><td>氣泡最大寬度，佔內容流寬度的百分比。system 固定 90。</td></tr>
+      <tr><td>bubble-radius</td><td>px</td><td>12</td><td>氣泡圓角。</td></tr>
+      <tr><td>bubble-padding</td><td>CSS padding 值</td><td>10px 14px</td><td>氣泡內距。</td></tr>
+      <tr><td>line-height</td><td>數字</td><td>1.6</td><td>氣泡行高。</td></tr>
+      <tr><td>font-size</td><td>rem 或長度</td><td>1rem</td><td>整體字級。</td></tr>
+      <tr><td>meta-size</td><td>rem 或長度</td><td>0.75rem</td><td>名稱、時間那一行的字級。</td></tr>
+      <tr><td>avatar</td><td>布林</td><td>開</td><td>顯示頭像圓圈。</td></tr>
+      <tr><td>avatar-size</td><td>px</td><td>36</td><td>頭像直徑，圖示大小自動跟隨。</td></tr>
+      <tr><td>avatar-position</td><td>top、bottom</td><td>top</td><td>頭像和名稱列對齊（top）或和氣泡底對齊（bottom）。</td></tr>
+      <tr><td>bordered</td><td>布林</td><td>開</td><td>外框與圓角。設 false 時控制列的分隔線仍保留。</td></tr>
+    </table>
+
+    <h3 class="cat c-blue">四、色彩（ui-stream）</h3>
+    <table class="attr"><tr><th>屬性</th><th>值</th><th>預設</th><th>說明</th></tr>
+      <tr><td>accent</td><td>顏色</td><td>key</td><td>控制列按鈕、進度條、揭露區塊的框線。</td></tr>
+      <tr><td>border-color</td><td>顏色</td><td>bg-alternative</td><td>外框與控制列分隔線。</td></tr>
+      <tr><td>text-color</td><td>顏色</td><td>vanilla</td><td>外框式氣泡的文字色。實心氣泡文字預設深色，可用角色的 text-color 覆寫。</td></tr>
+      <tr><td>background</td><td>顏色</td><td>background</td><td>內容流與外框式氣泡的底色。</td></tr>
+      <tr><td>mark-color</td><td>顏色</td><td>無</td><td>氣泡裡 <code>&lt;mark&gt;</code> 的底色，文字自動深色。不設則用頁面 CSS。</td></tr>
+      <tr><td>teacher-color</td><td>顏色</td><td>key</td><td>內建 teacher 角色的顏色。</td></tr>
+      <tr><td>student-color</td><td>顏色</td><td>violet</td><td>內建 student 角色的顏色。</td></tr>
+      <tr><td>system-color</td><td>顏色</td><td>gray</td><td>內建 system 角色的顏色。</td></tr>
+      <tr><td>pause-color</td><td>顏色</td><td>yellow</td><td>暫停按鈕的顏色。</td></tr>
+    </table>
+
+    <h3 class="cat c-playful">五、動畫與暫停（ui-stream）</h3>
+    <table class="attr"><tr><th>屬性</th><th>值</th><th>預設</th><th>說明</th></tr>
+      <tr><td>animation</td><td>slide、pop、fade</td><td>slide</td><td>訊息出現的方式。slide 從所屬側邊滑入，pop 由小放大，fade 只淡入。</td></tr>
+      <tr><td>cursor</td><td>布林</td><td>開</td><td>逐字打出時的閃爍游標。</td></tr>
+      <tr><td>pause-icon</td><td>Bootstrap Icons 名稱</td><td>hand-index-thumb</td><td>暫停按鈕圖示。</td></tr>
+      <tr><td>pause-text</td><td>文字</td><td>點一下繼續</td><td>stream-item 的 pause 沒給文字時的預設提示。</td></tr>
+      <tr><td>pause-style</td><td>button、overlay</td><td>button</td><td>button 在內容流裡放一顆按鈕；overlay 用實色遮罩蓋住整個內容流，按任何地方繼續。</td></tr>
+      <tr><td>typing-indicator</td><td>布林</td><td>關</td><td>逐字開始前先出現跳動的三個點約 0.7 秒，模擬對方正在輸入。</td></tr>
+    </table>
+
+    <h3 class="cat c-dreamy">六、角色（stream-role）</h3>
+    <p style="font-size:0.9rem;color:#86877F;margin:0 0 8px 0;">內建 teacher（右側、實心）、student（左側、外框）、system（置中、虛線）。寫 <code>&lt;stream-role name="teacher"&gt;</code> 可以覆寫內建角色，寫新的 name 就是新角色。</p>
+    <table class="attr"><tr><th>屬性</th><th>值</th><th>預設</th><th>說明</th></tr>
+      <tr><td>name</td><td>文字</td><td>必填</td><td>角色代號，stream-item 的 from 用這個。</td></tr>
+      <tr><td>label</td><td>文字</td><td>無</td><td>stream-item 沒給 name 時顯示的名稱。</td></tr>
+      <tr><td>color</td><td>顏色</td><td>shell</td><td>這個角色的頭像、名稱、氣泡色。</td></tr>
+      <tr><td>icon</td><td>Bootstrap Icons 名稱</td><td>person-fill</td><td>頭像圖示。</td></tr>
+      <tr><td>side</td><td>left、right、center</td><td>left</td><td>氣泡靠哪一邊。center 不顯示頭像。</td></tr>
+      <tr><td>data-style</td><td>filled、outline、dashed、double、notch、callout</td><td>outline</td><td>氣泡樣式。v0.5 起不再讀取 style 屬性。</td></tr>
+      <tr><td>initials</td><td>文字</td><td>無</td><td>以縮寫文字當頭像，例如 AR。優先順序：image、initials、icon。</td></tr>
+      <tr><td>image</td><td>圖片網址</td><td>無</td><td>這個角色的預設頭像圖片，不必每則寫。</td></tr>
+      <tr><td>text-color</td><td>顏色</td><td>自動</td><td>這個角色氣泡的文字色，覆寫自動判斷（實心深色、外框 text-color）。</td></tr>
+    </table>
+
+    <h3 class="cat c-energetic">七、訊息（stream-item）</h3>
+    <table class="attr"><tr><th>屬性</th><th>值</th><th>預設</th><th>說明</th></tr>
+      <tr><td>from</td><td>角色 name</td><td>student</td><td>內建 teacher、student、system，或 stream-role 定義的角色。</td></tr>
+      <tr><td>name</td><td>文字</td><td>角色 label</td><td>顯示名稱。</td></tr>
+      <tr><td>time</td><td>文字</td><td>無</td><td>名稱旁的時間，純文字不做格式化。</td></tr>
+      <tr><td>badge</td><td>文字</td><td>無</td><td>名稱列右側的小角標，例如「追問」、「修正」。</td></tr>
+      <tr><td>badge-color</td><td>顏色</td><td>角色色</td><td>角標底色。</td></tr>
+      <tr><td>icon</td><td>Bootstrap Icons 名稱</td><td>角色 icon</td><td>只覆寫這一則的頭像圖示。</td></tr>
+      <tr><td>image</td><td>圖片網址</td><td>無</td><td>以圖片當頭像，優先於 icon。</td></tr>
+      <tr><td>color</td><td>顏色</td><td>角色色</td><td>只覆寫這一則的顏色。</td></tr>
+      <tr><td>initials</td><td>文字</td><td>角色 initials</td><td>只覆寫這一則的縮寫頭像。</td></tr>
+      <tr><td>side</td><td>left、right、center</td><td>角色 side</td><td>只覆寫這一則靠哪一邊。</td></tr>
+      <tr><td>data-style</td><td>同 stream-role</td><td>角色 data-style</td><td>只覆寫這一則的氣泡樣式。</td></tr>
+      <tr><td>source</td><td>元素 id</td><td>無</td><td>內容改從 template 或任何帶 id 的元素複製，適合長內容或多則共用。</td></tr>
+      <tr><td>typed</td><td>布林</td><td>關</td><td>逐字打出。HTML 標籤（mark、c-key 等）會隨文字一起出現。</td></tr>
+      <tr><td>speed</td><td>毫秒</td><td>沿用容器</td><td>只覆寫這一則的逐字速度。</td></tr>
+      <tr><td>delay</td><td>毫秒</td><td>沿用容器</td><td>這一則結束後到下一則的間隔。</td></tr>
+      <tr><td>pause</td><td>文字或空值</td><td>無</td><td>這一則之後停下來，顯示按鈕，按了才繼續。空值用 pause-text。</td></tr>
+      <tr><td>reveal</td><td>元素 id</td><td>無</td><td>這一則之後（有 pause 則在按下繼續後）插入該 id 的內容，例如參考答案。</td></tr>
+      <tr><td>reveal-target</td><td>元素 id</td><td>無</td><td>搭配 reveal：內容不插在內容流裡，改放進這個元素並顯示它（移除 hidden）。</td></tr>
+      <tr><td>gap</td><td>px</td><td>無</td><td>這一則前面的間隔，覆寫 gap、gap-same、gap-system。</td></tr>
+      <tr><td>highlight</td><td>布林</td><td>關</td><td>這一則出現（打完）時氣泡用 accent 色閃三下。</td></tr>
+    </table>
+
+    <h3 class="cat">八、資料與程式</h3>
+    <table class="attr"><tr><th>項目</th><th>值</th><th>預設</th><th>說明</th></tr>
+      <tr><td>src</td><td>URL</td><td>無</td><td>從網址讀取 JSON。</td></tr>
+      <tr><td>data-id</td><td>全域變數名稱</td><td>無</td><td>從 window[data-id] 讀取 JSON。JSON 格式：陣列，或 <code>{ roles, items }</code>；item 的 <code>text</code> 為純文字、<code>html</code> 為 HTML，其他欄位同 stream-item 屬性的駝峰寫法。</td></tr>
+      <tr><td>方法</td><td colspan="3">play()、pause()、toggle()、next()、replay()、goto(i)、finish()；add(item) 動態加一則（物件欄位同 JSON item，可含 side、dataStyle、initials，播放到底時會自動播出）；addRole(name, opts) 註冊或更新角色（opts 欄位同 stream-role 屬性的駝峰寫法，如 dataStyle、textColor）；hasRole(name)；唯讀屬性 live；export() 回傳純文字、export('html') 回傳訊息 HTML；唯讀屬性 index、total。</td></tr>
+      <tr><td>事件</td><td colspan="3">ui-stream:item、ui-stream:typed、ui-stream:pause、ui-stream:resume、ui-stream:done，都會冒泡。</td></tr>
+      <tr><td>UiStreamConfig</td><td colspan="3">載入前設定 window.UiStreamConfig，欄位同 ui-stream 屬性的駝峰寫法（如 controlsPosition），所有實例的預設值。載入後可讀 window.UiStream.config。</td></tr>
+    </table>
+  </section>
+  </div>
+</div>
+<script>
+window.streamData = {
+  roles: { coach: { color: 'dreamy', icon: 'chat-heart-fill', side: 'right', dataStyle: 'filled', label: 'Coach' } },
+  items: [
+    { from: 'student', name: 'Lily', text: 'I go to the river every weekends.' },
+    { from: 'coach', html: 'every <mark>weekend</mark>，every 後面接單數。', typed: true },
+    { from: 'student', name: 'Lily', text: 'I go to the river every weekend.', badge: '修正' },
+    { from: 'system', text: '文法準確度 +1' }
+  ]
+};
+</script>
+<script src="ui-stream.js"></script>
+<script src="ui-contacts.js"></script>
+<script src="../charts/ui-charts.js"></script>
+<script src="../lw/link-when.js"></script>
+<script>
+  /* 範例 11：setStage */
+  const e21 = document.getElementById('e21'), e21log = document.getElementById('e21-log');
+  document.getElementById('e21-a').onclick = () => e21.setStage('#st-table');
+  document.getElementById('e21-b').onclick = () => e21.setStage('../msk/classroom_adult_illu.svg');
+  document.getElementById('e21-c').onclick = () => e21.setStage('clear');
+  e21.addEventListener('ui-stream:stage', e => { e21log.textContent = `ui-stream:stage → index ${e.detail.index}，value ${e.detail.value}`; });
+
+  const s3 = document.getElementById('s3'), s3log = document.getElementById('s3-log');
+  const s3show = (t) => { s3log.textContent = `${t}　index = ${s3.index} / ${s3.total}`; };
+  document.getElementById('s3-next').onclick = () => { s3.next(); s3show('next()'); };
+  document.getElementById('s3-goto').onclick = () => { s3.goto(3); s3show('goto(3)'); };
+  document.getElementById('s3-reset').onclick = () => { s3.goto(0); s3show('goto(0)'); };
+
+  const s4 = document.getElementById('s4');
+  document.getElementById('s4-a').onclick = () => s4.add({ from: 'student', name: 'Leo', text: 'In my opinion, I think online learning is better.' });
+  document.getElementById('s4-b').onclick = () => s4.add({ from: 'teacher', name: '老師', html: 'In my opinion 和 I think 重複了。<stamp-fx color="red">重複</stamp-fx>' });
+  document.getElementById('s4-c').onclick = () => s4.add({ from: 'teacher', name: '老師', html: '改成 I believe online learning is better. <stamp-fx color="green" icon="check2">通過</stamp-fx>' });
+</script>
+<script>
+  const hook = (id, logId) => {
+    const s = document.getElementById(id), log = document.getElementById(logId);
+    ['item', 'typed', 'pause', 'resume', 'done'].forEach(ev => s.addEventListener('ui-stream:' + ev, e => {
+      const d = Object.assign({}, e.detail); delete d.item;
+      log.textContent = `ui-stream:${ev} → ${JSON.stringify(d)}`;
+    }));
+  };
+  hook('ex1', 'log1'); hook('ex3', 'log3');
+
+  /* 範例 11：live 模式 */
+  const d1 = document.getElementById('d1'), d1log = document.getElementById('d1-log');
+  const ensureAr = () => { if (!d1.hasRole('ar')) { d1.addRole('ar', { label: 'AI Receptionist', color: 'gray', initials: 'AR', side: 'left', dataStyle: 'outline' }); } };
+  document.getElementById('d1-role').onclick = () => { ensureAr(); d1log.textContent = `addRole 完成，hasRole('ar') = ${d1.hasRole('ar')}，live = ${d1.live}`; };
+  document.getElementById('d1-a').onclick = () => { ensureAr(); d1.add({ from: 'ar', text: 'Hello, how can I help you today?' }); d1log.textContent = `total = ${d1.total}`; };
+  document.getElementById('d1-b').onclick = () => { d1.add({ from: 'teacher', name: '老師', html: 'Try a more natural opener: <mark>How may I help you?</mark>', typed: true }); d1log.textContent = `total = ${d1.total}`; };
+  document.getElementById('d1-c').onclick = () => { ensureAr(); d1.add({ from: 'ar', text: 'How may I help you?', side: 'right', dataStyle: 'notch' }); d1log.textContent = `total = ${d1.total}`; };
+</script>
+</body>
+</html>
