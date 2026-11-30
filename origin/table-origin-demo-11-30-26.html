@@ -36,11 +36,87 @@
 <body>
 <div class="alert-zone" id="alert-zone"></div>
 <div class="page">
-  <h1>table-origin：表格從文件、試算表、資料庫或筆記本出場</h1>
-  <p class="lead-note">先在通用的文件、試算表、資料庫或筆記本畫面裡演示表格怎麼產生，演完畫面淡出，再顯示真正的 <code>&lt;mini-table&gt;</code>。資料只寫一次，寫在 mini-table 裡。用 <code>from</code> 切換畫面：<code>doc</code>、<code>sheet</code>、<code>db</code>、<code>note</code>（也接受 <code>word</code>、<code>excel</code>、<code>access</code>、<code>onenote</code>）。點畫面開始播放。每個範例的「畫面」與「程式碼」由同一段原始碼產生。完整說明見 <a href="README.md">README</a>。</p>
+  <h1>table-origin：表格從辦公、聊天、程式開發或筆記畫面出場</h1>
+  <p class="lead-note">先在通用的辦公、聊天、程式開發或筆記畫面裡演示表格怎麼產生，演完畫面淡出，再顯示真正的 <code>&lt;mini-table&gt;</code>。資料只寫一次，寫在 mini-table 裡。用 <code>from</code> 切換畫面：<code>doc</code>、<code>sheet</code>、<code>db</code>、<code>note</code>、<code>chat</code>、<code>ide</code>、<code>form</code>、<code>vault</code>（也接受 <code>word</code>、<code>excel</code>、<code>access</code>、<code>onenote</code>、<code>teams</code>、<code>vs</code>、<code>vb</code>、<code>obsidian</code> 等別名）。點畫面開始播放。每個範例的「畫面」與「程式碼」由同一段原始碼產生。完整說明見 <a href="README.md">README</a>。</p>
 
   <section class="demo" data-demo>
-    <h2>範例 1：從筆記本出場，新增頁面、標題打字、插入表格</h2>
+    <h2>範例 1：從聊天出場，訊息送出後貼出表格</h2>
+    <p class="desc"><code>from="chat"</code>（或 <code>teams</code>）。<code>title</code> 是頻道名稱，<code>file-name</code> 是視窗標題。每個 <code>&lt;origin-text&gt;</code> 先在輸入框打字再送出，接著按輸入框的表格按鈕，表格訊息一列一列長出來。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<table-origin from="teams" title="口說小組" file-name="雅思備考" replay>
+  <origin-text>這週模考成績出來了，大家看一下。</origin-text>
+  <mini-table pre-theme="score" head="Name | Fluency | Lexical">
+    Amy  | 7   | 6.5
+    Ben  | 6   | 6
+    Cara | 7.5 | 7
+  </mini-table>
+</table-origin>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 2：從程式編輯器出場，打完程式碼按「開始」</h2>
+    <p class="desc"><code>from="ide"</code>（或 <code>vs</code>、<code>visualstudio</code>）。逐字打出 C# 程式碼：<code>title</code> 與 <code>&lt;origin-text&gt;</code> 變成註解，表頭與每一列變成字串陣列。按「開始」後，輸出窗格先顯示建置訊息，再一列一列印出表格。<code>file-name</code> 是專案名稱。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<table-origin from="vs" title="本週模考結果" file-name="ScoreReport" replay>
+  <origin-text>資料來源：第三週模考</origin-text>
+  <mini-table pre-theme="score" head="Name | Fluency | Lexical">
+    Amy  | 7   | 6.5
+    Ben  | 6   | 6
+    Cara | 7.5 | 7
+  </mini-table>
+</table-origin>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 3：從表單設計工具出場，放好控制項再執行</h2>
+    <p class="desc"><code>from="form"</code>（或 <code>vb</code>、<code>vbnet</code>）。<code>title</code> 在屬性視窗打字，同步變成表單標題；每個 <code>&lt;origin-text&gt;</code> 從工具箱放一個 Label。接著放 DataGridView，欄位標題逐欄出現；按「開始」後表單執行，資料一列一列填入。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<table-origin from="vb" title="成績查詢" file-name="ScoreApp" replay>
+  <origin-text>本週模考結果</origin-text>
+  <mini-table pre-theme="frame" head="Name | Fluency | Lexical">
+    Amy  | 7   | 6.5
+    Ben  | 6   | 6
+    Cara | 7.5 | 7
+  </mini-table>
+</table-origin>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 4：從 Markdown 筆記庫出場，打完原始碼切到閱讀檢視</h2>
+    <p class="desc"><code>from="vault"</code>（或 <code>obsidian</code>、<code>markdown</code>）。先新增筆記，逐字打出 Markdown：<code>title</code> 是 <code>#</code> 標題，同步成為檔名；<code>&lt;origin-text&gt;</code> 是段落；表格用 <code>|</code> 語法，對齊依 mini-table。打完切到閱讀檢視。<code>file-name</code> 是筆記庫名稱。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<table-origin from="obsidian" title="模考紀錄" file-name="雅思筆記" replay>
+  <origin-text>第三週的口說模考，下週重練分數最低的項目。</origin-text>
+  <mini-table pre-theme="ledger" color="violet" head="Name | Fluency | Lexical">
+    Amy  | 7   | 6.5
+    Ben  | 6   | 6
+    Cara | 7.5 | 7
+  </mini-table>
+</table-origin>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 5：從筆記本出場，新增頁面、標題打字、插入表格</h2>
     <p class="desc"><code>from="note"</code>（或 <code>onenote</code>）。左側是章節，中間是頁面清單，右側是頁面。播放時先按「新增頁面」，<code>title</code> 在頁面上打字，同時出現在頁面清單；標題下方是今天的日期時間。<code>&lt;origin-text&gt;</code> 打在一個筆記方塊裡，接著切到「插入」按「表格」，出現「表格」分頁，表格一列一列長出來。<code>file-name</code> 是左上角的筆記本名稱。</p>
     <div class="pair">
       <div><p class="pair-label">畫面</p><div class="stage"></div></div>
@@ -59,7 +135,7 @@
   </section>
 
   <section class="demo" data-demo>
-    <h2>範例 2：功能區 ribbon，播放時會切分頁、按按鈕</h2>
+    <h2>範例 6：功能區 ribbon，播放時會切分頁、按按鈕</h2>
     <p class="desc">視窗上方預設是功能區：一排分頁加上分組按鈕，每組下方有組名。播放時功能區跟著動：<code>doc</code> 打字時「樣式」標出標題或內文，接著切到「插入」按「表格」，再出現「表格設計」分頁；<code>sheet</code> 的粗體與對齊按鈕跟著作用中的儲存格；<code>db</code> 先在「建立」按「資料表」，每加一筆記錄就按一次「新增」。寫 <code>ribbon="off"</code> 改回單列工具列（下方第二個）。</p>
     <div class="pair">
       <div><p class="pair-label">畫面</p><div class="stage"></div></div>
@@ -83,7 +159,7 @@
   </section>
 
   <section class="demo" data-demo>
-    <h2>範例 3：從文件出場，標題打字，表格逐列長出</h2>
+    <h2>範例 7：從文件出場，標題打字，表格逐列長出</h2>
     <p class="desc">預設的 <code>from="doc"</code>。<code>title</code> 是文件標題，<code>&lt;origin-text&gt;</code> 是段落，兩者都有打字效果；表格依 mini-table 的對齊畫在紙上。演完之後，真正的 mini-table 以它自己的 <code>pre-theme</code> 出現。</p>
     <div class="pair">
       <div><p class="pair-label">畫面</p><div class="stage"></div></div>
@@ -102,7 +178,7 @@
   </section>
 
   <section class="demo" data-demo>
-    <h2>範例 4：從試算表出場，作用中的儲存格逐格輸入</h2>
+    <h2>範例 8：從試算表出場，作用中的儲存格逐格輸入</h2>
     <p class="desc"><code>from="sheet"</code>（或 <code>excel</code>）。作用中的儲存格框從 A1 開始移動，名稱方塊與資料編輯列同步顯示；<code>&lt;origin-text&gt;</code> 寫在 A 欄，在資料編輯列打字。<code>title</code> 是下方的工作表分頁名稱。</p>
     <div class="pair">
       <div><p class="pair-label">畫面</p><div class="stage"></div></div>
@@ -121,7 +197,7 @@
   </section>
 
   <section class="demo" data-demo>
-    <h2>範例 5：從資料庫出場，先演設計檢視</h2>
+    <h2>範例 9：從資料庫出場，先演設計檢視</h2>
     <p class="desc"><code>from="db"</code>（或 <code>access</code>）。左側物件清單點開資料表，記錄一筆一筆加入，導覽列的記錄數跟著增加。加上 <code>design-view</code> 時，先列出欄位名稱與資料類型（數字欄標「數字」，其他標「文字」），再切到資料工作表。演完用 <code>reveal-targets</code> 顯示下方的說明。</p>
     <div class="pair">
       <div><p class="pair-label">畫面</p><div class="stage"></div></div>
@@ -142,7 +218,7 @@
   </section>
 
   <section class="demo" data-demo>
-    <h2>範例 6：演完把表格放進卡片</h2>
+    <h2>範例 10：演完把表格放進卡片</h2>
     <p class="desc">寫 <code>target</code> 時，真正的表格搬到指定的元素或 <code>&lt;card-item&gt;</code>，演示畫面收起來。<code>target-mode="replace"</code> 先拿掉目標原本的內容，按「再看一次」時會放回去。</p>
     <div class="pair">
       <div><p class="pair-label">畫面</p><div class="stage"></div></div>

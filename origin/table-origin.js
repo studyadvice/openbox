@@ -1,6 +1,7 @@
 /* table-origin.js：表格出場動畫。
-   先在通用的文件、試算表、資料庫或筆記本畫面裡演示一張表格怎麼產生，演完畫面淡出，再顯示真正的 <mini-table>。
-   from 控制畫面：doc（文件，預設）、sheet（試算表）、db（資料庫）、note（筆記本）；也接受 word、excel、access、onenote 當別名。
+   先在通用的辦公、聊天、程式開發或筆記畫面裡演示一張表格怎麼產生，演完畫面淡出，再顯示真正的 <mini-table>。
+   from 控制畫面：doc（文件，預設）、sheet（試算表）、db（資料庫）、note（筆記本）、chat（聊天）、ide（程式編輯器）、form（表單設計）、vault（Markdown 筆記庫）；
+   也接受 word、excel、access、onenote、teams、vs、vb、obsidian 等別名。
    資料只寫一次：表格內容來自包在裡面的 <mini-table>，演示畫面依它畫出的表格產生。
    演完後 mini-table 原地顯示；寫 target 時搬到指定的元素或 <ui-cards> 的 <card-item>。
    語意標籤：<table-origin> <origin-text>
@@ -60,8 +61,11 @@
   /* 欄號轉字母：1 → A，27 → AA */
   const letters = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
 
-  const MODES = { doc: 'doc', word: 'doc', sheet: 'sheet', excel: 'sheet', db: 'db', access: 'db', note: 'note', onenote: 'note' };
-  const ACCENT = { doc: 'blue', sheet: 'green', db: 'violet', note: 'indigo' };
+  const MODES = { doc: 'doc', word: 'doc', sheet: 'sheet', excel: 'sheet', db: 'db', access: 'db', note: 'note', onenote: 'note',
+    chat: 'chat', teams: 'chat', ide: 'ide', vs: 'ide', visualstudio: 'ide', vs2026: 'ide', form: 'form', vb: 'form', vbnet: 'form', 'vb.net': 'form',
+    vault: 'vault', obsidian: 'vault', markdown: 'vault', md: 'vault' };
+  const ACCENT = { doc: 'blue', sheet: 'green', db: 'violet', note: 'indigo', chat: 'quiet', ide: 'key', form: 'calm', vault: 'dreamy' };
+  const PLAY = { doc: '_playDoc', sheet: '_playSheet', db: '_playDb', note: '_playNote', chat: '_playChat', ide: '_playIde', form: '_playForm', vault: '_playVault' };
 
   const sv = (w, h, body) => `<svg class="to-svg" viewBox="0 0 20 20" width="${w}" height="${h}">${body}</svg>`;
   const I = {
@@ -114,6 +118,17 @@
     tag: '<rect x="3" y="3" width="13" height="13" rx="2"/><path d="M6.5 9.5L9 12L13 6.5"/>',
     star: '<path d="M10 2.5L12.2 7.3L17.5 7.8L13.5 11.3L15 16.5L10 13.8L5.3 16.5L6.5 11.3L2.5 7.8L7.8 7.3Z"/>',
     ask: '<circle cx="10" cy="10" r="7.5"/><path d="M7.8 7.8A2.2 2.2 0 1 1 10 10V11.5M10 13.9V13.9"/>',
+    bell: '<path d="M5 13.5V9A5 5 0 0 1 15 9V13.5L16.5 15.5H3.5Z"/><path d="M8.5 17.5H11.5"/>',
+    people: '<circle cx="7.5" cy="7" r="3"/><path d="M2.5 17C2.5 13.5 5 11.5 7.5 11.5S12.5 13.5 12.5 17"/><circle cx="13.5" cy="7.5" r="2.5"/><path d="M13.5 11.5C15.8 11.5 17.5 13 17.5 16"/>',
+    send: '<path d="M3 10L17 3L13 17L10 11Z"/>',
+    attach: '<path d="M13 6.5L7.5 12A2 2 0 0 0 10.3 15L16 9.3A3.5 3.5 0 0 0 11 3.8L5 9.8A5 5 0 0 0 12 17"/>',
+    code: '<path d="M7 5L2.5 10L7 15M13 5L17.5 10L13 15M11 3.5L9 16.5"/>',
+    window: '<rect x="2.5" y="3.5" width="15" height="13" rx="1"/><path d="M2.5 7H17.5M6 10.5H11M6 13.5H13"/>',
+    gem: '<path d="M10 2L16.5 7.5L10 18L3.5 7.5Z"/><path d="M3.5 7.5H16.5M10 2V18"/>',
+    file: '<path d="M5 2H12L16 6V18H5Z"/><path d="M12 2V6H16"/>',
+    folder: '<path d="M2.5 5H8L9.5 6.5H17.5V16H2.5Z"/>',
+    book: '<path d="M10 5.5C8 3.8 5 3.5 2.5 3.5V15.5C5 15.5 8 16 10 17.5C12 16 15 15.5 17.5 15.5V3.5C15 3.5 12 3.8 10 5.5ZM10 5.5V17.5"/>',
+    play: '<path d="M6 3.5L16 10L6 16.5Z" fill="currentColor"/>',
     alL: '<path d="M3 5H17M3 9H12M3 13H17M3 17H12"/>',
     alC: '<path d="M3 5H17M5.5 9H15.5M3 13H17M5.5 17H15.5"/>',
     alR: '<path d="M3 5H17M8 9H17M3 13H17M8 17H17"/>'
@@ -137,7 +152,7 @@
 
   /* 紙張：vanilla 底、base 字；介面外框：base 與 bg-alternative */
   const PAPER = PALETTE.vanilla, INK = PALETTE.base, ALT = PALETTE['bg-alternative'];
-  const GRID = mix(PAPER, INK, 0.78), HEADC = mix(PAPER, INK, 0.88), DESK = mix(ALT, INK, 0.6), MUTED = mix(PALETTE.shell, ALT, 0.6), RLINE = mix(PALETTE.shell, ALT, 0.18), NPAGES = mix(PALETTE.shell, ALT, 0.08);
+  const GRID = mix(PAPER, INK, 0.78), HEADC = mix(PAPER, INK, 0.88), DESK = mix(ALT, INK, 0.6), MUTED = mix(PALETTE.shell, ALT, 0.6), RLINE = mix(PALETTE.shell, ALT, 0.18), NPAGES = mix(PALETTE.shell, ALT, 0.08), EDIT = mix(ALT, INK, 0.35), VBG = mix(ALT, INK, 0.55);
 
   const STYLE = `
 table-origin{display:block;position:relative;max-width:100%;}
@@ -266,6 +281,149 @@ table-origin .to-ds .to-k{display:flex;align-items:center;gap:6px;color:var(--to
 table-origin .to-recnav{height:28px;display:flex;align-items:center;gap:10px;padding:0 12px;background:${HEADC};color:${INK};font-size:0.78rem;border-top:1px solid ${GRID};}
 table-origin .to-recnav .to-navbtn{display:flex;color:${mix(INK, HEADC, 0.6)};}
 
+/* 逐字顯示 */
+table-origin .to-ch{visibility:hidden;font-style:normal;}
+table-origin .to-ch.on{visibility:visible;}
+
+/* 聊天 */
+table-origin .to-cbody{display:flex;min-height:380px;}
+table-origin .to-crail{width:68px;flex:none;background:${INK};padding:8px 0;display:flex;flex-direction:column;gap:2px;}
+table-origin .to-crl{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;color:${MUTED};font-size:0.68rem;}
+table-origin .to-crl.on{color:var(--to-accent);box-shadow:inset 3px 0 0 var(--to-accent);}
+table-origin .to-clist{width:230px;flex:none;background:${ALT};border-right:1px solid ${INK};font-size:0.82rem;}
+table-origin .to-clh{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:${PALETTE.vanilla};font-size:1.05rem;}
+table-origin .to-cli{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:0 6px;border-radius:6px;}
+table-origin .to-cli.on{background:var(--to-sel);}
+table-origin .to-clt{flex:1;min-width:0;}
+table-origin .to-clt > div:first-child{display:flex;justify-content:space-between;gap:6px;color:${PALETTE.vanilla};}
+table-origin .to-clt > div:first-child span{color:${MUTED};font-size:0.72rem;}
+table-origin .to-clp{color:${MUTED};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:0.78rem;}
+table-origin .to-av{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:${INK};font-weight:800;font-size:0.85rem;}
+table-origin .to-cmain{flex:1;min-width:0;display:flex;flex-direction:column;background:${PAPER};}
+table-origin .to-chead{height:52px;display:flex;align-items:center;gap:10px;padding:0 18px;background:${ALT};color:${PALETTE.vanilla};border-bottom:1px solid ${INK};font-size:0.9rem;}
+table-origin .to-ctab{color:${MUTED};padding:0 8px;height:52px;display:flex;align-items:center;font-size:0.82rem;}
+table-origin .to-ctab.on{color:${PALETTE.vanilla};box-shadow:inset 0 -3px 0 var(--to-accent);}
+table-origin .to-thread{flex:1;padding:12px 22px;color:${INK};display:flex;flex-direction:column;gap:12px;}
+table-origin .to-day{display:flex;align-items:center;gap:12px;color:${mix(INK, PAPER, 0.55)};font-size:0.75rem;}
+table-origin .to-day::before,table-origin .to-day::after{content:"";flex:1;height:1px;background:${GRID};}
+table-origin .to-msg{display:flex;gap:10px;align-items:flex-start;}
+table-origin .to-msg.to-mine{justify-content:flex-end;}
+table-origin .to-cmsg{visibility:hidden;}
+table-origin .to-cmsg.on{visibility:visible;}
+table-origin .to-bub{background:${HEADC};border-radius:8px;padding:8px 12px;max-width:78%;font-size:0.92rem;line-height:1.6;}
+table-origin .to-mine .to-bub{background:var(--to-me);}
+table-origin .to-meta{font-size:0.72rem;color:${mix(INK, PAPER, 0.6)};margin:0 0 2px 0;display:flex;gap:8px;}
+table-origin .to-meta b{color:${INK};}
+table-origin .to-doctable.to-ctable{margin:6px 0 2px 0;background:${PAPER};font-size:0.88rem;}
+table-origin .to-ctable .to-row:not(.on) > *{border-color:var(--to-me);background:var(--to-me);}
+table-origin .to-compose{margin:0 22px 16px 22px;border:1px solid ${GRID};border-bottom:2px solid var(--to-accent);border-radius:6px;background:${PAPER};color:${INK};}
+table-origin .to-cin{height:38px;display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden;}
+table-origin .to-cph{color:${mix(INK, PAPER, 0.5)};}
+table-origin .to-cbar{display:flex;align-items:center;gap:2px;padding:0 6px 6px 6px;}
+table-origin .to-cbar .to-tb{color:${mix(INK, PAPER, 0.7)};height:27px;}
+
+/* 程式開發環境 */
+table-origin .to-menu{height:28px;display:flex;align-items:center;gap:2px;padding:0 8px;background:${INK};font-size:0.8rem;color:${PALETTE.shell};}
+table-origin .to-menu span{padding:0 8px;}
+table-origin .to-run{gap:6px;padding:0 12px;border:1px solid ${MUTED};color:${PALETTE.green};}
+table-origin .to-run span{color:${PALETTE.shell};}
+table-origin .to-ide{display:flex;min-height:300px;background:${EDIT};}
+table-origin .to-idemain{flex:1;min-width:0;display:flex;flex-direction:column;}
+table-origin .to-dtabs{height:30px;display:flex;background:${ALT};font-size:0.8rem;}
+table-origin .to-dtab{display:flex;align-items:center;gap:12px;padding:0 16px;color:${MUTED};}
+table-origin .to-dtab.on{background:${EDIT};color:${PALETTE.vanilla};box-shadow:inset 0 2px 0 var(--to-accent);}
+table-origin .to-editor{flex:1;padding:8px 0 12px 0;font-family:Consolas,"Cascadia Mono","Courier New",monospace;font-size:0.86rem;color:${PALETTE.shell};min-height:200px;}
+table-origin .to-cl{display:flex;height:22px;line-height:22px;white-space:pre;}
+table-origin .to-lnum{width:38px;flex:none;text-align:right;padding:0 16px 0 0;color:${MUTED};visibility:hidden;}
+table-origin .to-cl.on .to-lnum{visibility:visible;}
+table-origin .t-kw{color:${PALETTE.blue};}
+table-origin .t-ty{color:${PALETTE.key};}
+table-origin .t-st{color:${PALETTE.salmon};}
+table-origin .t-cm{color:${PALETTE.green};}
+table-origin .to-outp{border-top:1px solid ${INK};background:${INK};}
+table-origin .to-otabs{height:28px;display:flex;align-items:stretch;gap:2px;padding:0 8px;background:${ALT};font-size:0.78rem;}
+table-origin .to-otabs span{display:flex;align-items:center;padding:0 12px;color:${MUTED};}
+table-origin .to-otabs span.on{color:${PALETTE.vanilla};box-shadow:inset 0 -2px 0 var(--to-accent);}
+table-origin .to-obody{padding:8px 16px 12px 16px;font-family:Consolas,"Cascadia Mono","Courier New",monospace;font-size:0.82rem;color:${PALETTE.shell};}
+table-origin .to-oline{visibility:hidden;line-height:1.7;}
+table-origin .to-oline.on{visibility:visible;}
+table-origin .to-otable{border-collapse:collapse;margin:6px 0 0 0;}
+table-origin .to-otable th,table-origin .to-otable td{border:1px solid ${MUTED};padding:2px 12px;white-space:nowrap;}
+table-origin .to-otable th{color:${PALETTE.vanilla};font-weight:700;}
+table-origin .to-otable .to-row:not(.on) > *{border-color:${INK};}
+table-origin .to-pane{background:${ALT};border-left:1px solid ${INK};flex:none;font-size:0.8rem;}
+table-origin .to-paneh{height:28px;display:flex;align-items:center;padding:0 12px;color:${PALETTE.vanilla};background:${INK};font-size:0.78rem;}
+table-origin .to-ph2{border-top:1px solid ${INK};margin:8px 0 0 0;}
+table-origin .to-tree{padding:6px 0;}
+table-origin .to-tree > div{height:25px;display:flex;align-items:center;gap:6px;color:${PALETTE.shell};white-space:nowrap;overflow:hidden;}
+table-origin .to-tree > div.on{background:var(--to-sel);color:${PALETTE.vanilla};}
+table-origin .to-status.to-sbar{background:var(--to-accent);color:${INK};}
+table-origin .to-tbox{border-left:none;border-right:1px solid ${INK};}
+table-origin .to-tbg{padding:6px 12px;color:${MUTED};font-size:0.75rem;}
+table-origin .to-tbi{height:25px;display:flex;align-items:center;gap:8px;padding:0 12px 0 18px;color:${PALETTE.shell};transition:background .15s,color .15s;}
+table-origin .to-glyph{width:18px;text-align:center;color:var(--to-accent);font-size:0.8rem;}
+table-origin .to-stage .to-tbi.to-press .to-glyph{color:${INK};}
+table-origin .to-fsurf{flex:1;background:${DESK};padding:22px;}
+table-origin .to-form{border:1px solid ${MUTED};background:${PAPER};color:${INK};}
+table-origin .to-ftitle{height:30px;display:flex;align-items:center;gap:8px;padding:0 10px;background:${HEADC};font-size:0.82rem;}
+table-origin .to-fcap{flex:1;}
+table-origin .to-fbtn{display:flex;gap:16px;}
+table-origin .to-form.to-running .to-ftitle{background:var(--to-accent);}
+table-origin .to-fclient{padding:16px 18px 20px 18px;min-height:200px;}
+table-origin .to-fclient.to-dots{background-image:radial-gradient(circle,${GRID} 1px,${PAPER} 1.5px);background-size:10px 10px;}
+table-origin .to-fctl{visibility:hidden;position:relative;margin:0 0 12px 0;}
+table-origin .to-fctl.on{visibility:visible;}
+table-origin .to-flab{display:inline-block;max-width:100%;}
+table-origin .to-flabel{font-size:0.92rem;line-height:1.6;}
+table-origin .to-picked{outline:1px dashed ${INK};outline-offset:3px;}
+table-origin .to-picked::after{content:"";position:absolute;right:-6px;bottom:-6px;width:6px;height:6px;background:${PAPER};border:1px solid ${INK};}
+table-origin .to-form.to-picked::after{display:none;}
+table-origin .to-dgvw{display:block;background:${GRID};min-height:120px;}
+table-origin .to-dgv{border-collapse:collapse;table-layout:fixed;width:100%;font-size:0.85rem;}
+table-origin .to-dgv th,table-origin .to-dgv td{border:1px solid ${mix(INK, PAPER, 0.5)};padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+table-origin .to-dgv th{background:${HEADC};font-weight:600;text-align:left;}
+table-origin .to-dgv th.to-colh{visibility:hidden;}
+table-origin .to-dgv th.to-colh.on{visibility:visible;}
+table-origin .to-dgv .to-rh{width:22px;background:${HEADC};}
+table-origin .to-dgv td{background:${PAPER};}
+table-origin .to-dgv .to-row{visibility:hidden;}
+table-origin .to-dgv .to-row.on{visibility:visible;}
+table-origin .to-pobj{padding:6px 12px;color:${PALETTE.vanilla};font-size:0.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+table-origin .to-ptab{width:100%;border-collapse:collapse;table-layout:fixed;font-size:0.75rem;}
+table-origin .to-ptab td{border:1px solid ${INK};padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${PALETTE.shell};}
+table-origin .to-ptab td:first-child{color:${MUTED};width:38%;}
+
+/* Markdown 筆記庫 */
+table-origin .to-vbody{display:flex;min-height:380px;background:${VBG};}
+table-origin .to-vrail{width:46px;flex:none;background:${INK};display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;}
+table-origin .to-vri{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:${MUTED};}
+table-origin .to-vri.on{background:${ALT};color:var(--to-accent);}
+table-origin .to-vexp{width:210px;flex:none;background:${ALT};border-right:1px solid ${INK};font-size:0.82rem;padding:6px 0;}
+table-origin .to-vexph{display:flex;justify-content:center;gap:6px;padding:0 0 6px 0;}
+table-origin .to-vbtn{width:28px;height:27px;border-radius:5px;display:flex;align-items:center;justify-content:center;color:${MUTED};transition:background .15s,color .15s;}
+table-origin .to-vname{padding:6px 12px;color:${PALETTE.vanilla};font-weight:700;}
+table-origin .to-vexp .to-tree{padding:0;}
+table-origin .to-vexp .to-tree > div.to-vnew{visibility:hidden;}
+table-origin .to-vexp .to-tree > div.to-vnew.on{visibility:visible;background:var(--to-sel);color:${PALETTE.vanilla};}
+table-origin .to-vmain{flex:1;min-width:0;display:flex;flex-direction:column;}
+table-origin .to-vtabs{height:32px;display:flex;align-items:flex-end;padding:0 8px;background:${ALT};}
+table-origin .to-vtab{height:28px;display:flex;align-items:center;gap:16px;padding:0 16px;border-radius:6px 6px 0 0;background:${VBG};color:${PALETTE.vanilla};font-size:0.8rem;visibility:hidden;}
+table-origin .to-vtab.on{visibility:visible;}
+table-origin .to-vhead{height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 18px;color:${MUTED};font-size:0.78rem;}
+table-origin .to-vstack{display:grid;flex:1;padding:12px 38px 28px 38px;color:${PALETTE.shell};}
+table-origin .to-vsrc,table-origin .to-vread{grid-area:1/1;}
+table-origin .to-vsrc.to-vhide,table-origin .to-vsrc.to-vhide .to-ch,table-origin .to-vsrc.to-vhide .to-caret{visibility:hidden;}
+table-origin .to-vread{visibility:hidden;}
+table-origin .to-vread.on{visibility:visible;}
+table-origin .to-vl{min-height:1.7em;line-height:1.7;white-space:pre-wrap;font-size:0.95rem;}
+table-origin .to-vh{font-size:1.6rem;font-weight:700;color:${PALETTE.vanilla};line-height:1.5;margin:0 0 6px 0;}
+table-origin .to-vl.to-vh{margin:0;}
+table-origin .t-mk{color:${MUTED};}
+table-origin .to-vread p{margin:0 0 12px 0;line-height:1.7;}
+table-origin .to-doctable.to-vtable{color:${PALETTE.shell};margin:6px 0 0 0;}
+table-origin .to-vtable th,table-origin .to-vtable td{border:1px solid ${MUTED};}
+table-origin .to-vtable th{background:${ALT};color:${PALETTE.vanilla};}
+
 /* 筆記本 */
 table-origin .to-nbody{display:flex;min-height:380px;}
 table-origin .to-nav.to-nnav{width:180px;}
@@ -304,7 +462,7 @@ table-origin .to-ntable th,table-origin .to-ntable td{border-color:${mix(INK, PA
       const on = n => this.hasAttribute(n) && this.getAttribute(n) !== 'false';
       const f = String(a('from', 'doc')).trim().toLowerCase();
       let from = MODES[f];
-      if (!from) { console.warn(`[table-origin] from 只接受 doc、sheet、db、note（或 word、excel、access、onenote），已改用 doc：${f}`); from = 'doc'; }
+      if (!from) { console.warn(`[table-origin] from 只接受 doc、sheet、db、note、chat、ide、form、vault（或 word、excel、access、onenote、teams、vs、vb、obsidian），已改用 doc：${f}`); from = 'doc'; }
       const canvas = Math.round(clamp(num(a('canvas-width'), 960), 720, 1600));
       const trig = String(a('trigger', 'click')).trim().toLowerCase();
       return {
@@ -312,7 +470,7 @@ table-origin .to-ntable th,table-origin .to-ntable td{border-color:${mix(INK, PA
         trigger: ['click', 'auto', 'none'].includes(trig) ? trig : 'click',
         delay: Math.max(0, num(a('delay'), 300)), typeSpeed: clamp(num(a('type-speed'), 55), 10, 600),
         rowInterval: clamp(num(a('row-interval'), 388), 60, 5000), hold: Math.max(0, num(a('hold'), 1200)),
-        fileName: a('file-name', ({ doc: '新文件.docx', sheet: '活頁簿.xlsx', db: '資料庫.accdb', note: '我的筆記本' })[from]),
+        fileName: a('file-name', ({ doc: '新文件.docx', sheet: '活頁簿.xlsx', db: '資料庫.accdb', note: '我的筆記本', chat: '團隊', ide: 'Project1', form: 'WindowsApp1', vault: '我的知識庫' })[from]),
         title: this._title != null ? this._title : a('title', ''), accent: color(a('accent', ACCENT[from])),
         designView: on('design-view'), replay: on('replay'), replayHint: a('replay-hint', '再看一次'),
         hint: a('hint', '點擊開始'),
@@ -348,6 +506,7 @@ table-origin .to-ntable th,table-origin .to-ntable td{border-color:${mix(INK, PA
       this.style.width = o.width + 'px';
       this.style.setProperty('--to-accent', o.accent);
       this.style.setProperty('--to-sel', mix(o.accent, PALETTE['bg-alternative'], 0.3));
+      this.style.setProperty('--to-me', mix(o.accent, PAPER, 0.3));
 
       const wrap = this.wrap = document.createElement('div'); wrap.className = 'to-wrap';
       const stage = this.stage = document.createElement('div'); stage.className = 'to-stage';
@@ -401,8 +560,8 @@ table-origin .to-ntable th,table-origin .to-ntable td{border-color:${mix(INK, PA
     /* ── 畫面：各畫面共用標題列與功能區 ── */
     _chrome(icon, tools, rib) {
       const o = this._o;
-      const title = `<div class="to-title"><div class="to-app">${I[icon]}</div><div class="to-fname">${esc(o.fileName)}</div><div class="to-winbtn">${I.min}${I.max}${I.close}</div></div>`;
-      return title + (o.ribbon && rib ? this._ribbon(rib) : `<div class="to-tools">${tools}</div>`);
+      const title = `<div class="to-title"><div class="to-app">${I[icon] || ri(icon, 18)}</div><div class="to-fname">${esc(o.fileName)}</div><div class="to-winbtn">${I.min}${I.max}${I.close}</div></div>`;
+      return title + (o.ribbon && rib ? this._ribbon(rib) : tools ? `<div class="to-tools">${tools}</div>` : '');
     }
     /* 功能區：tabs 是 [代號, 名稱, 是否為內容相關分頁]，panels 依代號放分組內容；沒有面板的分頁只顯示名稱 */
     _ribbon({ tabs, panels, active }) {
@@ -426,7 +585,7 @@ table-origin .to-ntable th,table-origin .to-ntable td{border-color:${mix(INK, PA
     }
     _render() {
       const o = this._o;
-      this.stage.innerHTML = o.from === 'sheet' ? this._sheetHTML() : o.from === 'db' ? this._dbHTML() : o.from === 'note' ? this._noteHTML() : this._docHTML();
+      this.stage.innerHTML = this[`_${o.from}HTML`]();
       if (o.from === 'sheet') this._sheetLayout();
       this.hintEl = document.createElement('div'); this.hintEl.className = 'to-hint off';
       this.stage.append(this.hintEl);
@@ -588,6 +747,254 @@ ${this._texts.length ? `<div class="to-nbox to-ntext">${this._texts.map(t => thi
 </div></div>`;
     }
 
+    /* ── 逐字顯示：每個字是一個 .to-ch，依序出現，游標跟在後面 ── */
+    async _revealLines(lines, alive, speed, onChar, perLine) {
+      const caret = document.createElement('span'); caret.className = 'to-caret';
+      for (const ln of lines) {
+        ln.classList.add('on');
+        const txt = ln.querySelector('.to-ltxt') || ln;
+        const chars = [...txt.querySelectorAll('.to-ch')];
+        if (!chars.length) txt.append(caret);
+        const sp = typeof speed === 'function' ? speed(ln) : speed;
+        for (const c of chars) {
+          c.classList.add('on'); c.after(caret);
+          if (onChar) onChar(c, ln);
+          if (c.textContent.trim()) { await wait(sp); if (!alive()) return false; }
+        }
+        const pl = perLine ? perLine(ln) : 0;
+        if (pl) { await wait(pl); if (!alive()) return false; }
+      }
+      caret.remove();
+      return true;
+    }
+    _now() { const n = new Date(); return `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}`; }
+
+    /* ── 聊天：左側功能列、聊天清單、對話串；說明文字在輸入框打字後送出，接著貼出表格訊息 ── */
+    _chatHTML() {
+      const o = this._o, d = this._data, al = i => d.align[i] === 'l' ? '' : ` style="text-align:${d.align[i] === 'r' ? 'right' : 'center'}"`;
+      const ch = o.title || '一般', now = this._now();
+      const av = (t, c) => `<span class="to-av" style="background:${c}">${esc(Array.from(t)[0] || '?')}</span>`;
+      const rail = [['bell', '活動'], ['comment', '聊天', 1], ['people', '團隊'], ['cal', '行事曆'], ['copy', '檔案']]
+        .map(([i, l, on]) => `<div class="to-crl${on ? ' on' : ''}">${ri(i, 22)}<span>${l}</span></div>`).join('');
+      const list = [[ch, '我：表格已更新', now, o.accent, 1], ['讀書會', '明天見', '昨天', PALETTE.yellow], ['助教', '收到，謝謝', '週六', PALETTE.green]]
+        .map(([n, p, t, c, on]) => `<div class="to-cli${on ? ' on' : ''}">${av(n, c)}<div class="to-clt"><div><b>${esc(n)}</b><span>${t}</span></div><div class="to-clp">${esc(p)}</div></div></div>`).join('');
+      const mine = t => `<div class="to-msg to-mine to-cmsg"><div class="to-bub"><div class="to-meta">${now}</div>${esc(t)}</div></div>`;
+      const table = `<table class="to-doctable to-ctable">${d.head ? `<thead><tr class="to-row">${d.head.map((h, i) => `<th${al(i)}>${esc(h)}</th>`).join('')}</tr></thead>` : ''}
+<tbody>${d.rows.map(r => `<tr class="to-row">${r.map((c, i) => `<td${al(i)}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      return `${this._chrome('comment', '')}
+<div class="to-cbody"><div class="to-crail">${rail}</div>
+<div class="to-clist"><div class="to-clh"><b>聊天</b>${ri('design', 16)}</div>${list}</div>
+<div class="to-cmain"><div class="to-chead">${av(ch, o.accent)}<b>${esc(ch)}</b><span class="to-ctab on">貼文</span><span class="to-ctab">檔案</span><span class="to-ctab">筆記</span></div>
+<div class="to-thread"><div class="to-day"><span>今天</span></div>
+<div class="to-msg">${av('助教', PALETTE.green)}<div class="to-bub"><div class="to-meta"><b>助教</b>09:05</div>請把這週整理好的結果貼在這裡。</div></div>
+${this._texts.map(mine).join('')}
+<div class="to-msg to-mine to-cmsg to-ctbl"><div class="to-bub"><div class="to-meta">${now}</div>${table}</div></div></div>
+<div class="to-compose"><div class="to-cin"><span class="to-cph">輸入訊息</span><span class="to-ctxt"></span></div>
+<div class="to-cbar">${tb('fmt', '<span class="to-fc">A</span>')}${tbi('attach', 'attach')}${tbi('ctable', 'table')}${tbi('emo', 'star')}<span style="flex:1"></span>${tbi('send', 'send')}</div></div>
+</div></div>`;
+    }
+    async _playChat(alive) {
+      const o = this._o, s = this.stage, cin = s.querySelector('.to-ctxt'), ph = s.querySelector('.to-cph');
+      const msgs = [...s.querySelectorAll('.to-cmsg:not(.to-ctbl)')];
+      await wait(300); if (!alive()) return false;
+      for (let i = 0; i < this._texts.length; i++) {
+        ph.style.display = 'none';
+        const caret = document.createElement('span'); caret.className = 'to-caret';
+        const node = document.createTextNode(''); cin.textContent = ''; cin.append(node, caret);
+        for (const c of Array.from(this._texts[i])) { node.data += c; await wait(o.typeSpeed); if (!alive()) return false; }
+        await wait(200); if (!alive()) return false;
+        this._press('send', 288); await wait(188); if (!alive()) return false;
+        cin.textContent = ''; ph.style.display = '';
+        msgs[i].classList.add('on');
+        await wait(388); if (!alive()) return false;
+      }
+      this._press('ctable', 338); await wait(388); if (!alive()) return false;
+      s.querySelector('.to-ctbl').classList.add('on');
+      for (const tr of s.querySelectorAll('.to-ctable .to-row')) {
+        tr.classList.add('on');
+        await wait(o.rowInterval); if (!alive()) return false;
+      }
+      return true;
+    }
+
+    /* ── 程式開發環境共用：選單列、工具列（開始按鈕）、窗格 ── */
+    _ideTop(menus) {
+      return `<div class="to-menu">${menus.map(m => `<span>${m}</span>`).join('')}</div>
+<div class="to-tools">${tbi('newf', 'file')}${tbi('save', 'save')}${tbi('copy', 'copy')}<div class="to-sep"></div>${dd('Debug', 88)}${dd('Any CPU', 96)}<div class="to-tb to-run" data-b="run">${ri('play', 16)}<span>開始</span></div><div class="to-sep"></div>${tbi('find', 'find')}</div>`;
+    }
+    _tree(items) {
+      return `<div class="to-tree">${items.map(([t, dep, ic, on]) => `<div class="${on ? 'on' : ''}" style="padding-left:${12 + dep * 16}px">${ic ? ri(ic, 16) : ''}<span>${esc(t)}</span></div>`).join('')}</div>`;
+    }
+    _chars(text, cls) { return Array.from(String(text)).map(c => `<i class="to-ch${cls ? ' ' + cls : ''}">${esc(c)}</i>`).join(''); }
+
+    /* ── 程式編輯器：逐字打出 C# 程式碼，按「開始」後在輸出窗格印出表格 ── */
+    _ideHTML() {
+      const o = this._o, d = this._data, proj = String(o.fileName || 'Project1');
+      const q = v => '"' + String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+      const strs = arr => arr.flatMap((v, i) => i ? [[', ', ''], [q(v), 'st']] : [[q(v), 'st']]);
+      const L = [];
+      L.push({ s: [['using', 'kw'], [' System;', '']] });
+      L.push({ s: [] });
+      if (o.title) L.push({ s: [['// ' + o.title, 'cm']] });
+      this._texts.forEach(t => L.push({ s: [['// ' + t, 'cm']] }));
+      if (o.title || this._texts.length) L.push({ s: [] });
+      if (d.head) L.push({ s: [['string', 'kw'], ['[] head = { ', ''], ...strs(d.head), [' };', '']] });
+      L.push({ s: [['string', 'kw'], ['[][] rows =', '']] });
+      L.push({ s: [['{', '']] });
+      d.rows.forEach((r, i) => L.push({ k: 'row', s: [['    ', ''], ['new', 'kw'], ['[] { ', ''], ...strs(r), [' }' + (i < d.rows.length - 1 ? ',' : ''), '']] }));
+      L.push({ s: [['};', '']] });
+      L.push({ s: [['Table', 'ty'], ['.Print(' + (d.head ? 'head, rows' : 'rows') + ');', '']] });
+      const code = L.map((l, i) => `<div class="to-cl${i === 0 ? ' on' : ''}"${l.k ? ` data-k="${l.k}"` : ''} data-n="${i + 1}"><span class="to-lnum">${i + 1}</span><span class="to-ltxt">${l.s.map(([t, c]) => this._chars(t, c ? 't-' + c : '')).join('')}</span></div>`).join('');
+      const al = i => d.align[i] === 'l' ? '' : ` style="text-align:${d.align[i] === 'r' ? 'right' : 'center'}"`;
+      const out = `<div class="to-oline">建置已開始…</div><div class="to-oline">========== 建置：1 成功，0 失敗 ==========</div>
+<table class="to-otable">${d.head ? `<tr class="to-row">${d.head.map((h, i) => `<th${al(i)}>${esc(h)}</th>`).join('')}</tr>` : ''}${d.rows.map(r => `<tr class="to-row">${r.map((c, i) => `<td${al(i)}>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+      const tree = this._tree([[`方案 '${proj}'（1 個專案）`, 0, 'file'], [proj, 1, 'code'], ['相依性', 2, 'copy'], ['Properties', 2, 'save'], ['Program.cs', 2, 'file', 1]]);
+      return `${this._chrome('code', '')}${this._ideTop(['檔案', '編輯', '檢視', '專案', '建置', '偵錯', '測試', '工具', '視窗', '說明'])}
+<div class="to-ide"><div class="to-idemain"><div class="to-dtabs"><div class="to-dtab on">Program.cs<span>×</span></div></div>
+<div class="to-editor">${code}</div>
+<div class="to-outp"><div class="to-otabs"><span class="on" data-o="out">輸出</span><span data-o="term">終端機</span><span>錯誤清單</span></div><div class="to-obody">${out}</div></div></div>
+<div class="to-pane" style="width:230px"><div class="to-paneh">方案總管</div>${tree}</div></div>
+<div class="to-status to-sbar"><span class="to-sb1">就緒</span><span class="to-pos">第 1 行，第 1 欄</span></div>`;
+    }
+    async _playIde(alive) {
+      const o = this._o, s = this.stage, pos = s.querySelector('.to-pos'), sb = s.querySelector('.to-sb1');
+      const base = clamp(Math.round(o.typeSpeed / 2), 10, 300), fast = Math.max(8, Math.round(o.typeSpeed / 5));
+      let last = null, col = 0;
+      await wait(300); if (!alive()) return false;
+      const ok = await this._revealLines([...s.querySelectorAll('.to-editor .to-cl')], alive,
+        ln => ln.dataset.k === 'row' ? fast : base,
+        (c, ln) => { if (ln !== last) { last = ln; col = 0; } col++; pos.textContent = `第 ${ln.dataset.n} 行，第 ${col + 1} 欄`; },
+        ln => ln.dataset.k === 'row' ? Math.round(o.rowInterval / 2) : 0);
+      if (!ok) return false;
+      await wait(388); if (!alive()) return false;
+      this._press('run', 388); sb.textContent = '建置中…';
+      const lines = [...s.querySelectorAll('.to-oline')];
+      await wait(588); if (!alive()) return false;
+      lines[0].classList.add('on');
+      await wait(388); if (!alive()) return false;
+      lines[1].classList.add('on'); sb.textContent = '執行中';
+      await wait(300); if (!alive()) return false;
+      for (const tr of s.querySelectorAll('.to-otable .to-row')) {
+        tr.classList.add('on');
+        await wait(o.rowInterval); if (!alive()) return false;
+      }
+      return true;
+    }
+
+    /* ── 表單設計工具：從工具箱放 Label 與 DataGridView，屬性視窗同步，按「開始」後表格填入資料 ── */
+    _formHTML() {
+      const o = this._o, d = this._data, proj = String(o.fileName || 'WindowsApp1'), cap = o.title || 'Form1';
+      const al = i => d.align[i] === 'l' ? '' : ` style="text-align:${d.align[i] === 'r' ? 'right' : 'center'}"`;
+      const tools = [['↖', '指標'], ['▭', 'Button'], ['☑', 'CheckBox'], ['▾', 'ComboBox'], ['▦', 'DataGridView', 'tb-grid'], ['A', 'Label', 'tb-label'], ['≡', 'ListBox'], ['ab', 'TextBox']]
+        .map(([g, n, b]) => `<div class="to-tbi"${b ? ` data-b="${b}"` : ''}><span class="to-glyph">${g}</span><span>${n}</span></div>`).join('');
+      const labels = this._texts.map(t => `<div class="to-fctl to-flab">${this._typed('to-flabel', t)}</div>`).join('');
+      const head = d.head || Array.from({ length: d.n }, (_, i) => `Column${i + 1}`);
+      const grid = `<div class="to-fctl to-dgvw"><table class="to-dgv"><thead><tr><th class="to-rh"></th>${head.map((h, i) => `<th class="to-colh"${al(i)}>${esc(h)}</th>`).join('')}</tr></thead>
+<tbody>${d.rows.map(r => `<tr class="to-row"><td class="to-rh"></td>${r.map((c, i) => `<td${al(i)}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      const tree = this._tree([[`方案 '${proj}'（1 個專案）`, 0, 'file'], [proj, 1, 'code'], ['My Project', 2, 'save'], ['Form1.vb', 2, 'window', 1]]);
+      const props = `<table class="to-ptab"><tr><td>(Name)</td><td class="to-pv1">Form1</td></tr><tr><td class="to-pk2">Text</td><td class="to-pv2">Form1</td></tr>
+<tr><td>BackColor</td><td>Control</td></tr><tr><td>Dock</td><td>None</td></tr><tr><td>Size</td><td class="to-pv5">520, 360</td></tr></table>`;
+      return `${this._chrome('window', '')}${this._ideTop(['檔案', '編輯', '檢視', '專案', '建置', '偵錯', '格式', '工具', '視窗', '說明'])}
+<div class="to-ide"><div class="to-pane to-tbox" style="width:170px"><div class="to-paneh">工具箱</div><div class="to-tbg">▾ 通用控制項</div>${tools}</div>
+<div class="to-idemain"><div class="to-dtabs"><div class="to-dtab on">Form1.vb [設計]<span>×</span></div><div class="to-dtab">Form1.vb</div></div>
+<div class="to-fsurf"><div class="to-form"><div class="to-ftitle">${ri('window', 16)}<span class="to-fcap">Form1</span><span class="to-fbtn">${I.min}${I.max}${I.close}</span></div>
+<div class="to-fclient to-dots">${labels}${grid}</div></div></div></div>
+<div class="to-pane" style="width:220px"><div class="to-paneh">方案總管</div>${tree}<div class="to-paneh to-ph2">屬性</div><div class="to-pobj">Form1　System.Windows.Forms.Form</div>${props}</div></div>
+<div class="to-status to-sbar"><span class="to-sb1">就緒</span><span>${esc(cap)}</span></div>`;
+    }
+    async _playForm(alive) {
+      const o = this._o, s = this.stage, d = this._data, sb = s.querySelector('.to-sb1');
+      const pobj = s.querySelector('.to-pobj'), pv1 = s.querySelector('.to-pv1'), pk2 = s.querySelector('.to-pk2'), pv2 = s.querySelector('.to-pv2'), pv5 = s.querySelector('.to-pv5');
+      const cap = s.querySelector('.to-fcap');
+      const pick = el => { s.querySelectorAll('.to-picked').forEach(x => x.classList.remove('to-picked')); if (el) el.classList.add('to-picked'); };
+      const typeProp = async (text, sync) => {
+        pv2.textContent = '';
+        for (const c of Array.from(text)) { pv2.textContent += c; if (sync) sync(pv2.textContent); await wait(o.typeSpeed); if (!alive()) return false; }
+        return true;
+      };
+      await wait(300); if (!alive()) return false;
+      pick(s.querySelector('.to-form'));
+      if (o.title) {
+        if (!(await typeProp(o.title, v => { cap.textContent = v; }))) return false;
+        await wait(300); if (!alive()) return false;
+      }
+      const labs = [...s.querySelectorAll('.to-flab')];
+      for (let i = 0; i < labs.length; i++) {
+        this._press('tb-label', 338); await wait(388); if (!alive()) return false;
+        labs[i].classList.add('on'); pick(labs[i]);
+        pobj.textContent = `Label${i + 1}　System.Windows.Forms.Label`; pv1.textContent = `Label${i + 1}`; pk2.textContent = 'Text'; pv5.textContent = 'AutoSize';
+        if (!(await this._type(labs[i].querySelector('.to-type'), alive, () => { pv2.textContent = labs[i].querySelector('.to-live').textContent; }))) return false;
+        await wait(300); if (!alive()) return false;
+      }
+      this._press('tb-grid', 338); await wait(388); if (!alive()) return false;
+      const gw = s.querySelector('.to-dgvw'); gw.classList.add('on'); pick(gw);
+      pobj.textContent = 'DataGridView1　System.Windows.Forms.DataGridView'; pv1.textContent = 'DataGridView1'; pk2.textContent = 'Columns'; pv2.textContent = '(集合)'; pv5.textContent = 'Fill';
+      const per = Math.max(60, Math.round(o.rowInterval / d.n));
+      for (const th of s.querySelectorAll('.to-dgv .to-colh')) { th.classList.add('on'); await wait(per); if (!alive()) return false; }
+      await wait(388); if (!alive()) return false;
+      this._press('run', 388); sb.textContent = '建置中…';
+      await wait(688); if (!alive()) return false;
+      pick(null); s.querySelector('.to-fclient').classList.remove('to-dots'); s.querySelector('.to-form').classList.add('to-running');
+      sb.textContent = '執行中';
+      await wait(300); if (!alive()) return false;
+      for (const tr of s.querySelectorAll('.to-dgv .to-row')) {
+        tr.classList.add('on');
+        await wait(o.rowInterval); if (!alive()) return false;
+      }
+      return true;
+    }
+
+    /* ── Markdown 筆記庫：左側檔案總管，逐字打出 Markdown 原始碼，最後切到閱讀檢視 ── */
+    _vaultHTML() {
+      const o = this._o, d = this._data, name = o.title || '未命名', vault = String(o.fileName || '我的知識庫');
+      const al = i => d.align[i] === 'l' ? '' : ` style="text-align:${d.align[i] === 'r' ? 'right' : 'center'}"`;
+      const head = d.head || Array.from({ length: d.n }, () => ' ');
+      const mdRow = cells => [['| ', 'mk'], ...cells.flatMap((c, i) => i ? [[' | ', 'mk'], [c, '']] : [[c, '']]), [' |', 'mk']];
+      const sepRow = Array.from({ length: d.n }, (_, i) => d.align[i] === 'r' ? '---:' : d.align[i] === 'c' ? ':---:' : '---');
+      const L = [];
+      if (o.title) L.push({ c: 'to-vh', s: [['# ', 'mk'], [o.title, '']] });
+      if (o.title) L.push({ s: [] });
+      this._texts.forEach(t => { L.push({ s: [[t, '']] }); L.push({ s: [] }); });
+      L.push({ k: 'row', s: mdRow(head) });
+      L.push({ k: 'row', s: [['| ' + sepRow.join(' | ') + ' |', 'mk']] });
+      d.rows.forEach(r => L.push({ k: 'row', s: mdRow(r) }));
+      const src = L.map(l => `<div class="to-vl${l.c ? ' ' + l.c : ''}"${l.k ? ` data-k="${l.k}"` : ''}><span class="to-ltxt">${l.s.map(([t, c]) => this._chars(t, c ? 't-' + c : '')).join('')}</span></div>`).join('');
+      const read = `<div class="to-vread">${o.title ? `<div class="to-vh">${esc(o.title)}</div>` : ''}${this._texts.map(t => `<p>${esc(t)}</p>`).join('')}
+<table class="to-doctable to-vtable">${d.head ? `<thead><tr>${d.head.map((h, i) => `<th${al(i)}>${esc(h)}</th>`).join('')}</tr></thead>` : ''}<tbody>${d.rows.map(r => `<tr>${r.map((c, i) => `<td${al(i)}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      const rail = ['copy', 'find', 'cal', 'gem', 'design'].map((i, k) => `<div class="to-vri${k === 0 ? ' on' : ''}">${ri(i, 18)}</div>`).join('');
+      return `${this._chrome('gem', '')}
+<div class="to-vbody"><div class="to-vrail">${rail}</div>
+<div class="to-vexp"><div class="to-vexph"><span data-b="newnote" class="to-vbtn">${ri('design', 16)}</span><span class="to-vbtn">${ri('folder', 16)}</span><span class="to-vbtn">${ri('sortA', 16)}</span></div>
+<div class="to-vname">${esc(vault)}</div>
+${this._tree([['每日筆記', 0, 'folder'], ['課程', 0, 'folder'], ['學習計畫', 1, 'file'], ['上週回顧', 1, 'file']])}
+<div class="to-tree"><div class="to-vnew" style="padding-left:28px">${ri('file', 16)}<span class="to-vfn">未命名</span></div><div style="padding-left:12px">${ri('folder', 16)}<span>附件</span></div></div></div>
+<div class="to-vmain"><div class="to-vtabs"><div class="to-vtab"><span class="to-vfn">未命名</span><span>×</span></div></div>
+<div class="to-vhead"><span class="to-vcrumb">課程 / <span class="to-vfn">未命名</span></span><span class="to-vbtn" data-b="read">${ri('book', 16)}</span></div>
+<div class="to-vstack"><div class="to-vsrc">${src}</div>${read}</div></div></div>
+<div class="to-status"><span>反向連結：0</span><span class="to-vwc">0 字</span><span class="to-vmode">編輯中</span></div>`;
+    }
+    async _playVault(alive) {
+      const o = this._o, s = this.stage, fns = [...s.querySelectorAll('.to-vfn')], wc = s.querySelector('.to-vwc');
+      const base = o.typeSpeed, fast = Math.max(8, Math.round(o.typeSpeed / 5));
+      let words = 0, title = '';
+      await wait(300); if (!alive()) return false;
+      this._press('newnote', 338); await wait(388); if (!alive()) return false;
+      s.querySelector('.to-vnew').classList.add('on'); s.querySelector('.to-vtab').classList.add('on');
+      const ok = await this._revealLines([...s.querySelectorAll('.to-vsrc .to-vl')], alive,
+        ln => ln.dataset.k === 'row' ? fast : base,
+        (c, ln) => {
+          if (ln.classList.contains('to-vh') && !c.classList.contains('t-mk')) { title += c.textContent; fns.forEach(f => { f.textContent = title; }); }
+          if (!c.classList.contains('t-mk') && c.textContent.trim()) { words++; wc.textContent = words + ' 字'; }
+        },
+        ln => ln.dataset.k === 'row' ? Math.round(o.rowInterval / 2) : 0);
+      if (!ok) return false;
+      await wait(588); if (!alive()) return false;
+      this._press('read', 338); await wait(300); if (!alive()) return false;
+      s.querySelector('.to-vsrc').classList.add('to-vhide'); s.querySelector('.to-vread').classList.add('on');
+      s.querySelector('.to-vmode').textContent = '閱讀檢視';
+      return true;
+    }
+
     /* ── 播放 ── */
     play() {
       if (!this._o || this.state !== 'ready') return this._playP || Promise.resolve();
@@ -599,7 +1006,7 @@ ${this._texts.length ? `<div class="to-nbox to-ntext">${this._texts.map(t => thi
       const o = this._o, run = ++this._runId, alive = () => run === this._runId;
       this.state = 'playing'; this.hintEl.classList.add('off'); this.stage.classList.remove('to-click');
       this.dispatchEvent(new CustomEvent('table-origin:start', { bubbles: true, detail: { from: o.from } }));
-      const ok = o.from === 'sheet' ? await this._playSheet(alive) : o.from === 'db' ? await this._playDb(alive) : o.from === 'note' ? await this._playNote(alive) : await this._playDoc(alive);
+      const ok = await this[PLAY[o.from]](alive);
       if (!ok || !alive()) return;
       await wait(o.hold); if (!alive()) return;
       await this._swap(alive);
@@ -856,7 +1263,7 @@ ${this._texts.length ? `<div class="to-nbox to-ntext">${this._texts.map(t => thi
 
   customElements.define('origin-text', class extends HTMLElement {});
   customElements.define('table-origin', TableOrigin);
-  window.TableOrigin = { modes: ['doc', 'sheet', 'db', 'note'] };
+  window.TableOrigin = { modes: ['doc', 'sheet', 'db', 'note', 'chat', 'ide', 'form', 'vault'] };
 
   /* 支援 <link-when event="done">：link-when.js 先載入或後載入都可以 */
   const reg = () => { const L = window.LinkWhen; if (L && L.doneEvents && !L.doneEvents['table-origin']) L.doneEvents['table-origin'] = 'table-origin:done'; };
