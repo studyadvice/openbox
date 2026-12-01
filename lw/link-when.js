@@ -16,11 +16,6 @@
 (function () {
   'use strict';
 
-  /* ── 顯示與隱藏（UIWorld 元件共用同一段，各檔內容相同，修改時請一起改）──
-     頁面上的區塊可用四種寫法隱藏：class="bp-hidden"、class="d-none"、hidden 屬性、style="display: none;"。
-     uivShow：四種全部清掉；仍被其他樣式隱藏時，才補 display:block。
-     uivHide：加上 bp-hidden；仍看得見時（例如 Bootstrap 的 d-flex、行內 display:flex，或頁面沒載入 bp-styles.css），才補行內 display:none !important。
-     uivHidden：目前是否隱藏。uivSave、uivRestore：記下與還原顯示狀態，重播或退回時使用。 */
   function uivShow(el) {
     if (!el || !el.style) return;
     if (el.classList) { el.classList.remove('bp-hidden'); el.classList.remove('d-none'); }
@@ -53,7 +48,6 @@
     el.classList.toggle('d-none', s.dn);
   }
 
-  /* <template frame="…">：內容包進 <ui-frame>，外框由 ui-frame.js 繪製；沒載入 ui-frame.js 時只提示一次 */
   function uifWrap(src, content) {
     if (!src || !src.hasAttribute || !src.hasAttribute('frame')) return content;
     var f = document.createElement('ui-frame');
