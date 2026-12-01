@@ -32,6 +32,32 @@
   <h1><code>&lt;link-when&gt;</code> 元件串接</h1>
   <p class="sub">A 播完時對 B 執行動作，中間可以讓 A 淡出、收合或刪除，並讓 B 移到 A 的位置。本身不顯示任何畫面，不需要寫 JavaScript。不支援 ui-table 與 info-region。</p>
 
+  <!-- 範例 10（12-02-26 新增） -->
+  <section>
+    <h2>範例 10（12-02-26 新增）：A 完成後跳頁（do="goto" 搭配 href）</h2>
+    <p class="desc"><code>do="goto"</code> 不需要 <code>target</code>，事件觸發後依 <code>href</code> 跳頁。<code>delay</code>、<code>countdown</code>、<code>exit</code> 照常先跑完才跳；<code>href</code> 可以是相對路徑、完整網址或 <code>#錨點</code>，沒寫 <code>href</code> 或協定不是 http、https 會在 Console 提示並且不跳。</p>
+    <div class="two">
+      <div>
+        <div style="padding:20px;background:#2D2D2D;border-radius:12px;margin:0 0 16px 0">
+          <button id="lw10-go1" class="btn btn-outline-info">按我，不到半秒跳到下方的屬性表（站內錨點）</button>
+        </div>
+        <div id="lw10-box2" style="min-height:160px;padding:28px;background:#2D2D2D;border-radius:12px;display:flex;align-items:center;justify-content:center">
+          <button id="lw10-go2" class="btn btn-outline-warning">按我，倒數 3 秒後跳到 combos 範例頁</button>
+        </div>
+      </div>
+<pre>&lt;button id="go1"&gt;跳到屬性表&lt;/button&gt;
+&lt;link-when source="#go1" event="click"
+           do="goto" href="#lw10-attr" delay="388"&gt;&lt;/link-when&gt;
+
+&lt;!-- 倒數 3 秒、A 淡出後才跳頁 --&gt;
+&lt;link-when source="#box2" event="click"
+           do="goto" href="link-when-combos-11-23-26.html"
+           countdown="3" exit="fade"&gt;&lt;/link-when&gt;</pre>
+    </div>
+    <link-when source="#lw10-go1" event="click" do="goto" href="#lw10-attr" delay="388"></link-when>
+    <link-when source="#lw10-box2" event="click" do="goto" href="link-when-combos-11-23-26.html" countdown="3" exit="fade"></link-when>
+  </section>
+
   <!-- 修改：exit-gap 改名為 exit-delay -->
   <section>
     <h2>修改：exit-gap 改名為 exit-delay</h2>
@@ -320,14 +346,15 @@
   </section>
 
   <!-- 屬性 -->
-  <section>
+  <section id="lw10-attr">
     <h2>&lt;link-when&gt; 屬性</h2>
     <table class="attr">
       <tr><th>屬性</th><th>預設值</th><th>說明</th></tr>
       <tr><td>source</td><td>必填</td><td>A 的選擇器。</td></tr>
       <tr><td>event</td><td>done</td><td>done 代表 A 播完或完成，依元件自動對應（見下表）；也可寫任何事件名稱，例如 sb:check、ladder-change。</td></tr>
       <tr><td>target</td><td>必填</td><td>B 的選擇器。B 可以先加 hidden 藏起來，觸發時會自動顯示。</td></tr>
-      <tr><td>do</td><td>play</td><td>對 B 做什麼：play、next、reset、show（只顯示）、hide、scroll（捲到 B），或 B 身上任何方法名稱。</td></tr>
+      <tr><td>do</td><td>play</td><td>對 B 做什麼：play、next、reset、show（只顯示）、hide、scroll（捲到 B），或 B 身上任何方法名稱。goto 是跳頁，搭配 href，不需要 target。</td></tr>
+      <tr><td>href</td><td>不設</td><td>只用於 do="goto"：要跳去的網址，相對路徑、完整網址或 #錨點都可以。</td></tr>
       <tr><td>delay</td><td>0</td><td>A 觸發後等多久才開始（ms）。</td></tr>
       <tr><td>exit</td><td>none</td><td>A 的退場：none 保留；hide 隱藏；fade 淡出後隱藏；collapse 收合後隱藏；remove 從頁面刪除。</td></tr>
       <tr><td>exit-speed</td><td>400</td><td>fade、collapse 的時間（ms）。</td></tr>

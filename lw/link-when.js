@@ -9,6 +9,8 @@
  * do="feed"：把 A 事件 detail 裡的輸入內容（md-editor 的 md-submit、ui-blank 的 blank-submit 等）
  *   送進 B：B 是 ui-post(live) 或 ui-stream 就呼叫 add()；寫了 template="#id" 就把內容代入該 template，填進 B 容器。
  *   事件 detail.data 是選擇器時（ui-stream 的 badge 點擊），複製它指向的 template 或元素填進 B。
+ * do="goto"：搭配 href 跳頁，不需要 target；delay、countdown、exit 照常先跑完才跳。
+ *   <link-when source="#a" event="done" do="goto" href="lesson-2.html" delay="800"></link-when>
  * 本身不顯示任何畫面。不支援 ui-table 與 info-region。
  * ========================================================================= */
 (function () {
@@ -525,7 +527,11 @@
         await wait(num(this.getAttribute('exit-delay'), 0));
       }
 
-      if (b) {
+      /* do="goto"：不需要 target，A 退場完就依 href 跳頁（跳頁放在 link-when:done 之後，事件才送得出去） */
+      let url = null;
+      if (action === 'goto' && !call) {
+        url = this._resolveHref();
+      } else if (b) {
         if (!swap) place();
         if (!swap && action !== 'hide') await showTarget(b, enter, enterMs);
         if (call) runCall(b, call, this.getAttribute('call-arg'));
@@ -537,6 +543,20 @@
       if (!isFeed) this._running = false;
       this.dispatchEvent(new CustomEvent('link-when:done', { bubbles: true, detail: { source: a, target: b } }));
       if (!once) this._fired = false;
+      if (url) location.assign(url);
+    }
+
+    /* 讀 href 並轉成完整網址；沒寫、或是 javascript: 這類不安全的協定就不跳 */
+    _resolveHref() {
+      const raw = (this.getAttribute('href') || '').trim();
+      if (!raw) { console.warn('[link-when] do="goto" 需要 href。'); return null; }
+      let u;
+      try { u = new URL(raw, document.baseURI); } catch (e) { console.warn(`[link-when] href「${raw}」不是合法的網址。`); return null; }
+      if (u.protocol !== 'http:' && u.protocol !== 'https:' && u.protocol !== 'file:') {
+        console.warn(`[link-when] href「${raw}」的協定不支援，只能跳 http、https 或相對路徑。`);
+        return null;
+      }
+      return u.href;
     }
   }
 

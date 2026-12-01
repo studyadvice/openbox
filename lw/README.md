@@ -44,6 +44,12 @@ A 結束後換成 B，並用倒數圓圈蓋住 A、再翻面離開：
 
 `ui-otp` 不在 `done` 對照表內，請明確寫 `event="otp-complete"`。`maze-quiz` 想在答案填入、`<template>` 內容顯示後才串接，寫了 `show-template` 就可以用 `event="done"`，也可以明確寫 `event="template-shown"`（`template-shown` 發自 `maze-quiz` 本身，不是 template）。`route-map` 的 `done` 指火車跑完（`completed:true`），地圖上有多列火車時任何一列跑完都會觸發，要指定哪一列請加 `detail-match="id:火車的id"`；`do="play"` 只會播第一列火車，要播指定的火車改用 `call`（`call="playTrain" call-arg="t2"`，函式收到 B 與 `call-arg`）。`ui-blank`、`ui-otp` 都有 `reset()`、`focus()` 可用 `do` 呼叫。
 
+A 完成後跳去下一頁，不需要 `target`：
+
+```html
+<link-when source="#s1" event="done" do="goto" href="lesson-2.html" delay="800"></link-when>
+```
+
 處理順序：A 觸發 → `delay` → `countdown` → A 退場（`exit`）→ `exit-delay` → B 移位（`in-place`）→ B 進場（`enter`）→ 對 B 執行 `do`。
 
 ## 屬性
@@ -54,7 +60,8 @@ A 結束後換成 B，並用倒數圓圈蓋住 A、再翻面離開：
 | `event` | `done` | `done` 依元件自動對應到完成事件（見下表）；也可寫任何事件名稱。 |
 | `detail-match` | 不設 | 事件的 `detail` 符合條件才觸發，格式為 `欄位:值`，多個條件用逗號分隔，例如 `index:3, role:system`。以字串比對，全部符合才算。 |
 | `target` | 必填 | B 的選擇器。B 可以先加 `hidden`，觸發時自動顯示。 |
-| `do` | `play` | `play`、`next`、`reset`、`show`、`hide`、`scroll`、`feed`（見下方「把輸入送進元件」），或 B 身上任何方法名稱。 |
+| `do` | `play` | `play`、`next`、`reset`、`show`、`hide`、`scroll`、`feed`（見下方「把輸入送進元件」）、`goto`（跳頁，搭配 `href`，不需要 `target`），或 B 身上任何方法名稱。 |
+| `href` | 不設 | 只用於 `do="goto"`：要跳去的網址，相對路徑、完整網址或 `#錨點` 都可以。`delay`、`countdown`、`exit` 先跑完才跳；沒寫 `href`，或協定不是 http、https，只在 Console 提示，不跳頁。 |
 | `call` | 不設 | 改為呼叫全域函式，例如 `BpPopnote.fold`。B 當第一個參數傳入，並取代 `do`（B 只會先顯示）。 |
 | `call-arg` | 不設 | 傳給 `call` 函式的第二個參數，`true`、`false`、數字會轉型，其餘為字串。 |
 | `delay` | `0` | A 觸發後等多久才開始（ms）。 |
