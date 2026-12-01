@@ -335,6 +335,10 @@ ${filledCSS(SEL_FILLED)}
 ${filledCSS(SEL_ACTIVE_FILLED)}
 ${SEL_FILLED_LABEL}
 ui-cards card-item[data-style="plain"]{border-color:transparent;background:transparent;}
+/* 斜線底紋：畫在卡片底色與內容之間，不影響點擊 */
+ui-cards card-item[data-stripes]{isolation:isolate;}
+ui-cards card-item[data-stripes]::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;opacity:var(--uic-so, 0.12);background:repeating-linear-gradient(var(--uic-sa, 45deg),var(--uic-sc, var(--uic-sc-def, var(--uic-c))) 0 var(--uic-sw, 2px),transparent 0 var(--uic-sp, 12px));}
+ui-cards card-item[data-style="filled"][data-stripes]::before{--uic-sc-def:var(--uic-on);}
 
 ui-cards .uic-panel{position:relative;min-width:0;border:1px solid ${PALETTE.shell};border-radius:8px;padding:16px;box-sizing:border-box;}
 ui-cards .uic-panel.uic-has-badge .uic-head{padding-right:var(--uic-pbadge-w, 96px);}
@@ -875,6 +879,8 @@ ui-cards .uic-stamp-in{display:flex;align-items:center;justify-content:center;bo
         c.style.gridRow = `span ${spanN(sr)}`;
         c.toggleAttribute('data-span-row', spanN(sr) > 1);
       }
+      /* 斜線底紋：卡片自己的設定優先，其次為 ui-cards 的設定 */
+      this._stripes(c, fa);
       /* 相框：卡片自己的 frame 優先，其次為 ui-cards 的 frame；跨欄、跨列的卡片不加 */
       const fr = (fa('frame') || '').trim().toLowerCase();
       if (fr && fr !== 'none') {
@@ -883,6 +889,25 @@ ui-cards .uic-stamp-in{display:flex;align-items:center;justify-content:center;bo
         else this._addFrame(c, fr, fa);
       }
       if (!c.hasAttribute('disabled') && (ta('detail') || ta('href') || hasBack)) c.setAttribute('data-click', '');
+    }
+
+    /* 斜線底紋：stripes 開啟（也可直接寫顏色，例如 stripes="pink"），stripes="false" 關閉。
+       stripe-width 線寬、stripe-gap 線距（越小越密）、stripe-opacity 透明度、stripe-color 顏色、stripe-angle 角度 */
+    _stripes(c, fa) {
+      const v = fa('stripes');
+      if (v == null || String(v).trim().toLowerCase() === 'false') return;
+      const st = c.style;
+      const w = Math.max(0.5, num(fa('stripe-width'), 2));
+      const g = Math.max(1, num(fa('stripe-gap'), 10));
+      const op = Math.min(1, Math.max(0, num(fa('stripe-opacity'), 0.12)));
+      const sv = String(v).trim();
+      const sc = fa('stripe-color') || (sv && sv.toLowerCase() !== 'true' ? sv : '');
+      st.setProperty('--uic-sw', w + 'px');
+      st.setProperty('--uic-sp', (w + g) + 'px');
+      st.setProperty('--uic-so', String(op));
+      st.setProperty('--uic-sa', num(fa('stripe-angle'), 45) + 'deg');
+      if (sc) st.setProperty('--uic-sc', color(sc));
+      c.setAttribute('data-stripes', '');
     }
 
     /* 相框寬度與顏色：寫在哪個元素就設在哪個元素上，卡片的設定蓋過 ui-cards */

@@ -95,6 +95,7 @@
 | `card-height` | 數字（px） | 自動 | 卡片最小高度。 |
 | `row-height` | 數字（px） | 自動 | 網格每列的最小高度。卡片用 `span-row` 跨列時建議設定，跨列卡片的高度等於列高乘以列數再加上間距；內容較長時該列會自動加高。 |
 | `frame`、`frame-color`、`frame-color-2`、`frame-width`、`frame-icon`、`frame-spacing` | 見「卡片相框」 | 無 | 整組卡片的相框預設值，卡片自己的設定優先。 |
+| `stripes`、`stripe-color`、`stripe-width`、`stripe-gap`、`stripe-opacity`、`stripe-angle` | 見「斜線底紋」 | 無 | 整組卡片的斜線底紋預設值，卡片自己的設定優先。 |
 | `dense` | 布林 | 關閉 | 後面的小卡片往前補跨欄、跨列留下的空格。畫面上的順序可能和 HTML 順序不同，卡片有先後順序時不建議開啟。 |
 | `border-width` | 數字（px） | `1` | 卡片框線粗細。 |
 | `hover-color` | 顏色 | `vanilla` | 滑鼠移到卡片上的框線色。 |
@@ -169,6 +170,7 @@
 | `href`、`target` | 網址、視窗名稱 | 卡片改為連結。 |
 | `disabled` | 布林 | 停用，外框改虛線並轉灰。 |
 | `toggle` | 布林 | 再點一次這張卡片時收起細節。 |
+| `stripes`、`stripe-*` | 見「斜線底紋」 | 這張卡片的斜線底紋，優先於 `<ui-cards>` 的設定。 |
 
 ### 直排標題
 
@@ -264,6 +266,27 @@
 - 翻面牌組只合併「連續」且有 `auto-flip` 的翻面卡片；沒有 `auto-flip`、停用或寫了 `flip-deck="false"` 的卡片會中斷合併，維持獨立一格。
 - 翻面牌組的格子高度取組內最高的一張，換張時版面不會跳動；組內第一張的 `span-col`、`span-row` 會套用到整格。
 - 翻回的方式不限：倒數結束、點擊翻回（`flip-toggle`）或 `flip(卡片, false)` 都會換到下一張；`unflipAll()` 只翻回、不換張。
+
+### 斜線底紋
+
+`stripes` 在卡片底色上加一層淡淡的 45 度斜線，畫在文字下方，不影響閱讀和點擊。寫在 `<card-item>` 只改這一張；寫在 `<ui-cards>` 是整組預設，個別卡片可用 `stripes="false"` 關掉。
+
+| 屬性 | 寫在哪裡 | 值 | 預設 | 說明 |
+| --- | --- | --- | --- | --- |
+| `stripes` | 兩者皆可 | 布林、顏色、`false` | 關閉 | 開啟斜線。也可以直接寫顏色，例如 `stripes="yellow"`；`stripes="false"` 關閉整組預設。 |
+| `stripe-color` | 兩者皆可 | 顏色 | 跟隨卡片的 `color` | 斜線顏色。實心卡片預設改用文字色，才看得見。 |
+| `stripe-width` | 兩者皆可 | 數字（px） | `2` | 線寬。 |
+| `stripe-gap` | 兩者皆可 | 數字（px） | `10` | 線與線之間的距離，越小越密。 |
+| `stripe-opacity` | 兩者皆可 | `0` 到 `1` | `0.12` | 透明度，越小越淡。 |
+| `stripe-angle` | 兩者皆可 | 數字（度） | `45` | 斜線角度，`-45` 是另一個方向。 |
+
+```html
+<ui-cards cols="3" color="key">
+  <card-item label="預設斜線" stripes>淡淡的 45 度斜線。</card-item>
+  <card-item label="細而密" stripes stripe-width="1" stripe-gap="5" stripe-opacity="0.2">…</card-item>
+  <card-item label="直接寫顏色" color="pink" stripes="yellow">…</card-item>
+</ui-cards>
+```
 
 ### 卡片相框
 

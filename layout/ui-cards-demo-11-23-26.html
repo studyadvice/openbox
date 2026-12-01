@@ -25,7 +25,8 @@
 <body>
 <div class="page">
   <h1>ui-cards</h1>
-  <p class="lead-note">本檔合併 8 組範例，越新的放越上面。每個版本維持原本的畫面與程式碼，放在各自獨立的區塊，所以樣式與腳本不會互相影響。<br>
+  <p class="lead-note">本檔合併多組範例，越新的放越上面。每個版本維持原本的畫面與程式碼，放在各自獨立的區塊，所以樣式與腳本不會互相影響。<br>
+  <b>斜線底紋</b>：<a href="#v-stripes">ui-cards 卡片斜線底紋 stripes</a><br>
   <b>直排標題</b>：<a href="#v-vertical">ui-cards 直排標題 vertical 與標題顏色 label-color</a><br>
   <b>寫在卡片裡</b>：<a href="#v-inline">card-detail 與 card-back：細節與背面直接寫在卡片裡</a><br>
   <b>卡片相框</b>：<a href="#v-frame">ui-cards 卡片相框 frame</a><br>
@@ -35,6 +36,10 @@
   <b>11-16-26</b>：<a href="#v-11-16-26">ui-cards：卡片蓋章 stamp（11-16-26）</a><br>
   <b>11-11-26</b>：<a href="#v-11-11-26">ui-cards 範例：翻面牌組 flip-deck</a></p>
 
+  <section class="ver" id="v-stripes">
+    <h2 class="version">ui-cards 卡片斜線底紋 stripes</h2>
+    <iframe class="frame" id="f-stripes" data-src="src-stripes" title="ui-cards 斜線底紋" scrolling="no"></iframe>
+  </section>
   <section class="ver" id="v-vertical">
     <h2 class="version">ui-cards 直排標題 vertical 與標題顏色 label-color</h2>
     <iframe class="frame" id="f-vertical" data-src="src-vertical" title="ui-cards 直排標題" scrolling="no"></iframe>
@@ -68,6 +73,96 @@
     <iframe class="frame" id="f-11-11-26" data-src="src-11-11-26" title="ui-cards 11-11-26" scrolling="no"></iframe>
   </section>
 </div>
+
+<script type="text/plain" id="src-stripes">
+<!doctype html>
+<html lang="zh-Hant" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-cards 斜線底紋</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  body{background:#0C0D0C;color:#C6C7BD;font-size:1rem;font-family:system-ui,"Noto Sans TC",sans-serif}
+  .page{max-width:1680px;margin:0 auto;padding:32px 38px}
+  h1{color:#5DBAE8;font-size:1.6rem;margin:0 0 8px 0}
+  h2{color:#B484E8;font-size:1.2rem;margin:28px 0 12px 0}
+  p.d{color:#86877F;margin:0 0 12px 0}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+  pre{background:#2D2D2D;color:#DBEDD8;border:1px solid #86877F;border-radius:8px;padding:16px;font-size:.8rem;margin:0;white-space:pre-wrap}
+  code{color:#FF91D7}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th,td{border:1px solid #2D2D2D;padding:8px 12px;text-align:left;vertical-align:top}
+  th{background:#2D2D2D;color:#DBEDD8}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>斜線底紋 stripes</h1>
+<p class="d">在卡片底色上加一層淡淡的 45 度斜線，不影響文字和點擊。寫在 <code>&lt;card-item&gt;</code> 只改這一張；寫在 <code>&lt;ui-cards&gt;</code> 是整組預設，個別卡片可用 <code>stripes="false"</code> 關掉。</p>
+
+<h2>1. 單張卡片加斜線</h2>
+<div class="cmp">
+  <div>
+<ui-cards cols="3">
+  <card-item label="一般卡片" icon="card-text">沒有加斜線的卡片。</card-item>
+  <card-item label="預設斜線" icon="slash-lg" stripes>只寫 stripes：線寬 2px、線距 10px、透明度 0.12，顏色跟著外框。</card-item>
+  <card-item label="直接寫顏色" icon="palette" color="pink" stripes="yellow">stripes="yellow"：外框粉紅，斜線黃色。</card-item>
+</ui-cards>
+  </div>
+  <div><pre>&lt;ui-cards cols="3"&gt;
+  &lt;card-item label="一般卡片" icon="card-text"&gt;...&lt;/card-item&gt;
+  &lt;card-item label="預設斜線" icon="slash-lg" stripes&gt;...&lt;/card-item&gt;
+  &lt;card-item label="直接寫顏色" icon="palette" color="pink" stripes="yellow"&gt;...&lt;/card-item&gt;
+&lt;/ui-cards&gt;</pre></div>
+</div>
+
+<h2>2. 粗細、密度、透明度、角度</h2>
+<div class="cmp">
+  <div>
+<ui-cards cols="3" color="key">
+  <card-item label="細而密" stripes stripe-width="1" stripe-gap="5" stripe-opacity="0.2">線寬 1px、線距 5px。</card-item>
+  <card-item label="粗而疏" stripes stripe-width="6" stripe-gap="18" stripe-opacity="0.1">線寬 6px、線距 18px。</card-item>
+  <card-item label="反方向" stripes stripe-angle="-45" stripe-color="violet" stripe-opacity="0.25">stripe-angle="-45"，紫色、透明度 0.25。</card-item>
+</ui-cards>
+  </div>
+  <div><pre>&lt;card-item label="細而密" stripes stripe-width="1" stripe-gap="5" stripe-opacity="0.2"&gt;
+&lt;card-item label="粗而疏" stripes stripe-width="6" stripe-gap="18" stripe-opacity="0.1"&gt;
+&lt;card-item label="反方向" stripes stripe-angle="-45" stripe-color="violet" stripe-opacity="0.25"&gt;</pre></div>
+</div>
+
+<h2>3. 整組預設與實心卡片</h2>
+<p class="d">寫在 <code>&lt;ui-cards&gt;</code> 上，每張卡片都有斜線；第三張用 <code>stripes="false"</code> 關掉。實心卡片沒指定顏色時，斜線改用卡片的文字色，才看得見。</p>
+<div class="cmp">
+  <div>
+<ui-cards cols="3" color="green" stripes stripe-opacity="0.15">
+  <card-item label="套用整組設定">繼承 ui-cards 的斜線。</card-item>
+  <card-item label="實心卡片" card-style="filled" color="blue">斜線改用文字色。</card-item>
+  <card-item label="這張不要" stripes="false">stripes="false" 關掉。</card-item>
+</ui-cards>
+  </div>
+  <div><pre>&lt;ui-cards cols="3" color="green" stripes stripe-opacity="0.15"&gt;
+  &lt;card-item label="套用整組設定"&gt;...&lt;/card-item&gt;
+  &lt;card-item label="實心卡片" card-style="filled" color="blue"&gt;...&lt;/card-item&gt;
+  &lt;card-item label="這張不要" stripes="false"&gt;...&lt;/card-item&gt;
+&lt;/ui-cards&gt;</pre></div>
+</div>
+
+<h2>4. 屬性</h2>
+<table>
+  <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+  <tr><td><code>stripes</code></td><td>關閉</td><td>開啟斜線。也可以直接寫顏色，例如 <code>stripes="yellow"</code>；<code>stripes="false"</code> 關閉整組預設。</td></tr>
+  <tr><td><code>stripe-color</code></td><td>外框色；實心卡片用文字色</td><td>斜線顏色，品牌色名稱或色碼。</td></tr>
+  <tr><td><code>stripe-width</code></td><td><code>2</code></td><td>線寬（px）。</td></tr>
+  <tr><td><code>stripe-gap</code></td><td><code>10</code></td><td>線與線之間的距離（px），越小越密。</td></tr>
+  <tr><td><code>stripe-opacity</code></td><td><code>0.12</code></td><td>透明度，0 到 1。</td></tr>
+  <tr><td><code>stripe-angle</code></td><td><code>45</code></td><td>角度，<code>-45</code> 是另一個方向。</td></tr>
+</table>
+</div>
+<script src="ui-cards.js"><\/script>
+</body>
+</html>
+</script>
 
 <script type="text/plain" id="src-vertical">
 <!doctype html>
