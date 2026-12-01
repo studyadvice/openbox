@@ -514,6 +514,50 @@ ui-cards .uic-stamp-in{display:flex;align-items:center;justify-content:center;bo
     return cv.toDataURL('image/png');
   };
 
+
+  /* ══ 依序揭曉 sequence：flip 依序翻面、show 依序顯示 source 的內容、mask 依序揭開遮罩，三種互斥 ══ */
+  const SEQ_MODES = ['flip', 'show', 'mask'];
+  const SEQ_TRIGGERS = ['click', 'order', 'auto'];
+  const SEQ_STARTS = ['load', 'view', 'manual'];
+  const SEQ_MASKS = ['solid', 'stripe', 'dots', 'blur', 'gradient', 'fog'];
+  const SEQ_CSS = `
+ui-cards card-item[data-seq="wait"]{cursor:default;}
+ui-cards[data-seq-trigger="click"] card-item[data-seq="wait"],
+ui-cards[data-seq-trigger="order"] card-item[data-seq="wait"][data-seq-next]{cursor:pointer;}
+/* show 揭曉前：卡片照常排版但看不見，只留佔位框，揭曉時版面不跳動 */
+ui-cards card-item[data-seqm="show"][data-seq="wait"]{border-color:transparent !important;background:transparent !important;box-shadow:none !important;outline:none !important;}
+ui-cards card-item[data-seqm="show"][data-seq="wait"] > :not(.uic-seq-ph):not(.uic-seq-frame){visibility:hidden;}
+ui-cards card-item[data-seqm="show"][data-seq="wait"]::before{display:none;}
+ui-cards .uic-seq-ph,ui-cards .uic-seq-mask{position:absolute;inset:0;grid-column:1 / -1 !important;grid-row:1 / -1 !important;display:flex;align-items:center;justify-content:center;border-radius:inherit;box-sizing:border-box;pointer-events:none;}
+ui-cards .uic-seq-ph{border:1px dashed ${PALETTE.gray};color:${PALETTE.gray};}
+ui-cards card-item:not([data-seq="wait"]) > .uic-seq-ph{display:none;}
+ui-cards .uic-seq-no{font-size:var(--uic-fs-seq, 2rem);font-weight:700;line-height:1.3;padding:0 12px;text-align:center;}
+ui-cards card-item.uic-seq-in > :not(.uic-seq-frame){animation:uic-fade .38s ease;}
+/* mask 遮罩：揭曉時淡出 */
+ui-cards .uic-seq-mask{z-index:5;background:var(--uic-mk);color:var(--uic-mk-on);transition:opacity .38s ease,visibility .38s ease;}
+ui-cards card-item[data-seq="open"] > .uic-seq-mask{opacity:0;visibility:hidden;}
+ui-cards .uic-seq-mask[data-k="stripe"]{background:repeating-linear-gradient(45deg,var(--uic-mk) 0 10px,color-mix(in srgb,var(--uic-mk) 70%,${PALETTE.base}) 10px 20px);}
+ui-cards .uic-seq-mask[data-k="dots"]{background-color:var(--uic-mk);background-image:radial-gradient(circle,color-mix(in srgb,var(--uic-mk) 55%,${PALETTE.vanilla}) 2px,transparent 2.5px);background-size:12px 12px;}
+ui-cards .uic-seq-mask[data-k="gradient"]{background:linear-gradient(135deg,${PALETTE.base} 0%,color-mix(in srgb,var(--uic-mk) 38%,${PALETTE.base}) 50%,var(--uic-mk) 100%);color:${PALETTE.vanilla};}
+ui-cards .uic-seq-mask[data-k="blur"]{background:none;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:${PALETTE.vanilla};}
+ui-cards .uic-seq-mask[data-k="blur"] .uic-seq-no{text-shadow:0 0 6px ${PALETTE.base};}
+ui-cards .uic-seq-mask[data-k="fog"]{background:
+  radial-gradient(circle at 18% 28%,var(--uic-fog) 0 16%,transparent 38%),
+  radial-gradient(circle at 72% 22%,var(--uic-fog) 0 12%,transparent 33%),
+  radial-gradient(circle at 58% 76%,var(--uic-fog) 0 18%,transparent 39%),
+  radial-gradient(circle at 12% 88%,var(--uic-fog) 0 10%,transparent 28%),
+  color-mix(in srgb,var(--uic-mk) 72%,${PALETTE.base});--uic-fog:color-mix(in srgb,var(--uic-mk) 55%,${PALETTE.vanilla});}
+/* active 外框：參與的卡片都預留框寬，只有目前這張畫出外框；原本的相框暫時藏起來 */
+ui-cards card-item[data-seq-frame]{padding:var(--uic-fw, 12px);}
+ui-cards card-item[data-seq-frame] .uic-badge:not(.uic-chead .uic-badge){top:calc(var(--uic-fw, 12px) + 8px);right:calc(var(--uic-fw, 12px) + 8px);}
+ui-cards card-item > .uic-seq-frame{display:none;z-index:6;grid-column:1 / -1 !important;grid-row:1 / -1 !important;}
+ui-cards card-item[data-seq-on] > .uic-seq-frame{display:block;animation:uic-fade .38s ease;}
+ui-cards card-item[data-seq-on] > .uic-frame:not(.uic-seq-frame){display:none;}
+/* 跨欄、跨列的卡片不加相框，改用 accent 色外框線 */
+ui-cards card-item[data-seq-on][data-seq-noframe]{border-color:var(--uic-accent);box-shadow:0 0 0 2px var(--uic-accent);}
+`;
+  const seqStyle = el('style'); seqStyle.textContent = SEQ_CSS; (document.head || document.documentElement).appendChild(seqStyle);
+
   customElements.define('card-item', class extends HTMLElement {});
 
   /* <card-detail>：卡片的細節內容直接寫在卡片裡。轉成網頁上看不見的 <template>，內容區照常用 id 讀取。
@@ -636,7 +680,11 @@ ui-cards .uic-stamp-in{display:flex;align-items:center;justify-content:center;bo
         grid.append(c);
       });
       wrap.append(grid);
-      this._buildDecks();
+      /* 依序揭曉 sequence 優先；同時寫了 flip-deck 時略過牌組 */
+      if (this._seqInit()) {
+        const fd = (a('flip-deck') || '').trim().toLowerCase();
+        if (fd && fd !== 'false') console.warn('[ui-cards] sequence 與 flip-deck 不能同時使用，已略過 flip-deck');
+      } else this._buildDecks();
       this._decorateButtons(grid);
 
       /* 內容區：有任何 detail 才建立 */
@@ -665,6 +713,11 @@ ui-cards .uic-stamp-in{display:flex;align-items:center;justify-content:center;bo
       wrap.addEventListener('click', e => this._onClick(e));
       wrap.addEventListener('keydown', e => {
         const fc = e.target;
+        if ((e.key === 'Enter' || e.key === ' ') && fc.localName === 'card-item' && fc.getAttribute('data-seq') === 'wait') {
+          e.preventDefault();
+          this._seqClick(fc);
+          return;
+        }
         if ((e.key === 'Enter' || e.key === ' ') && fc.localName === 'card-item' && fc.hasAttribute('data-flip') && !fc.hasAttribute('disabled')) {
           e.preventDefault();
           this._flip(fc);
@@ -674,6 +727,7 @@ ui-cards .uic-stamp-in{display:flex;align-items:center;justify-content:center;bo
         wrap.addEventListener('mouseover', e => {
           const b = e.target.closest('[detail]');
           if (!b || !wrap.contains(b) || b === this._on) return;
+          if (b.closest('card-item[data-seq="wait"]')) return;
           const isCard = b.localName === 'card-item';
           if ((isCard && o.trigger === 'hover') || (!isCard && o.detailTrigger === 'hover')) this._press(b, false);
         });
@@ -690,6 +744,7 @@ ui-cards .uic-stamp-in{display:flex;align-items:center;justify-content:center;bo
         }
       }
 
+      if (this._seq) this._seqBoot();
       this.setAttribute('data-ready', '');
     }
 
@@ -921,36 +976,43 @@ ui-cards .uic-stamp-in{display:flex;align-items:center;justify-content:center;bo
     _addFrame(c, kind, fa) {
       this._frameVars(c, n => c.getAttribute(n));
       c.setAttribute('data-frame', kind);
-      const f = el('div', 'uic-frame');
+      this._frameEl(c, kind, fa('frame-icon'), fa('frame-spacing'));
+    }
+
+    /* 建立相框層；map 與 icons 需要依卡片大小排版，記在相框元素的 _opt 上 */
+    _frameEl(c, kind, icon, spacing, cls) {
+      const f = el('div', 'uic-frame' + (cls ? ' ' + cls : ''));
       f.setAttribute('data-k', kind);
       c.append(f);
-      if (!FRAME_JS.has(kind)) return;
-      c._frameOpt = {
+      if (!FRAME_JS.has(kind)) return f;
+      f._opt = {
         kind,
-        icons: (fa('frame-icon') || 'heart-fill').split(',').map(x => x.trim()).filter(Boolean),
-        spacing: fa('frame-spacing')
+        icons: (icon || 'heart-fill').split(',').map(x => x.trim()).filter(Boolean),
+        spacing
       };
       if (!this._frameRO) this._frameRO = new ResizeObserver(es => es.forEach(e => this._layoutFrame(e.target)));
       this._frameRO.observe(c);
+      return f;
     }
 
     _removeFrame(c) {
-      c.querySelector(':scope > .uic-frame')?.remove();
+      c.querySelector(':scope > .uic-frame:not(.uic-seq-frame)')?.remove();
       c.removeAttribute('data-frame');
-      if (this._frameRO) this._frameRO.unobserve(c);
-      c._frameOpt = null;
+      if (this._frameRO && !c.querySelector(':scope > .uic-frame')) this._frameRO.unobserve(c);
     }
 
     /* map 與 icons 依卡片目前的大小排列；卡片大小改變時重排 */
     _layoutFrame(c) {
-      const f = c.querySelector(':scope > .uic-frame'), o = c._frameOpt;
-      if (!f || !o) return;
+      c.querySelectorAll(':scope > .uic-frame').forEach(f => { if (f._opt) this._layoutFrameEl(c, f, f._opt); });
+    }
+
+    _layoutFrameEl(c, f, o) {
       const w = c.clientWidth, h = c.clientHeight;
       if (!w || !h) return;
-      const key = w + 'x' + h;
+      const fw = parseFloat(getComputedStyle(f).getPropertyValue('--uic-fw')) || 12;
+      const key = w + 'x' + h + 'x' + fw;
       if (f._key === key) return;
       f._key = key;
-      const fw = parseFloat(getComputedStyle(c).getPropertyValue('--uic-fw')) || 12;
       const sp = Math.max(4, num(o.spacing, o.kind === 'map' ? fw * 3 : fw * 1.4));
       const parts = [];
       if (o.kind === 'map') {
@@ -991,6 +1053,14 @@ ui-cards .uic-stamp-in{display:flex;align-items:center;justify-content:center;bo
 
     _onClick(e) {
       const wrap = this._wrap;
+      /* 依序揭曉：還沒揭曉的卡片，點擊只交給 sequence 處理，細節、連結、翻面、蓋章都不作用 */
+      const wc = e.target.closest('card-item[data-seq="wait"]');
+      if (wc && wrap.contains(wc)) {
+        e.preventDefault();
+        e.stopPropagation();
+        this._seqClick(wc);
+        return;
+      }
       /* 蓋章卡片：點卡片本身就蓋章；點卡片裡的按鈕、連結、輸入框不蓋。detail、href 照常運作 */
       const sc = e.target.closest('card-item[data-stamp]');
       if (sc && wrap.contains(sc) && !sc.hasAttribute('disabled')) {
@@ -1396,6 +1466,220 @@ ui-cards .uic-stamp-in{display:flex;align-items:center;justify-content:center;bo
       return (this._decks || []).map(d => ({ cards: d.cards.slice(), index: d.i }));
     }
 
+    /* ---------- 依序揭曉 sequence ----------
+       卡片依 step 分步，數字相同的同一步揭曉；沒寫 step 的卡片以 HTML 位置（第 1 張為 1）當作步數。
+       還沒揭曉的卡片點擊時只交給 sequence 處理。 */
+    _seqInit() {
+      const a = n => this.getAttribute(n);
+      const has = n => this.hasAttribute(n);
+      const mode = (a('sequence') || '').trim().toLowerCase();
+      if (!mode || mode === 'false') return false;
+      if (!SEQ_MODES.includes(mode)) {
+        console.warn('[ui-cards] sequence 可用 ' + SEQ_MODES.join('、') + '，目前為「' + mode + '」，已略過');
+        return false;
+      }
+      const all = this._cards || [];
+      const cards = all.filter(c => !c.hasAttribute('disabled') && (mode !== 'flip' || c.hasAttribute('data-flip')));
+      if (!cards.length) {
+        console.warn('[ui-cards] sequence="' + mode + '" 沒有可參與的卡片' + (mode === 'flip' ? '（需要有 <card-back> 的卡片）' : '') + '，已略過');
+        return false;
+      }
+      const keyed = cards.map(c => {
+        const v = parseFloat(c.getAttribute('step'));
+        return { c, k: Number.isFinite(v) ? v : all.indexOf(c) + 1, i: all.indexOf(c) };
+      }).sort((x, y) => x.k - y.k || x.i - y.i);
+      const steps = [];
+      let last = null;
+      keyed.forEach(({ c, k }) => {
+        if (k !== last) { steps.push([]); last = k; }
+        steps[steps.length - 1].push(c);
+      });
+      const pick = (name, list, def) => {
+        const v = (a(name) || '').trim().toLowerCase();
+        if (!v) return def;
+        if (list.includes(v)) return v;
+        console.warn('[ui-cards] ' + name + ' 可用 ' + list.join('、') + '，目前為「' + v + '」，改用 ' + def);
+        return def;
+      };
+      const q = this._seq = {
+        mode, steps, cards, n: 0, timer: 0, running: false,
+        trigger: pick('sequence-trigger', SEQ_TRIGGERS, 'click'),
+        start: pick('sequence-start', SEQ_STARTS, 'load'),
+        interval: Math.max(100, num(a('sequence-interval'), 1500)),
+        loop: has('sequence-loop') && (a('sequence-loop') || '').trim().toLowerCase() !== 'false',
+        frameOn: pick('sequence-frame-on', ['opened', 'next'], 'opened'),
+        frameEnd: pick('sequence-frame-end', ['keep', 'clear'], 'keep'),
+        frame: ''
+      };
+      this.setAttribute('data-seq-trigger', q.trigger);
+      const nsz = fs(a('sequence-number-size'));
+      if (nsz) this.style.setProperty('--uic-fs-seq', nsz);
+      const fk = (a('sequence-frame') || '').trim().toLowerCase();
+      if (fk && fk !== 'none') {
+        if (FRAMES.includes(fk)) q.frame = fk;
+        else console.warn('[ui-cards] sequence-frame 可用 ' + FRAMES.join('、') + '，目前為「' + fk + '」，已略過');
+      }
+      const sfw = has('sequence-frame-width') ? Math.max(2, num(a('sequence-frame-width'), 12)) + 'px' : '';
+      const spanned = v => parseInt(String(v || '').replace('span', ''), 10) > 1;
+
+      steps.forEach((cs, si) => cs.forEach(c => {
+        const fa = n => (c.hasAttribute(n) ? c.getAttribute(n) : a(n));
+        c._seqStep = si;
+        c.setAttribute('data-seqm', mode);
+        if (mode === 'flip') {
+          /* 由 sequence 決定翻面時機：不自動翻回，也不能點回正面 */
+          c._autoFlip = 0;
+          c._flipToggle = false;
+          c.querySelector(':scope > .uic-back > .uic-flip-hint')?.remove();
+        } else if (mode === 'show') {
+          const t = fa('sequence-placeholder-text');
+          const ph = el('div', 'uic-seq-ph');
+          if (t !== '') ph.append(el('span', 'uic-seq-no', t == null ? String(si + 1) : t));
+          c.append(ph);
+        } else {
+          let mk = (fa('sequence-mask') || 'solid').trim().toLowerCase();
+          if (!SEQ_MASKS.includes(mk)) {
+            console.warn('[ui-cards] sequence-mask 可用 ' + SEQ_MASKS.join('、') + '，目前為「' + mk + '」，改用 solid');
+            mk = 'solid';
+          }
+          const mc = fa('sequence-mask-color') || 'bg-alternative';
+          const m = el('div', 'uic-seq-mask');
+          m.setAttribute('data-k', mk);
+          m.style.setProperty('--uic-mk', color(mc));
+          m.style.setProperty('--uic-mk-on', textOn(mc));
+          const t = fa('sequence-mask-text');
+          if (t !== '') m.append(el('span', 'uic-seq-no', t == null ? String(si + 1) : t));
+          c.append(m);
+        }
+        if (q.frame) {
+          if (spanned(c.style.gridColumn) || spanned(c.style.gridRow)) c.setAttribute('data-seq-noframe', '');
+          else {
+            c.setAttribute('data-seq-frame', '');
+            if (sfw) c.style.setProperty('--uic-fw', sfw);
+            const f = this._frameEl(c, q.frame, fa('sequence-frame-icon'), fa('sequence-frame-spacing'), 'uic-seq-frame');
+            f.style.setProperty('--uic-fc', color(fa('sequence-frame-color')) || 'var(--uic-accent)');
+            if (fa('sequence-frame-color-2')) f.style.setProperty('--uic-fc2', color(fa('sequence-frame-color-2')));
+          }
+        }
+        c.setAttribute('data-seq', 'wait');
+      }));
+      this._seqApply(false);
+      return true;
+    }
+
+    /* auto：依 sequence-start 開始計時 */
+    _seqBoot() {
+      const q = this._seq;
+      if (q.trigger !== 'auto') return;
+      if (q.start === 'load') this.start();
+      else if (q.start === 'view') {
+        if (!window.IntersectionObserver) { this.start(); return; }
+        const io = new IntersectionObserver(es => {
+          if (es.some(e => e.isIntersecting)) { io.disconnect(); this.start(); }
+        }, { threshold: 0.3 });
+        io.observe(this);
+      }
+    }
+
+    /* 依目前已揭曉的步數 q.n 更新每張卡片的狀態與 active 外框 */
+    _seqApply(animate) {
+      const q = this._seq, n = q.n, total = q.steps.length;
+      q.steps.forEach((cs, si) => cs.forEach(c => {
+        const open = si < n;
+        const was = c.getAttribute('data-seq') === 'open';
+        if (q.mode === 'flip' && open !== c.hasAttribute('data-flipped')) this._flip(c, open, true);
+        c.setAttribute('data-seq', open ? 'open' : 'wait');
+        c.toggleAttribute('data-seq-next', si === n);
+        if (q.mode === 'show' && animate && open && !was) {
+          c.classList.add('uic-seq-in');
+          setTimeout(() => c.classList.remove('uic-seq-in'), 388);
+        }
+      }));
+      let act;
+      if (q.frameOn === 'next') act = n < total ? n : (q.frameEnd === 'keep' ? total - 1 : -1);
+      else act = n === 0 || (n === total && q.frameEnd === 'clear') ? -1 : n - 1;
+      q.cards.forEach(c => c.toggleAttribute('data-seq-on', c._seqStep === act));
+    }
+
+    _seqGo(n, animate = true) {
+      const q = this._seq;
+      if (!q) return false;
+      const total = q.steps.length;
+      n = Math.max(0, Math.min(total, n));
+      if (n === q.n) return false;
+      const forward = n > q.n;
+      q.n = n;
+      this._seqApply(animate);
+      this.dispatchEvent(new CustomEvent('ui-cards:sequence', {
+        bubbles: true,
+        detail: { index: n, total, forward, cards: n ? q.steps[n - 1].slice() : [] }
+      }));
+      if (forward && n === total) this.dispatchEvent(new CustomEvent('ui-cards:sequence-end', { bubbles: true, detail: { total } }));
+      return true;
+    }
+
+    /* 點還沒揭曉的卡片：click 揭開下一步；order 只有輪到的卡片有反應；auto 不反應 */
+    _seqClick(c) {
+      const q = this._seq;
+      if (!q || q.trigger === 'auto') return;
+      if (q.trigger === 'order' && c._seqStep !== q.n) return;
+      this.next();
+    }
+
+    _seqTick() {
+      const q = this._seq;
+      clearTimeout(q.timer);
+      q.timer = setTimeout(() => {
+        if (!q.running) return;
+        if (q.n < q.steps.length) this.next();
+        else if (q.loop) this._seqGo(0);
+        else { this.stop(); return; }
+        this._seqTick();
+      }, q.interval);
+    }
+
+    /* API：next() 揭開下一步（全部揭完且有 sequence-loop 時回到開頭）、prev() 退回一步、
+       reset() 全部蓋回並停止計時、revealAll() 全部揭開、start()／stop() 開始與停止 auto 計時 */
+    next() {
+      const q = this._seq;
+      if (!q) return false;
+      if (q.n >= q.steps.length) return q.loop ? this._seqGo(0) : false;
+      return this._seqGo(q.n + 1);
+    }
+
+    prev() {
+      return this._seq ? this._seqGo(this._seq.n - 1) : false;
+    }
+
+    reset() {
+      if (!this._seq) return;
+      this.stop();
+      this._seqGo(0);
+    }
+
+    revealAll() {
+      if (!this._seq) return;
+      this.stop();
+      this._seqGo(this._seq.steps.length);
+    }
+
+    start() {
+      const q = this._seq;
+      if (!q || q.running) return;
+      q.running = true;
+      this._seqTick();
+    }
+
+    stop() {
+      const q = this._seq;
+      if (!q) return;
+      q.running = false;
+      clearTimeout(q.timer);
+    }
+
+    get sequenceIndex() { return this._seq ? this._seq.n : 0; }
+    get sequenceTotal() { return this._seq ? this._seq.steps.length : 0; }
+
     _clear() {
       const p = this._panel;
       this._setOn(this._on, false);
@@ -1427,6 +1711,19 @@ ui-cards .uic-stamp-in{display:flex;align-items:center;justify-content:center;bo
   }
 
   customElements.define('ui-cards', UiCards);
+
+  /* 外部按鈕控制依序揭曉：<button sequence-next="卡片組id">，另有 sequence-prev、sequence-reset、sequence-start */
+  const SEQ_BTNS = { 'sequence-next': 'next', 'sequence-prev': 'prev', 'sequence-reset': 'reset', 'sequence-start': 'start' };
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[sequence-next], [sequence-prev], [sequence-reset], [sequence-start]');
+    if (!b || b.disabled) return;
+    const act = Object.keys(SEQ_BTNS).find(n => b.hasAttribute(n));
+    const id = (b.getAttribute(act) || '').trim();
+    const host = id ? document.getElementById(id) : null;
+    if (!host || host.localName !== 'ui-cards') { console.warn('[ui-cards] ' + act + ' 找不到 id 為「' + id + '」的 ui-cards'); return; }
+    e.preventDefault();
+    host[SEQ_BTNS[act]]();
+  });
 })();
 /* ── 色名標籤 <c-blue>、<c-key> 等：所有元件共用同一份，頁面上只注入一次 ── */
 (function () {

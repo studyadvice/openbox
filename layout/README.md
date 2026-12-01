@@ -316,6 +316,69 @@
 - 翻面後相框照常顯示；有 `flip-color` 時相框跟著換色。
 - 翻面牌組跨欄或跨列時，組內卡片都不加相框。
 
+### 依序揭曉
+
+`<ui-cards>` 加上 `sequence`，整組卡片依順序揭曉。三種方式互斥，同一組只能選一種：
+
+| 值 | 揭曉前 | 揭曉時 |
+| --- | --- | --- |
+| `flip` | 正面 | 翻到 `<card-back>`，停在背面不翻回。沒有背面的卡片不參與。 |
+| `show` | 佔位框（虛線框和順序編號），大小與揭曉後相同 | 顯示整張卡片，內容照常由 `source` 帶入頁面上的 `<template>`。 |
+| `mask` | 遮罩蓋住整張卡片，中央顯示順序編號 | 遮罩淡出。 |
+
+加上 `sequence-frame`，目前這張卡片會有單獨的外框，樣式和卡片相框相同。打開下一張時，前一張恢復原狀，下一張換上外框。
+
+| 屬性 | 寫在哪裡 | 值 | 預設 | 說明 |
+| --- | --- | --- | --- | --- |
+| `sequence` | `<ui-cards>` | `flip`、`show`、`mask` | 無 | 揭曉方式。 |
+| `sequence-trigger` | `<ui-cards>` | `click`、`order`、`auto` | `click` | `click`：點任一張還沒揭曉的卡片，就照順序揭開下一步。`order`：只有輪到的卡片有反應。`auto`：依時間自動揭開，點卡片沒有反應。 |
+| `sequence-interval` | `<ui-cards>` | 數字（毫秒） | `1500` | `auto` 的間隔。 |
+| `sequence-start` | `<ui-cards>` | `load`、`view`、`manual` | `load` | `auto` 何時開始：載入就開始、捲到畫面才開始、呼叫 `start()` 才開始。 |
+| `sequence-loop` | `<ui-cards>` | 布林 | 無 | 全部揭完後回到開頭。`auto` 會接著下一輪；其他方式在全部揭完後按「下一步」回到開頭。 |
+| `step` | `<card-item>` | 數字 | HTML 位置 | 揭曉順序，數字相同的卡片同一步揭曉。沒寫的卡片以 HTML 位置當作步數（第 1 張是 1）。 |
+| `sequence-mask` | 兩者皆可 | `solid`、`stripe`、`dots`、`blur`、`gradient`、`fog` | `solid` | 遮罩樣式。`blur` 是霧化玻璃，底下的字會糊掉。 |
+| `sequence-mask-color` | 兩者皆可 | 顏色 | `bg-alternative` | 遮罩顏色，文字色依底色自動選擇。 |
+| `sequence-mask-text` | 兩者皆可 | 文字 | 順序編號 | 遮罩上的文字；寫空字串則不顯示。 |
+| `sequence-placeholder-text` | 兩者皆可 | 文字 | 順序編號 | `show` 佔位框裡的文字；寫空字串則不顯示。 |
+| `sequence-number-size` | `<ui-cards>` | 字級 | `2rem` | 編號與遮罩文字的字級。 |
+| `sequence-frame` | `<ui-cards>` | `map`、`hatch`、`cross`、`dots`、`checker`、`icons` | 無 | active 外框樣式。 |
+| `sequence-frame-color` | 兩者皆可 | 顏色 | `accent` | 外框主色。 |
+| `sequence-frame-color-2` | 兩者皆可 | 顏色 | 同卡片相框 | 外框第二色。 |
+| `sequence-frame-width` | `<ui-cards>` | 數字（px） | 同 `frame-width` | 外框寬度。寫了之後，參與卡片自己的相框也改用這個寬度。 |
+| `sequence-frame-icon`、`sequence-frame-spacing` | 兩者皆可 | 同 `frame-icon`、`frame-spacing` | | 只用在 `icons`、`map`。 |
+| `sequence-frame-on` | `<ui-cards>` | `opened`、`next` | `opened` | 外框放在剛打開的那張，或下一張要打開的那張。 |
+| `sequence-frame-end` | `<ui-cards>` | `keep`、`clear` | `keep` | 全部揭完後，外框留在最後一步或清掉。 |
+
+- 還沒揭曉的卡片，點擊時不會打開細節、連結，也不會蓋章或翻面。
+- 參與的卡片都預留框寬，只有目前這張畫出外框，換卡時版面不會跳動。
+- 卡片原本有 `frame` 時，輪到它的期間暫時換成 active 外框，離開後換回原本的相框。
+- 跨欄、跨列的卡片不加相框，改用 `accent` 色外框線標示。
+- `flip` 模式下，參與的卡片不使用 `auto-flip` 與 `flip-toggle`。
+- 同時寫了 `flip-deck` 時，`sequence` 優先，略過牌組並在主控台提示。
+
+頁面上的按鈕可以直接控制，值是 `<ui-cards>` 的 id：
+
+```html
+<ui-cards id="parts" cols="3" sequence="mask" sequence-frame="hatch" sequence-frame-color="key">
+  <card-item label="Part 1">…</card-item>
+  <card-item label="Part 2">…</card-item>
+  <card-item label="Part 3">…</card-item>
+</ui-cards>
+<button sequence-prev="parts">上一步</button>
+<button sequence-next="parts">下一步</button>
+<button sequence-reset="parts">重來</button>
+<button sequence-start="parts">開始</button>
+```
+
+```html
+<template id="q1"><p>Do you work or are you a student?</p></template>
+<template id="q2"><p>What do you like most about your hometown?</p></template>
+<ui-cards cols="2" sequence="show" sequence-trigger="order" sequence-frame="checker" sequence-frame-on="next">
+  <card-item label="Work or study" source="q1"></card-item>
+  <card-item label="Hometown" source="q2"></card-item>
+</ui-cards>
+```
+
 ### 細節按鈕屬性
 
 | 屬性 | 值 | 說明 |
@@ -481,6 +544,8 @@
 | `ui-cards:reveal` | 被顯示的區塊（會冒泡） | `{ id, removed, button }` | `reveal` 按鈕顯示區塊時。 |
 | `ui-cards:flip` | 被翻面的卡片（會冒泡） | `{ card, flipped }` | 卡片翻面或翻回時。 |
 | `ui-cards:deck` | 換上來的卡片（會冒泡） | `{ card, index, total, from }` | 翻面牌組換到下一張時。 |
+| `ui-cards:sequence` | `<ui-cards>`（會冒泡） | `{ index, total, forward, cards }` | 依序揭曉前進或退回一步時。`index` 是已揭曉的步數，`cards` 是第 `index` 步的卡片。 |
+| `ui-cards:sequence-end` | `<ui-cards>`（會冒泡） | `{ total }` | 依序揭曉全部揭完時。 |
 
 ```js
 const uc = document.querySelector('ui-cards');
@@ -490,6 +555,16 @@ uc.unflipAll();      // 全部翻回正面（翻面牌組不換張）
 uc.resetDecks();     // 翻面牌組全部回到第一張的正面
 uc.decks;            // 翻面牌組清單：[{ cards, index }, ...]
 uc.flip(4);          // 牌組裡沒在顯示的卡片，會先換到那一張再翻面
+
+// 依序揭曉
+uc.next();           // 揭開下一步；全部揭完且有 sequence-loop 時回到開頭
+uc.prev();           // 退回一步
+uc.reset();          // 全部蓋回，並停止 auto 計時
+uc.revealAll();      // 全部揭開
+uc.start();          // 開始 auto 計時
+uc.stop();           // 停止 auto 計時
+uc.sequenceIndex;    // 已揭曉的步數
+uc.sequenceTotal;    // 總步數
 ```
 
 ---

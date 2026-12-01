@@ -26,6 +26,7 @@
 <div class="page">
   <h1>ui-cards</h1>
   <p class="lead-note">本檔合併多組範例，越新的放越上面。每個版本維持原本的畫面與程式碼，放在各自獨立的區塊，所以樣式與腳本不會互相影響。<br>
+  <b>依序揭曉</b>：<a href="#v-sequence">ui-cards 依序揭曉 sequence 與 active 外框</a><br>
   <b>斜線底紋</b>：<a href="#v-stripes">ui-cards 卡片斜線底紋 stripes</a><br>
   <b>直排標題</b>：<a href="#v-vertical">ui-cards 直排標題 vertical 與標題顏色 label-color</a><br>
   <b>寫在卡片裡</b>：<a href="#v-inline">card-detail 與 card-back：細節與背面直接寫在卡片裡</a><br>
@@ -36,6 +37,10 @@
   <b>11-16-26</b>：<a href="#v-11-16-26">ui-cards：卡片蓋章 stamp（11-16-26）</a><br>
   <b>11-11-26</b>：<a href="#v-11-11-26">ui-cards 範例：翻面牌組 flip-deck</a></p>
 
+  <section class="ver" id="v-sequence">
+    <h2 class="version">ui-cards 依序揭曉 sequence 與 active 外框</h2>
+    <iframe class="frame" id="f-sequence" data-src="src-sequence" title="ui-cards 依序揭曉" scrolling="no"></iframe>
+  </section>
   <section class="ver" id="v-stripes">
     <h2 class="version">ui-cards 卡片斜線底紋 stripes</h2>
     <iframe class="frame" id="f-stripes" data-src="src-stripes" title="ui-cards 斜線底紋" scrolling="no"></iframe>
@@ -74,6 +79,184 @@
   </section>
 </div>
 
+<script type="text/plain" id="src-sequence">
+<!doctype html>
+<html lang="zh-Hant" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-cards 依序揭曉 sequence</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+  body{background:#0C0D0C;color:#C6C7BD;font-size:1rem;font-family:system-ui,"Noto Sans TC",sans-serif}
+  .page{max-width:1680px;margin:0 auto;padding:32px 38px}
+  h1{color:#5DBAE8;font-size:1.6rem;margin:0 0 8px 0}
+  h2{color:#B484E8;font-size:1.2rem;margin:32px 0 12px 0}
+  p.d{color:#86877F;margin:0 0 12px 0}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+  pre{background:#2D2D2D;color:#DBEDD8;border:1px solid #86877F;border-radius:8px;padding:16px;font-size:.8rem;margin:0;white-space:pre-wrap}
+  code{color:#FF91D7}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th,td{border:1px solid #2D2D2D;padding:8px 12px;text-align:left;vertical-align:top}
+  th{background:#2D2D2D;color:#DBEDD8}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0 0}
+  .bar button{background:#2D2D2D;color:#DBEDD8;border:1px solid #86877F;border-radius:6px;padding:5px 12px;font-size:.9rem;cursor:pointer}
+  .bar button:hover{border-color:#51DBCF;color:#51DBCF}
+  .log{color:#E3D322;font-size:.85rem;margin:8px 0 0 0;min-height:1.5em}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>依序揭曉 sequence</h1>
+<p class="d">一組卡片依順序揭曉，有三種方式：<code>flip</code> 依序翻到背面、<code>show</code> 依序顯示 <code>source</code> 指向的 template、<code>mask</code> 依序揭開遮罩，同一組只能選一種。加上 <code>sequence-frame</code>，目前這張會有單獨的外框，打開下一張時前一張恢復原狀。還沒揭曉的卡片點擊不會打開細節、連結或蓋章。</p>
+
+<h2>1. mask：點任一張還沒揭開的卡片，依序揭開遮罩</h2>
+<p class="d"><code>sequence-trigger="click"</code>（預設）時，不管點哪一張還沒揭開的卡片，都是照順序揭開下一張。遮罩上預設顯示順序編號。active 外框用 hatch，跟著剛打開的那張移動。</p>
+<div class="cmp">
+  <div>
+<ui-cards id="sq1" cols="3" sequence="mask" sequence-mask="stripe" sequence-frame="hatch" sequence-frame-color="key" sequence-frame-width="10">
+  <card-item label="Part 1" note="自我介紹與日常話題" tags="4 到 5 分鐘">考官問家鄉、工作或學業、興趣等熟悉的話題，每題回答兩到三句。</card-item>
+  <card-item label="Part 2" note="個人陳述" tags="準備 1 分鐘,說 2 分鐘">拿到題卡後準備一分鐘，接著連續說兩分鐘。</card-item>
+  <card-item label="Part 3" note="雙向討論" tags="5 分鐘">延伸 Part 2 的主題，討論比較抽象的社會議題。</card-item>
+</ui-cards>
+<div class="bar"><button sequence-prev="sq1">上一步</button><button sequence-next="sq1">下一步</button><button sequence-reset="sq1">重來</button></div>
+  </div>
+  <div><pre>&lt;ui-cards id="sq1" cols="3" sequence="mask" sequence-mask="stripe"
+          sequence-frame="hatch" sequence-frame-color="key" sequence-frame-width="10"&gt;
+  &lt;card-item label="Part 1" note="自我介紹與日常話題"&gt;……&lt;/card-item&gt;
+  &lt;card-item label="Part 2" note="個人陳述"&gt;……&lt;/card-item&gt;
+  &lt;card-item label="Part 3" note="雙向討論"&gt;……&lt;/card-item&gt;
+&lt;/ui-cards&gt;
+
+&lt;!-- 外部按鈕：值是 ui-cards 的 id --&gt;
+&lt;button sequence-prev="sq1"&gt;上一步&lt;/button&gt;
+&lt;button sequence-next="sq1"&gt;下一步&lt;/button&gt;
+&lt;button sequence-reset="sq1"&gt;重來&lt;/button&gt;</pre></div>
+</div>
+
+<h2>2. show：只能點輪到的卡片，依序顯示 template</h2>
+<p class="d"><code>sequence-trigger="order"</code> 時，只有輪到的那張有反應，點其他張沒反應。揭曉前只顯示佔位框，大小和揭曉後相同，版面不會跳動。<code>sequence-frame-on="next"</code> 讓外框標示「下一張要點的卡片」。</p>
+<div class="cmp">
+  <div>
+<template id="sq-t1"><p>Do you work or are you a student?</p></template>
+<template id="sq-t2"><p>What do you like most about your hometown?</p></template>
+<template id="sq-t3"><p>How often do you read books?</p></template>
+<ui-cards id="sq2" cols="3" sequence="show" sequence-trigger="order" sequence-frame="checker" sequence-frame-on="next" sequence-frame-color="yellow" sequence-frame-width="10" color="blue">
+  <card-item label="Work or study" source="sq-t1"></card-item>
+  <card-item label="Hometown" source="sq-t2"></card-item>
+  <card-item label="Reading" source="sq-t3"></card-item>
+</ui-cards>
+<div class="bar"><button sequence-reset="sq2">重來</button></div>
+  </div>
+  <div><pre>&lt;template id="sq-t1"&gt;&lt;p&gt;Do you work or are you a student?&lt;/p&gt;&lt;/template&gt;
+&lt;template id="sq-t2"&gt;……&lt;/template&gt;
+&lt;template id="sq-t3"&gt;……&lt;/template&gt;
+
+&lt;ui-cards cols="3" sequence="show" sequence-trigger="order"
+          sequence-frame="checker" sequence-frame-on="next"
+          sequence-frame-color="yellow" sequence-frame-width="10" color="blue"&gt;
+  &lt;card-item label="Work or study" source="sq-t1"&gt;&lt;/card-item&gt;
+  &lt;card-item label="Hometown" source="sq-t2"&gt;&lt;/card-item&gt;
+  &lt;card-item label="Reading" source="sq-t3"&gt;&lt;/card-item&gt;
+&lt;/ui-cards&gt;</pre></div>
+</div>
+
+<h2>3. flip：捲到畫面時開始自動依序翻面</h2>
+<p class="d"><code>sequence-trigger="auto"</code> 每隔 <code>sequence-interval</code> 毫秒翻一張，<code>sequence-start="view"</code> 捲到畫面才開始，<code>sequence-loop</code> 翻完後全部翻回再來一輪。翻到背面後停在背面，不會自動翻回。</p>
+<div class="cmp">
+  <div>
+<ui-cards id="sq3" cols="3" sequence="flip" sequence-trigger="auto" sequence-start="view" sequence-interval="1500" sequence-loop sequence-frame="map" sequence-frame-color="green" sequence-frame-width="12" flip-color="green">
+  <card-item label="mitigate" note="動詞"><card-back>減輕、緩和</card-back></card-item>
+  <card-item label="resilient" note="形容詞"><card-back>有韌性的</card-back></card-item>
+  <card-item label="viable" note="形容詞"><card-back>可行的</card-back></card-item>
+</ui-cards>
+<div class="bar"><button sequence-start="sq3">開始</button><button id="sq3-stop">停止</button><button sequence-reset="sq3">重來</button></div>
+  </div>
+  <div><pre>&lt;ui-cards id="sq3" cols="3" sequence="flip" sequence-trigger="auto"
+          sequence-start="view" sequence-interval="1500" sequence-loop
+          sequence-frame="map" sequence-frame-color="green" sequence-frame-width="12"
+          flip-color="green"&gt;
+  &lt;card-item label="mitigate" note="動詞"&gt;&lt;card-back&gt;減輕、緩和&lt;/card-back&gt;&lt;/card-item&gt;
+  &lt;card-item label="resilient" note="形容詞"&gt;&lt;card-back&gt;有韌性的&lt;/card-back&gt;&lt;/card-item&gt;
+  &lt;card-item label="viable" note="形容詞"&gt;&lt;card-back&gt;可行的&lt;/card-back&gt;&lt;/card-item&gt;
+&lt;/ui-cards&gt;
+
+&lt;button sequence-start="sq3"&gt;開始&lt;/button&gt;
+&lt;!-- 停止用 API：document.getElementById('sq3').stop() --&gt;
+&lt;button sequence-reset="sq3"&gt;重來&lt;/button&gt;</pre></div>
+</div>
+
+<h2>4. step 分步、六種遮罩、自訂遮罩文字</h2>
+<p class="d"><code>step</code> 數字相同的卡片同一步揭開，外框也同時出現。每張卡片可以用自己的 <code>sequence-mask</code>、<code>sequence-mask-color</code>、<code>sequence-mask-text</code> 蓋過整組設定。第五張本身有 dots 相框，輪到它時暫時換成 active 外框，離開後換回。跨欄的第六張不加相框，改用 accent 色外框線標示。</p>
+<div class="cmp">
+  <div>
+<ui-cards id="sq4" cols="5" sequence="mask" sequence-frame="cross" sequence-frame-color="pink" sequence-frame-width="10" accent="pink" sequence-mask-color="indigo">
+  <card-item step="1" label="solid" sequence-mask="solid">實心遮罩。</card-item>
+  <card-item step="1" label="stripe" sequence-mask="stripe" sequence-mask-text="Q1">斜線遮罩，文字改成 Q1。</card-item>
+  <card-item step="2" label="dots" sequence-mask="dots" sequence-mask-color="playful">圓點遮罩。</card-item>
+  <card-item step="2" label="blur" sequence-mask="blur">霧化玻璃，底下的字糊掉。</card-item>
+  <card-item step="3" label="gradient" sequence-mask="gradient" frame="dots" frame-color="blue">漸層遮罩，卡片本身有 dots 相框。</card-item>
+  <card-item step="3" label="fog" sequence-mask="fog" sequence-mask-color="calm" span-col="5">霧氣遮罩，這張跨五欄。</card-item>
+</ui-cards>
+<div class="bar"><button sequence-next="sq4">下一步</button><button id="sq4-all">全部揭開</button><button sequence-reset="sq4">重來</button></div>
+<p class="log" id="sq4-log"></p>
+  </div>
+  <div><pre>&lt;ui-cards id="sq4" cols="5" sequence="mask" sequence-frame="cross"
+          sequence-frame-color="pink" sequence-frame-width="10" accent="pink"
+          sequence-mask-color="indigo"&gt;
+  &lt;card-item step="1" label="solid" sequence-mask="solid"&gt;……&lt;/card-item&gt;
+  &lt;card-item step="1" label="stripe" sequence-mask="stripe" sequence-mask-text="Q1"&gt;……&lt;/card-item&gt;
+  &lt;card-item step="2" label="dots" sequence-mask="dots" sequence-mask-color="playful"&gt;……&lt;/card-item&gt;
+  &lt;card-item step="2" label="blur" sequence-mask="blur"&gt;……&lt;/card-item&gt;
+  &lt;card-item step="3" label="gradient" sequence-mask="gradient" frame="dots" frame-color="blue"&gt;……&lt;/card-item&gt;
+  &lt;card-item step="3" label="fog" sequence-mask="fog" sequence-mask-color="calm" span-col="5"&gt;……&lt;/card-item&gt;
+&lt;/ui-cards&gt;
+
+&lt;script&gt;
+  const cards = document.getElementById('sq4');
+  document.getElementById('sq4-all').onclick = () =&gt; cards.revealAll();
+  cards.addEventListener('ui-cards:sequence', e =&gt; {
+    log.textContent = `第 ${e.detail.index} 步，共 ${e.detail.total} 步`;
+  });
+&lt;/script&gt;</pre></div>
+</div>
+
+<h2>5. 屬性</h2>
+<table>
+  <tr><th>屬性</th><th>寫在</th><th>說明</th></tr>
+  <tr><td><code>sequence</code></td><td>ui-cards</td><td><code>flip</code> 依序翻到 <code>&lt;card-back&gt;</code>（沒有背面的卡片不參與）、<code>show</code> 依序顯示卡片（內容由 <code>source</code> 帶入 template）、<code>mask</code> 依序揭開遮罩。三種互斥。</td></tr>
+  <tr><td><code>sequence-trigger</code></td><td>ui-cards</td><td><code>click</code> 點任一張還沒揭曉的卡片就揭開下一步（預設）；<code>order</code> 只有輪到的卡片有反應；<code>auto</code> 依時間自動揭開，點卡片沒反應。</td></tr>
+  <tr><td><code>sequence-interval</code></td><td>ui-cards</td><td>auto 的間隔毫秒數，預設 1500。</td></tr>
+  <tr><td><code>sequence-start</code></td><td>ui-cards</td><td>auto 何時開始：<code>load</code> 載入就開始（預設）、<code>view</code> 捲到畫面才開始、<code>manual</code> 呼叫 <code>start()</code> 或按 <code>sequence-start</code> 按鈕才開始。</td></tr>
+  <tr><td><code>sequence-loop</code></td><td>ui-cards</td><td>全部揭完後回到開頭。auto 會繼續下一輪；其他觸發方式在全部揭完後按「下一步」回到開頭。</td></tr>
+  <tr><td><code>step</code></td><td>card-item</td><td>揭曉順序，數字相同的卡片同一步揭曉。沒寫的卡片以 HTML 位置當作步數（第 1 張是 1）。</td></tr>
+  <tr><td><code>sequence-mask</code></td><td>兩者皆可</td><td>遮罩樣式：<code>solid</code>（預設）、<code>stripe</code>、<code>dots</code>、<code>blur</code>、<code>gradient</code>、<code>fog</code>。</td></tr>
+  <tr><td><code>sequence-mask-color</code></td><td>兩者皆可</td><td>遮罩顏色，品牌色名稱或色碼，預設 <code>bg-alternative</code>。文字色依底色自動選擇。</td></tr>
+  <tr><td><code>sequence-mask-text</code></td><td>兩者皆可</td><td>遮罩上的文字，不寫時顯示順序編號，寫空字串則不顯示文字。</td></tr>
+  <tr><td><code>sequence-placeholder-text</code></td><td>兩者皆可</td><td>show 佔位框裡的文字，不寫時顯示順序編號。</td></tr>
+  <tr><td><code>sequence-number-size</code></td><td>ui-cards</td><td>編號與遮罩文字的字級，預設 2rem。</td></tr>
+  <tr><td><code>sequence-frame</code></td><td>ui-cards</td><td>active 外框：<code>map</code>、<code>hatch</code>、<code>cross</code>、<code>dots</code>、<code>checker</code>、<code>icons</code>。參與的卡片都會預留框寬，只有目前這張畫出外框。卡片原本有 <code>frame</code> 時，active 期間暫時換成 active 外框。跨欄、跨列的卡片改用 <code>accent</code> 色外框線。</td></tr>
+  <tr><td><code>sequence-frame-color</code>、<code>sequence-frame-color-2</code></td><td>兩者皆可</td><td>外框的主色與第二色，預設主色為 <code>accent</code>。</td></tr>
+  <tr><td><code>sequence-frame-width</code></td><td>ui-cards</td><td>外框寬度（px）。寫了之後，參與卡片自己的相框也改用這個寬度，換卡時版面才不會變。</td></tr>
+  <tr><td><code>sequence-frame-icon</code>、<code>sequence-frame-spacing</code></td><td>兩者皆可</td><td>icons 外框的圖示、map 與 icons 的間距，用法同 <code>frame-icon</code>、<code>frame-spacing</code>。</td></tr>
+  <tr><td><code>sequence-frame-on</code></td><td>ui-cards</td><td><code>opened</code> 剛打開的那張（預設）、<code>next</code> 下一張要打開的。</td></tr>
+  <tr><td><code>sequence-frame-end</code></td><td>ui-cards</td><td>全部揭完後：<code>keep</code> 外框留在最後一步（預設）、<code>clear</code> 清掉。</td></tr>
+  <tr><td><code>sequence-next</code>、<code>sequence-prev</code>、<code>sequence-reset</code>、<code>sequence-start</code></td><td>頁面上的按鈕</td><td>值為 ui-cards 的 id，分別呼叫 <code>next()</code>、<code>prev()</code>、<code>reset()</code>、<code>start()</code>。</td></tr>
+</table>
+<p class="d" style="margin-top:12px">API：<code>next()</code>、<code>prev()</code>、<code>reset()</code>（全部蓋回並停止計時）、<code>revealAll()</code>、<code>start()</code>、<code>stop()</code>，唯讀的 <code>sequenceIndex</code>（已揭曉的步數）與 <code>sequenceTotal</code>。事件：每一步發出 <code>ui-cards:sequence</code>（detail 有 index、total、forward、cards），全部揭完發出 <code>ui-cards:sequence-end</code>。同時寫了 <code>flip-deck</code> 時，略過牌組並在 console 提示。flip 模式下參與的卡片不使用 <code>auto-flip</code> 與 <code>flip-toggle</code>。</p>
+</div>
+<script src="ui-cards.js"><\/script>
+<script>
+  document.getElementById('sq3-stop').onclick = () => document.getElementById('sq3').stop();
+  const sq4 = document.getElementById('sq4'), log = document.getElementById('sq4-log');
+  document.getElementById('sq4-all').onclick = () => sq4.revealAll();
+  sq4.addEventListener('ui-cards:sequence', e => { log.textContent = `第 ${e.detail.index} 步，共 ${e.detail.total} 步`; });
+  sq4.addEventListener('ui-cards:sequence-end', () => { log.textContent += '，全部揭完'; });
+<\/script>
+</body>
+</html>
+
+</script>
 <script type="text/plain" id="src-stripes">
 <!doctype html>
 <html lang="zh-Hant" data-bs-theme="dark">
