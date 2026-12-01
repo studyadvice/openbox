@@ -115,6 +115,8 @@ A 結束後換成 B，並用倒數圓圈蓋住 A、再翻面離開：
 | `chunk-demo` | `chunk-end` |
 | `ui-timeline` | `timeline-end` |
 | `arrow-flow` | `flow-complete` |
+| `arrow-pointer` | `pointer-done` |
+| `page-arrow` | `pointer-done` |
 | `slider-show` | `finished` |
 | `ui-layer-diff` | `layerend` |
 | `dino-deck` | `dino:done` |

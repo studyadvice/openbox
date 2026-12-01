@@ -25,11 +25,21 @@
 <body>
 <div class="page">
   <h1>arrow-flow</h1>
-  <p class="lead-note">本檔合併 3 組範例，越新的放越上面。每個版本維持原本的畫面與程式碼，放在各自獨立的區塊，所以樣式與腳本不會互相影響。<br>
+  <p class="lead-note">本檔合併多組範例，越新的放越上面。每個版本維持原本的畫面與程式碼，放在各自獨立的區塊，所以樣式與腳本不會互相影響。<br>
+  <b>page-arrow 整頁大箭頭</b>：<a href="#v-page">從最遠的角落指向目標</a><br>
+  <b>arrow-pointer 子元件</b>：<a href="#v-pointer">用箭頭指向文字</a><br>
   <b>程式化控制</b>：<a href="#v-api">next()、reset()、current、total</a><br>
   <b>10-21-26</b>：<a href="#v-10-21-26">arrow-flow v2.0 Demo</a><br>
   <b>09-22-26</b>：<a href="#v-09-22-26">arrow-flow 元件示範</a></p>
 
+  <section class="ver" id="v-page">
+    <h2 class="version">page-arrow 整頁大箭頭：從最遠的角落指向目標</h2>
+    <iframe class="frame fixed" id="f-page" data-src="src-page" title="page-arrow 整頁大箭頭" style="height: 760px;"></iframe>
+  </section>
+  <section class="ver" id="v-pointer">
+    <h2 class="version">arrow-pointer 子元件：用箭頭指向文字</h2>
+    <iframe class="frame" id="f-pointer" data-src="src-pointer" title="arrow-pointer 子元件" scrolling="no"></iframe>
+  </section>
   <section class="ver" id="v-api">
     <h2 class="version">程式化控制：next()、reset()、current、total</h2>
     <iframe class="frame" id="f-api" data-src="src-api" title="arrow-flow 程式化控制" scrolling="no"></iframe>
@@ -43,6 +53,195 @@
     <iframe class="frame" id="f-09-22-26" data-src="src-09-22-26" title="arrow-flow 09-22-26" scrolling="no"></iframe>
   </section>
 </div>
+
+<script type="text/plain" id="src-page">
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>page-arrow 整頁大箭頭</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0C0D0C; color: #C6C7BD; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 1.125rem; }
+  .page { max-width: 1400px; margin: 0 auto; padding: 32px 32px 60px 32px; }
+  .section-h2 { font-size: 1.5rem; font-weight: 700; color: #DBEDD8; margin-bottom: 8px; }
+  .section-desc { font-size: 1rem; color: #86877F; margin-bottom: 20px; line-height: 1.6; }
+  .section-desc code { color: #B484E8; font-family: 'Courier New', monospace; }
+  .ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 28px 0; }
+  .btn { padding: 8px 20px; border: 2px solid #5DBAE8; border-radius: 3px; background: #0C0D0C; color: #5DBAE8; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: #5DBAE8; color: #0C0D0C; }
+  .layout { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .card { background: #2D2D2D; border-radius: 6px; padding: 28px 28px 28px 28px; line-height: 1.8; min-height: 210px; }
+  .card h3 { color: #E3D322; font-size: 1.125rem; margin-bottom: 10px; }
+  .tall { height: 900px; display: flex; align-items: flex-end; }
+  .cta { display: inline-block; margin-top: 12px; padding: 10px 28px; background: #71CD76; color: #0C0D0C; border-radius: 3px; font-weight: 700; }
+  pre { margin: 0 0 28px 0; padding: 16px 20px; background: #2D2D2D; border-radius: 3px; color: #DBEDD8; font-family: 'Courier New', monospace; font-size: 0.9rem; line-height: 1.6; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h2 class="section-h2">page-arrow：從最遠的角落畫一支大箭頭到目標</h2>
+  <p class="section-desc">箭頭從畫面四個角落中離目標最遠的那一個出發，<code>dim</code> 讓目標以外的背景變暗，<code>hide-after</code> 設定畫完後多久自動消失。變暗時點背景或按 Esc 也會關閉。目標不在畫面內時會先捲過去再畫。</p>
+  <div class="ctrl">
+    <button class="btn" type="button" onclick="document.getElementById('pa1').play()">指向「立即報名」（變暗，3 秒後消失）</button>
+    <button class="btn" type="button" onclick="document.getElementById('pa2').play()">指向第 2 個「Part 2」（不變暗）</button>
+    <button class="btn" type="button" onclick="document.getElementById('pa3').play()">指向頁面底部（先捲動）</button>
+  </div>
+<pre>&lt;page-arrow id="pa1" target="c3" text="立即報名" color="yellow" dim hide-after="3000" trigger="manual"&gt;&lt;/page-arrow&gt;
+&lt;page-arrow id="pa2" target="c1" text="Part 2" nth="2" color="pink" highlight="circle" label="先看這裡" trigger="manual"&gt;&lt;/page-arrow&gt;
+&lt;page-arrow id="pa3" target="c5" color="key" dim dim-opacity="0.8" loop hide-after="5000" trigger="manual"&gt;&lt;/page-arrow&gt;</pre>
+
+  <div class="layout">
+    <div class="card" id="c1"><h3>口說三部分</h3>Part 1 暖身問答，Part 2 獨白兩分鐘，Part 3 延伸討論。準備 Part 2 時，先列出三個要點。</div>
+    <div class="card" id="c2"><h3>評分標準</h3>流暢度、詞彙、文法、發音四項各占四分之一。</div>
+    <div class="card" id="c3"><h3>課程報名</h3>每週二、五晚上開課，名額有限。<br><span class="cta">立即報名</span></div>
+  </div>
+  <div class="tall"><div class="card" id="c5" style="width: 100%;"><h3>頁面底部的區塊</h3>這個區塊一開始在畫面外，按按鈕後會先捲到這裡，再畫箭頭。</div></div>
+</div>
+
+<page-arrow id="pa1" target="c3" text="立即報名" color="yellow" dim hide-after="3000" trigger="manual"></page-arrow>
+<page-arrow id="pa2" target="c1" text="Part 2" nth="2" color="pink" highlight="circle" label="先看這裡" trigger="manual"></page-arrow>
+<page-arrow id="pa3" target="c5" color="key" dim dim-opacity="0.8" loop hide-after="5000" trigger="manual"></page-arrow>
+
+<script src="arrow-flow.js"><\/script>
+</body>
+</html>
+</script>
+
+<script type="text/plain" id="src-pointer">
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arrow-pointer 子元件</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0C0D0C; color: #C6C7BD; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 1.125rem; }
+  .page { max-width: 1400px; margin: 0 auto; padding: 32px 32px 60px 32px; }
+  .section { margin-bottom: 60px; }
+  .section-h2 { font-size: 1.5rem; font-weight: 700; color: #DBEDD8; margin-bottom: 8px; }
+  .section-desc { font-size: 1rem; color: #86877F; margin-bottom: 20px; line-height: 1.6; }
+  .section-desc code, .card code { color: #B484E8; font-family: 'Courier New', monospace; }
+  .card { background: #2D2D2D; border-radius: 6px; padding: 60px 36px 60px 36px; line-height: 2; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid .card { padding: 90px 28px 110px 28px; text-align: center; }
+  .cap.top { margin: 0 0 12px 0; }
+  .cap { display: block; font-size: 0.88rem; color: #86877F; margin-top: 12px; line-height: 1.5; }
+  .ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 20px 0 0 0; }
+  .btn { padding: 8px 20px; border: 2px solid #5DBAE8; border-radius: 3px; background: #0C0D0C; color: #5DBAE8; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: #5DBAE8; color: #0C0D0C; }
+  .btn.reset { border-color: #EF6661; color: #EF6661; }
+  .btn.reset:hover { background: #EF6661; color: #0C0D0C; }
+  pre { margin-top: 16px; padding: 16px 20px; background: #2D2D2D; border-radius: 3px; color: #DBEDD8; font-family: 'Courier New', monospace; font-size: 0.9rem; line-height: 1.6; white-space: pre-wrap; }
+  table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #3B3B3B; vertical-align: top; }
+  th { color: #E3D322; }
+  td code { color: #51DBCF; font-family: 'Courier New', monospace; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <section class="section">
+    <h2 class="section-h2">基本用法：指向第 2 個「目標文字」</h2>
+    <p class="section-desc"><code>target</code> 是容器的 id，<code>text</code> 是要找的文字，<code>nth</code> 指定第幾個（從 1 起算，負數從後面數）。箭頭會在 <code>duration</code> 毫秒內畫完，接著把那段文字畫上底線。</p>
+    <div class="card" id="div_id">
+      這段話出現兩次相同字串：前面這個目標文字不會被指到，箭頭指向的是後面這個目標文字。
+    </div>
+    <arrow-pointer target="div_id" text="目標文字" nth="2" color="key" size="12px" duration="1500"></arrow-pointer>
+    <div class="ctrl"><button class="btn" type="button" onclick="this.closest('.section').querySelector('arrow-pointer').play()">play() 重播</button></div>
+    <pre>&lt;arrow-pointer target="div_id" text="目標文字" nth="2" color="key" size="12px" duration="1500"&gt;&lt;/arrow-pointer&gt;</pre>
+  </section>
+
+  <section class="section">
+    <h2 class="section-h2">方向與圈選樣式：from、highlight、label</h2>
+    <p class="section-desc"><code>from</code> 決定箭頭從哪個方向指過來，<code>highlight</code> 決定文字的圈選方式，<code>label</code> 在箭尾加上說明文字。</p>
+    <div class="grid">
+      <div class="card" id="g1">關鍵字是 <b>paraphrase</b><span class="cap">from="top-left"、highlight="underline"</span></div>
+      <div class="card" id="g2">關鍵字是 <b>paraphrase</b><span class="cap">from="top"、highlight="box"</span></div>
+      <div class="card" id="g3">關鍵字是 <b>paraphrase</b><span class="cap">from="top-right"、highlight="circle"</span></div>
+      <div class="card"><span class="cap top">from="bottom-left"、label</span><span id="g5">關鍵字是 <b>paraphrase</b></span></div>
+      <div class="card"><span class="cap top">from="bottom"、curve="0"</span><span id="g6">關鍵字是 <b>paraphrase</b></span></div>
+      <div class="card"><span class="cap top">from="bottom-right"、line-style="dashed"</span><span id="g7">關鍵字是 <b>paraphrase</b></span></div>
+    </div>
+    <arrow-pointer target="g1" text="paraphrase" from="top-left" color="yellow"></arrow-pointer>
+    <arrow-pointer target="g2" text="paraphrase" from="top" color="pink" highlight="box"></arrow-pointer>
+    <arrow-pointer target="g3" text="paraphrase" from="top-right" color="green" highlight="circle" curve="-0.3"></arrow-pointer>
+    <arrow-pointer target="g5" text="paraphrase" from="bottom-left" color="playful" label="同義改寫" label-size="0.9rem"></arrow-pointer>
+    <arrow-pointer target="g6" text="paraphrase" from="bottom" color="violet" curve="0" length="50"></arrow-pointer>
+    <arrow-pointer target="g7" text="paraphrase" from="bottom-right" color="blue" line-style="dashed" thickness="2.5" size="15"></arrow-pointer>
+  </section>
+
+  <section class="section">
+    <h2 class="section-h2">寫在 flow-step 裡：步驟揭示時才畫</h2>
+    <p class="section-desc">把 <code>&lt;arrow-pointer&gt;</code> 放進 <code>&lt;flow-step&gt;</code>，不寫 <code>target</code> 就指向所在步驟的內容。點箭頭揭示第 2 步時才開始畫，<code>reset()</code> 後一起消失。<code>loop</code> 讓箭頭畫完後持續輕推。</p>
+    <arrow-flow id="pf" theme="key" arrow-glow>
+      <flow-step title="讀題">先圈出題目的關鍵字。</flow-step>
+      <flow-step title="定位">回到文章，找出和 <b>significant</b> 意思相同的字。
+        <arrow-pointer text="significant" color="energetic" from="top" highlight="box" loop duration="1200"></arrow-pointer>
+      </flow-step>
+      <flow-step title="作答">確認同義改寫後作答。
+        <arrow-pointer text="同義改寫" color="pink" from="bottom-left" highlight="circle" label="重點"></arrow-pointer>
+      </flow-step>
+    </arrow-flow>
+    <div class="ctrl">
+      <button class="btn" type="button" onclick="document.getElementById('pf').next()">next()</button>
+      <button class="btn reset" type="button" onclick="document.getElementById('pf').reset()">reset()</button>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-h2">觸發方式：trigger</h2>
+    <p class="section-desc">預設 <code>auto</code> 載入就畫；<code>hover</code> 滑過目標容器才畫；<code>click</code> 點目標容器切換；<code>manual</code> 只在呼叫 <code>show()</code> 或 <code>play()</code> 時畫。<code>delay</code> 延後開始，<code>hide-after</code> 畫完後幾毫秒自動收起。</p>
+    <div class="grid">
+      <div class="card" id="t1">滑過這張卡片，指向 <b>Part 2</b><span class="cap">trigger="hover"</span></div>
+      <div class="card" id="t2">點這張卡片，指向 <b>Part 3</b><span class="cap">trigger="click"</span></div>
+      <div class="card" id="t3">用按鈕控制，指向 <b>Part 1</b><span class="cap">trigger="manual"、hide-after="3000"</span></div>
+    </div>
+    <arrow-pointer target="t1" text="Part 2" trigger="hover" color="salmon" from="top" duration="600"></arrow-pointer>
+    <arrow-pointer target="t2" text="Part 3" trigger="click" color="indigo" from="top" highlight="circle" duration="800"></arrow-pointer>
+    <arrow-pointer id="mp" target="t3" text="Part 1" trigger="manual" color="urgent" from="top" highlight="box" delay="200" hide-after="3000"></arrow-pointer>
+    <div class="ctrl">
+      <button class="btn" type="button" onclick="document.getElementById('mp').play()">play()</button>
+      <button class="btn reset" type="button" onclick="document.getElementById('mp').hide()">hide()</button>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-h2">屬性速查</h2>
+    <table>
+      <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+      <tr><td><code>target</code></td><td>所在的父元素</td><td>要搜尋文字的容器 id。</td></tr>
+      <tr><td><code>text</code></td><td>無</td><td>要指向的文字；不寫就指向整個容器。</td></tr>
+      <tr><td><code>nth</code></td><td><code>1</code></td><td>第幾個符合的文字，負數從後面數，<code>-1</code> 是最後一個。</td></tr>
+      <tr><td><code>ignore-case</code></td><td>關閉</td><td>英文比對不分大小寫。</td></tr>
+      <tr><td><code>color</code></td><td><code>key</code></td><td>品牌色名稱或色碼。</td></tr>
+      <tr><td><code>size</code></td><td><code>12px</code></td><td>箭頭尖端大小。</td></tr>
+      <tr><td><code>thickness</code></td><td><code>3</code></td><td>箭身粗細（px）。</td></tr>
+      <tr><td><code>length</code></td><td><code>60</code></td><td>箭身長度（px）。</td></tr>
+      <tr><td><code>gap</code></td><td><code>6</code></td><td>箭頭尖端和文字之間的距離（px）。</td></tr>
+      <tr><td><code>from</code></td><td><code>auto</code></td><td><code>top</code>、<code>bottom</code>、<code>left</code>、<code>right</code>、<code>top-left</code>、<code>top-right</code>、<code>bottom-left</code>、<code>bottom-right</code>；<code>auto</code> 上方有空間時從左上方，否則從左下方。</td></tr>
+      <tr><td><code>curve</code></td><td><code>0.3</code></td><td>箭身彎曲程度，<code>0</code> 是直線，負數往另一側彎。</td></tr>
+      <tr><td><code>line-style</code></td><td><code>solid</code></td><td><code>solid</code> 或 <code>dashed</code>。</td></tr>
+      <tr><td><code>highlight</code></td><td><code>underline</code></td><td><code>underline</code>、<code>box</code>、<code>circle</code>、<code>none</code>。</td></tr>
+      <tr><td><code>highlight-color</code></td><td>同 <code>color</code></td><td>圈選線的顏色。</td></tr>
+      <tr><td><code>label</code></td><td>無</td><td>箭尾的說明文字。</td></tr>
+      <tr><td><code>label-size</code></td><td><code>1rem</code></td><td>說明文字字級。</td></tr>
+      <tr><td><code>duration</code></td><td><code>1500</code></td><td>畫完箭頭與圈選的時間（毫秒，也可寫 <code>1.5s</code>）。</td></tr>
+      <tr><td><code>delay</code></td><td><code>0</code></td><td>延後幾毫秒開始畫。</td></tr>
+      <tr><td><code>hide-after</code></td><td><code>0</code></td><td>畫完後幾毫秒自動收起，<code>0</code> 代表不收。</td></tr>
+      <tr><td><code>loop</code></td><td>關閉</td><td>畫完後箭頭持續往目標輕推。</td></tr>
+      <tr><td><code>trigger</code></td><td><code>auto</code></td><td><code>auto</code>、<code>view</code>（捲到畫面內才畫）、<code>hover</code>、<code>click</code>、<code>manual</code>。</td></tr>
+    </table>
+  </section>
+
+</div>
+<script src="arrow-flow.js"><\/script>
+</body>
+</html>
+</script>
 
 <script type="text/plain" id="src-api">
 <!DOCTYPE html>

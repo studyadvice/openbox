@@ -4,7 +4,7 @@
 
 | 檔案 | 標籤 | 用途 | 範例頁 |
 | --- | --- | --- | --- |
-| `arrow-flow.js` | `<arrow-flow>` `<flow-step>` `<flow-branch>` `<branch-option>` | 以箭頭逐步揭示的橫向流程，支援分支與合流。 | [`arrow-flow-demo-11-21-26.html`](arrow-flow-demo-11-21-26.html) |
+| `arrow-flow.js` | `<arrow-flow>` `<flow-step>` `<flow-branch>` `<branch-option>` `<arrow-pointer>` `<page-arrow>` | 以箭頭逐步揭示的橫向流程，支援分支與合流；另附用箭頭指向文字的小箭頭與整頁大箭頭。 | [`arrow-flow-demo-11-21-26.html`](arrow-flow-demo-11-21-26.html) |
 | `bp-stepper.js` | `<bp-stepper>` `<bp-step>` | 步驟流程圖，支援水平、垂直、換行版型與推進模式。 | [`bp-stepper-demo-11-23-26.html`](bp-stepper-demo-11-23-26.html) |
 | `chunk-demo.js` | `<chunk-demo>` `<cd-chunk>` `<cd-level>` | 意群替換示範，同一句子在不同程度的寫法間切換。 | [`chunk-demo-demo-11-12-26.html`](chunk-demo-demo-11-12-26.html) |
 | `numeric-list.js` | `<ui-list>` `<list-item>` `<list-item-ad>` | 大數字編號清單、網格排列與浮動按鈕列。 | [`numeric-list-demo-11-21-26.html`](numeric-list-demo-11-21-26.html) |
@@ -111,6 +111,8 @@ I've <c-key>managed to stick to</c-key> a routine, <c-playful>rain or shine</c-p
 | `<flow-step>` | `<arrow-flow>` 或 `<branch-option>` 內 | 一個步驟方塊，內容可寫任意 HTML。 |
 | `<flow-branch>` | `<arrow-flow>` 內 | 分支段落，內含兩個以上的 `<branch-option>`。 |
 | `<branch-option>` | `<flow-branch>` 內 | 一條分支路線，內含該路線的 `<flow-step>`。 |
+| `<arrow-pointer>` | 頁面任何地方，或 `<flow-step>` 內 | 用箭頭指向某段文字並圈選起來，詳見下方「`<arrow-pointer>` 子元件」。 |
+| `<page-arrow>` | 頁面任何地方 | 從畫面角落畫一支大箭頭到目標，可讓背景變暗，詳見下方「`<page-arrow>` 整頁大箭頭」。 |
 
 ### `<arrow-flow>` 屬性：流程行為
 
@@ -221,6 +223,78 @@ I've <c-key>managed to stick to</c-key> a routine, <c-playful>rain or shine</c-p
   <flow-step title="A">短內容</flow-step>
   <flow-step title="B" width="260">較長的內容會讓其他方塊一起等高。</flow-step>
 </arrow-flow>
+```
+
+### `<arrow-pointer>` 子元件
+
+用一支手繪感的箭頭指向頁面上的某段文字，並在文字上畫底線、方框或圓圈。箭頭與圈選會在 `duration` 內依序畫出。可以單獨放在頁面任何地方；寫在 `<flow-step>` 裡時，等該步驟被揭示才開始畫，步驟淡出或 `reset()` 時一起消失。箭頭畫在頁面最上層，不會被步驟方塊裁掉，也不會擋住點擊。
+
+| 屬性 | 值 | 預設 | 說明 |
+| --- | --- | --- | --- |
+| `target` | 元素 id | 所在的父元素 | 要搜尋文字的容器。 |
+| `text` | 文字 | 無 | 要指向的文字；不寫就指向整個容器。 |
+| `nth` | 整數 | `1` | 第幾個符合的文字，從 1 起算；負數從後面數，`-1` 是最後一個。 |
+| `ignore-case` | 布林 | 關閉 | 英文比對不分大小寫。 |
+| `color` | 品牌色名稱或色碼 | `key` | 箭頭顏色。 |
+| `size` | 長度（px） | `12px` | 箭頭尖端大小。 |
+| `thickness` | 數字（px） | `3` | 箭身粗細。 |
+| `length` | 數字（px） | `60` | 箭身長度。 |
+| `gap` | 數字（px） | `6` | 箭頭尖端和文字之間的距離。 |
+| `from` | `top`、`bottom`、`left`、`right`、`top-left`、`top-right`、`bottom-left`、`bottom-right`、`auto` | `auto` | 箭頭從哪個方向指過來；`auto` 上方有空間時從左上方，否則從左下方。 |
+| `curve` | 數字 | `0.3` | 箭身彎曲程度，`0` 是直線，負數往另一側彎。 |
+| `line-style` | `solid`、`dashed` | `solid` | 箭身為實線或虛線。 |
+| `highlight` | `underline`、`box`、`circle`、`none` | `underline` | 文字的圈選方式。 |
+| `highlight-color` | 品牌色名稱或色碼 | 同 `color` | 圈選線的顏色。 |
+| `label` | 文字 | 無 | 箭尾的說明文字。 |
+| `label-size` | 長度 | `1rem` | 說明文字字級。 |
+| `duration` | 毫秒，或 `1.5s` | `1500` | 畫完箭頭與圈選的時間。 |
+| `delay` | 毫秒 | `0` | 延後幾毫秒開始畫。 |
+| `hide-after` | 毫秒 | `0` | 畫完後幾毫秒自動收起，`0` 代表不收。 |
+| `loop` | 布林 | 關閉 | 畫完後箭頭持續往目標輕推。 |
+| `trigger` | `auto`、`view`、`hover`、`click`、`manual` | `auto` | `auto` 載入就畫；`view` 捲到畫面內才畫；`hover` 滑過目標容器時畫；`click` 點目標容器切換；`manual` 只在呼叫 `show()` 或 `play()` 時畫。 |
+
+元素上有 `play()`（重新畫一次）、`show()`、`hide()` 三個方法，可從按鈕或 `<link-when>` 的 `do` 呼叫。
+
+**指向第 2 個符合的文字**
+
+```html
+<div id="div_id">前面這個目標文字不會被指到，箭頭指向的是後面這個目標文字。</div>
+<arrow-pointer target="div_id" text="目標文字" nth="2" color="key" size="12px" duration="1500"></arrow-pointer>
+```
+
+**寫在步驟裡，揭示時才畫**
+
+```html
+<arrow-flow theme="key">
+  <flow-step title="讀題">先圈出題目的關鍵字。</flow-step>
+  <flow-step title="定位">找出和 <b>significant</b> 意思相同的字。
+    <arrow-pointer text="significant" color="energetic" from="top" highlight="box" loop></arrow-pointer>
+  </flow-step>
+</arrow-flow>
+```
+
+### `<page-arrow>` 整頁大箭頭
+
+從畫面四個角落中離目標最遠的那一個，畫一支橫跨畫面的大箭頭到目標，適合引導使用者注意頁面上的某個按鈕或區塊。箭頭固定在視窗上，捲動頁面時會跟著目標移動；目標不在畫面內時，會先捲過去再畫。按 Esc 可關閉。
+
+屬性沿用 `<arrow-pointer>`（`target`、`text`、`nth`、`color`、`highlight`、`label`、`duration`、`delay`、`hide-after`、`loop`、`trigger` 等），預設值改成較大的箭頭，另外多了以下屬性：
+
+| 屬性 | 值 | 預設 | 說明 |
+| --- | --- | --- | --- |
+| `from` | `top-left`、`top-right`、`bottom-left`、`bottom-right` | 自動 | 指定從哪個角落出發；不寫就取離目標最遠的角落。 |
+| `margin` | 數字（px） | `70` | 箭尾與視窗邊緣的距離。 |
+| `dim` | 布林 | 關閉 | 目標以外的背景變暗。 |
+| `dim-opacity` | `0` 到 `1` | `0.65` | 變暗的程度。 |
+| `dim-color` | 品牌色名稱或色碼 | `#000000` | 變暗的顏色。 |
+| `spot-padding` | 數字（px） | `10` | 目標周圍保持明亮的留白。 |
+| `close-on-dim` | `on`、`off` | `on` | 點變暗的背景時關閉箭頭。 |
+| `scroll` | `on`、`off` | `on` | 目標不在畫面內時，先捲過去再畫。 |
+
+預設值：`size="36"`、`thickness="8"`、`gap="12"`、`curve="0.15"`、`duration="1200"`、`highlight="box"`、`label-size="1.5rem"`。
+
+```html
+<button type="button" onclick="document.getElementById('go').play()">報名在哪裡？</button>
+<page-arrow id="go" target="signup" text="立即報名" color="yellow" dim hide-after="3000" trigger="manual"></page-arrow>
 ```
 
 ### 事件

@@ -69,6 +69,16 @@
  *  el.current         — 主流程已揭示的步驟數（從 1 起算，分支內的進度不計入）
  *  el.total           — 主流程步驟總數（不含分支內的步驟）
  *
+ * ─── <arrow-pointer> 子元件 ─────────────────────────────────────────────────────
+ *  <arrow-pointer target="div_id" text="目標文字" nth="2" color="key"
+ *                 size="12px" duration="1500" from="top-left" highlight="underline">
+ *  用箭頭指向 #div_id 裡第 2 個「目標文字」並畫上圈選；寫在 <flow-step> 裡時，
+ *  等該步驟揭示才畫。完整屬性見檔案後段的 arrow-pointer 區塊與 README。
+ *
+ * ─── <page-arrow> 整頁大箭頭 ──────────────────────────────────────────────────
+ *  <page-arrow target="sec_id" text="立即報名" color="yellow" dim hide-after="3000">
+ *  從離目標最遠的畫面角落畫一支大箭頭到目標，dim 讓目標以外的背景變暗。
+ *
  * ─── Events (bubble) ─────────────────────────────────────────────────────────
  *  step-change    → e.detail = { index, path, branchId }
  *  branch-select  → e.detail = { branchId, label }
@@ -1098,6 +1108,603 @@ arrow-flow { display: block; }
   if (!customElements.get('branch-option'))
     customElements.define('branch-option', class extends HTMLElement {});
 
+}());
+/* ══════════════════════════════════════════════════════════════════════════════
+ * <arrow-pointer> 子元件：用箭頭指向頁面上某段文字，並把那段文字圈起來
+ *
+ *  <arrow-pointer target="div_id" text="目標文字" nth="2" color="key"
+ *                 size="12px" duration="1500"></arrow-pointer>
+ *
+ *  可單獨放在頁面任何地方，也可以寫在 <flow-step> 裡：
+ *  寫在步驟裡時，等該步驟被揭示才開始畫，步驟被淡出或 reset() 時一起消失。
+ *  箭頭畫在頁面最上層，不會被步驟方塊的邊框裁掉，也不會擋住點擊。
+ * ══════════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  if (typeof window === 'undefined' || !window.customElements || customElements.get('arrow-pointer')) return;   // 同時定義 <arrow-pointer> 與 <page-arrow>
+
+  const NS  = 'http://www.w3.org/2000/svg';
+  const PAL = (window.ArrowFlow && window.ArrowFlow.PALETTE) || {};
+  const col = n => {
+    if (!n) return PAL.key || '#51DBCF';
+    const k = String(n).trim().toLowerCase();
+    return PAL[k] || PAL[n] || n;
+  };
+  const num = (v, d) => { const n = parseFloat(v); return isFinite(n) ? n : d; };
+  const dur = (v, d) => {
+    if (v === null || v === '') return d;
+    const n = parseFloat(v);
+    if (!isFinite(n)) return d;
+    return /^\s*[\d.]+\s*s\s*$/i.test(v) ? n * 1000 : n;   // "1.5s" 視為秒，其餘視為毫秒
+  };
+
+  const Q = 0.7071;
+  const DIRS = {
+    top: [0, -1], bottom: [0, 1], left: [-1, 0], right: [1, 0],
+    'top-left': [-Q, -Q], 'top-right': [Q, -Q], 'bottom-left': [-Q, Q], 'bottom-right': [Q, Q],
+  };
+
+  function injectCSS() {
+    if (document.getElementById('ap-css')) return;
+    const s = document.createElement('style');
+    s.id = 'ap-css';
+    s.textContent =
+      'arrow-pointer{display:none!important}' +
+      '.ap-svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;z-index:1000}' +
+      '.ap-svg.ap-page{position:fixed;width:100vw;height:100vh;z-index:2000}' +
+      'page-arrow{display:none!important}' +
+      '.ap-svg text{font-family:inherit;font-weight:700}';
+    (document.head || document.documentElement).appendChild(s);
+  }
+
+  /* ── 全頁共用：一個排程器帶動所有箭頭重新定位 ── */
+  const live = new Set();
+  let raf = 0, gen = 0, wired = false;
+  function schedule() {
+    if (raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; live.forEach(p => p._update()); });
+  }
+  const own = n => n && n.nodeType === 1 && n.classList && n.classList.contains('ap-svg');
+  function wire() {
+    if (wired) return;
+    wired = true;
+    addEventListener('resize', schedule);
+    addEventListener('scroll', schedule, true);
+    document.addEventListener('transitionend', schedule, true);
+    new MutationObserver(list => {
+      for (const m of list) {
+        const t = m.target;
+        if (t.nodeType === 1 && t.closest && t.closest('.ap-svg')) continue;
+        if (m.type === 'childList' &&
+            [...m.addedNodes, ...m.removedNodes].every(own)) continue;
+        gen++;
+        schedule();
+        return;
+      }
+    }).observe(document.documentElement, {
+      subtree: true, childList: true, characterData: true,
+      attributes: true, attributeFilter: ['class', 'style', 'hidden', 'id'],
+    });
+    if (window.ResizeObserver) new ResizeObserver(schedule).observe(document.documentElement);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  }
+
+  /* 同一行的多個矩形合併成一個（文字跨過 <b> 等標籤時，瀏覽器會回傳重疊的矩形） */
+  function mergeLines(rects) {
+    const out = [];
+    rects.filter(r => r.width > 0 && r.height > 0)
+      .sort((a, b) => a.top - b.top || a.left - b.left)
+      .forEach(r => {
+        const last = out[out.length - 1];
+        if (last && Math.abs(last.t - r.top) < 3 && Math.abs(last.b - r.bottom) < 6) {
+          last.l = Math.min(last.l, r.left); last.r = Math.max(last.r, r.right);
+          last.t = Math.min(last.t, r.top);  last.b = Math.max(last.b, r.bottom);
+        } else out.push({ l: r.left, r: r.right, t: r.top, b: r.bottom });
+      });
+    return out;
+  }
+
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(k => e.setAttribute(k, attrs[k]));
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  let seq = 0;
+
+  class ArrowPointerEl extends HTMLElement {
+    static get observedAttributes() {
+      return ['target', 'text', 'nth', 'color', 'size', 'duration', 'from', 'length', 'thickness',
+              'gap', 'curve', 'line-style', 'highlight', 'highlight-color', 'label', 'label-size',
+              'loop', 'ignore-case', 'trigger'];
+    }
+
+    connectedCallback() {
+      /* <flow-step> 裡的原始標記會被 arrow-flow 重新渲染，只有渲染後的那一份才需要畫 */
+      if (this.closest('flow-step, flow-branch, branch-option')) return;
+      injectCSS();
+      wire();
+      this._state = 'idle';            // idle | pending | shown
+      this._want  = this._trig() === 'auto' || this._trig() === 'view';
+      this._ready = false;
+      live.add(this);
+      const go = () => { this._ready = true; schedule(); };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true });
+      else requestAnimationFrame(go);
+    }
+
+    disconnectedCallback() {
+      live.delete(this);
+      this._teardown(false);
+      this._unbind();
+      this._state = 'idle';
+    }
+
+    attributeChangedCallback(name, oldV, newV) {
+      if (!live.has(this) || oldV === newV) return;
+      if (name === 'trigger') { this._unbind(); this._want = this._trig() === 'auto' || this._trig() === 'view'; }
+      this._rangeKey = null;
+      if (this._state !== 'idle') { this._teardown(false); this._state = 'idle'; }
+      schedule();
+    }
+
+    /* ── 公開方法（可搭配 link-when 的 do="play"、do="show"、do="hide"） ── */
+    show() { this._want = true; schedule(); }
+    hide() { this._want = false; schedule(); }
+    play() {
+      this._want = true;
+      if (this._state !== 'idle') { this._teardown(false); this._state = 'idle'; }
+      schedule();
+    }
+
+    /* ── 屬性讀取 ── */
+    _a(n, d) { const v = this.getAttribute(n); return v === null || v === '' ? d : v; }
+    _trig() { return (this._a('trigger', 'auto')).trim().toLowerCase(); }
+
+    _targetEl() {
+      const id = this._a('target', '');
+      if (id) return document.getElementById(id.replace(/^#/, ''));
+      return this.parentElement;
+    }
+
+    /* ── 找出第 nth 個符合的文字，回傳 Range（沒有 text 屬性時回傳 null，代表指向整個元素） ── */
+    _range(t) {
+      const text = this._a('text', '');
+      if (!text) return null;
+      const key = [gen, text, this._a('nth', '1'), this.hasAttribute('ignore-case')].join('|');
+      if (this._rangeKey === key && this._rangeEl === t && this._rangeVal &&
+          this._rangeVal.startContainer.isConnected) return this._rangeVal;
+
+      const nodes = [];
+      let all = '';
+      const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT, {
+        acceptNode: n => n.parentElement && n.parentElement.closest('arrow-pointer, script, style, .ap-svg')
+          ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+      });
+      while (w.nextNode()) { nodes.push({ n: w.currentNode, s: all.length }); all += w.currentNode.nodeValue; }
+
+      const ic  = this.hasAttribute('ignore-case');
+      const hay = ic ? all.toLowerCase() : all;
+      const ndl = ic ? text.toLowerCase() : text;
+      const hits = [];
+      for (let i = hay.indexOf(ndl); i >= 0; i = hay.indexOf(ndl, i + ndl.length)) hits.push(i);
+
+      let nth = parseInt(this._a('nth', '1'), 10) || 1;
+      const at = nth > 0 ? hits[nth - 1] : hits[hits.length + nth];
+      let r = null;
+      if (at !== undefined) {
+        const find = pos => {
+          for (let k = nodes.length - 1; k >= 0; k--) if (nodes[k].s <= pos) return { node: nodes[k].n, off: pos - nodes[k].s };
+          return null;
+        };
+        const a = find(at), b = find(at + ndl.length - 1);
+        if (a && b) {
+          r = document.createRange();
+          r.setStart(a.node, a.off);
+          r.setEnd(b.node, b.off + 1);
+        }
+      }
+      this._rangeKey = key; this._rangeEl = t; this._rangeVal = r;
+      return r;
+    }
+
+    _rects(t) {
+      if (this._a('text', '')) {
+        const r = this._range(t);
+        return r ? mergeLines([...r.getClientRects()]) : [];
+      }
+      return mergeLines([t.getBoundingClientRect()]);
+    }
+
+    /* ── 目前能不能畫：目標存在、看得見；在 arrow-flow 步驟裡時，該步驟要已揭示 ── */
+    _visible() {
+      if (this.hidden || this.classList.contains('bp-hidden') || this.classList.contains('d-none')) return false;
+      const t = this._targetEl();
+      if (!t || !t.isConnected || !t.getClientRects().length) return false;
+      for (const e of [this, t]) {
+        const bx = e.closest('.af-bx');
+        if (bx && (!bx.classList.contains('af-on') || bx.style.opacity === '0')) return false;
+      }
+      if (this._trig() === 'view' && this._state === 'idle') {
+        const b = t.getBoundingClientRect();
+        if (b.bottom < 0 || b.top > innerHeight) return false;
+      }
+      return true;
+    }
+
+    _bind() {
+      const trig = this._trig();
+      const t = (trig === 'hover' || trig === 'click') ? this._targetEl() : null;
+      if (t === this._bt) return;
+      this._unbind();
+      if (!t) return;
+      this._bt = t;
+      if (trig === 'hover') {
+        this._h1 = () => { this._want = true; schedule(); };
+        this._h2 = () => { this._want = false; schedule(); };
+        t.addEventListener('mouseenter', this._h1);
+        t.addEventListener('mouseleave', this._h2);
+      } else {
+        this._h1 = () => { this._want = !this._want; schedule(); };
+        t.addEventListener('click', this._h1);
+      }
+    }
+    _unbind() {
+      const t = this._bt;
+      if (t) {
+        if (this._h1) { t.removeEventListener('mouseenter', this._h1); t.removeEventListener('click', this._h1); }
+        if (this._h2) t.removeEventListener('mouseleave', this._h2);
+      }
+      this._bt = this._h1 = this._h2 = null;
+    }
+
+    _update() {
+      if (!this._ready) return;
+      this._bind();
+      const ok = this._want && this._visible();
+      if (!ok) {
+        if (this._state !== 'idle') { this._teardown(this._state === 'shown'); this._state = 'idle'; }
+        return;
+      }
+      if (this._state === 'idle') {
+        this._state = 'pending';
+        this._timer = setTimeout(() => {
+          this._timer = 0;
+          if (this._state === 'pending') this._build();
+        }, dur(this.getAttribute('delay'), 0));
+        return;
+      }
+      if (this._state === 'shown') this._layout();
+    }
+
+    /* ── 建立 SVG 並播放描繪動畫 ── */
+    /* ── 預設值與擴充點：<page-arrow> 會覆寫成整頁的大箭頭 ── */
+    _defs() { return { size: 12, thickness: 3, gap: 6, length: 60, curve: 0.3, duration: 1500, highlight: 'underline' }; }
+    _n(name) {
+      const d = this._defs()[name];
+      return name === 'duration' ? dur(this.getAttribute(name), d) : num(this._a(name, String(d)), d);
+    }
+    _svgCls() { return 'ap-svg'; }
+    _beforeParts() {}
+    _onShown() {}
+
+    /* ── 建立 SVG 並播放描繪動畫 ── */
+    _build() {
+      const c     = col(this._a('color', 'key'));
+      const hc    = this._a('highlight-color', '') ? col(this._a('highlight-color', '')) : c;
+      const thick = this._n('thickness');
+      const hl    = this._a('highlight', this._defs().highlight).toLowerCase();
+      const dashed = this._a('line-style', 'solid').toLowerCase() === 'dashed';
+
+      const svg = el('svg', { class: this._svgCls(), 'aria-hidden': 'true' });
+      document.body.appendChild(svg);
+      this._svg = svg;
+      this._beforeParts(svg);
+      const hlG = el('g', { fill: 'none', stroke: hc, 'stroke-width': String(Math.max(1.5, thick * 0.67)),
+                            'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+      const arG = el('g', {}, svg);
+      const shaft = el('path', { fill: 'none', stroke: c, 'stroke-width': String(thick),
+                                 'stroke-linecap': dashed ? 'butt' : 'round' }, arG);
+      if (dashed) shaft.setAttribute('stroke-dasharray', `${thick * 3} ${thick * 2}`);
+      const head = el('polygon', { fill: c, stroke: c, 'stroke-width': '1', 'stroke-linejoin': 'round' }, arG);
+      let label = null;
+      if (this._a('label', '')) {
+        label = el('text', { fill: c }, arG);
+        label.style.fontSize = this._a('label-size', this._defs().labelSize || '1rem');
+        label.textContent = this._a('label', '');
+      }
+
+      /* 虛線無法直接用 dashoffset 描繪，改用遮罩描繪 */
+      let maskPath = null;
+      if (dashed) {
+        const id = 'ap-mask-' + (++seq);
+        const defs = el('defs', {}, svg);
+        const mask = el('mask', { id, maskUnits: 'userSpaceOnUse', x: '-50000', y: '-50000', width: '100000', height: '100000' }, defs);
+        maskPath = el('path', { fill: 'none', stroke: '#FFFFFF', 'stroke-width': String(thick + 3), 'stroke-linecap': 'round' }, mask);
+        shaft.setAttribute('mask', `url(#${id})`);
+      }
+
+      this._parts = { hlG, arG, shaft, head, label, maskPath, hl };
+      this._state = 'shown';
+      if (!this._layout()) { this._teardown(false); this._state = 'idle'; return; }
+
+      /* 動畫：箭身 0~60%，箭頭 55~70%，圈選 65~100%，標籤一開始就淡入 */
+      const D = Math.max(1, this._n('duration'));
+      const anims = [];
+      const draw = (p, start, len) => {
+        const L = p.getTotalLength ? p.getTotalLength() : 0;
+        if (!L) return;
+        anims.push(p.animate(
+          [{ strokeDasharray: `${L} ${L}`, strokeDashoffset: L }, { strokeDasharray: `${L} ${L}`, strokeDashoffset: 0 }],
+          { duration: Math.max(1, len), delay: start, fill: 'both', easing: 'ease-in-out' }));
+      };
+      draw(maskPath || shaft, 0, D * 0.6);
+      anims.push(head.animate([{ opacity: 0 }, { opacity: 1 }], { duration: Math.max(1, D * 0.15), delay: D * 0.55, fill: 'both' }));
+      if (label) anims.push(label.animate([{ opacity: 0 }, { opacity: 1 }], { duration: Math.max(1, D * 0.3), fill: 'both' }));
+      [...hlG.children].forEach(p => draw(p, D * 0.65, D * 0.35));
+      this._onShown(D, anims);
+      this._anims = anims;
+
+      this._doneTimer = setTimeout(() => {
+        this._doneTimer = 0;
+        (this._anims || []).forEach(a => a.cancel());
+        this._anims = [];
+        if (this._parts.maskPath) { shaft.removeAttribute('mask'); }
+        if (this.hasAttribute('loop')) {
+          const [dx, dy] = this._dir || [0, -1];
+          const m = Math.max(6, this._n('size') * 0.3);
+          this._loopAnim = arG.animate(
+            [{ transform: 'translate(0px,0px)' }, { transform: `translate(${-dx * m}px,${-dy * m}px)` }, { transform: 'translate(0px,0px)' }],
+            { duration: 1200, iterations: Infinity, easing: 'ease-in-out' });
+        }
+        this.dispatchEvent(new CustomEvent('pointer-done', { bubbles: true }));
+        const ha = dur(this.getAttribute('hide-after'), 0);
+        if (ha > 0) this._hideTimer = setTimeout(() => { this._hideTimer = 0; this.hide(); }, ha);
+      }, D);
+    }
+
+    /* ── 量出目標文字每一行的位置（換算成 SVG 座標）；找不到時回傳 null ── */
+    _measure() {
+      const t = this._targetEl();
+      if (!t || !this._svg) return null;
+      const raw = this._rects(t);
+      if (!raw.length) return null;
+      const o = this._svg.getBoundingClientRect();
+      const lines = raw.map(r => ({ l: r.l - o.left, r: r.r - o.left, t: r.t - o.top, b: r.b - o.top }));
+      const U = lines.reduce((u, r) => ({ l: Math.min(u.l, r.l), r: Math.max(u.r, r.r), t: Math.min(u.t, r.t), b: Math.max(u.b, r.b) }),
+                             { l: Infinity, r: -Infinity, t: Infinity, b: -Infinity });
+      return { raw, lines, U, o };
+    }
+
+    /* ── 畫圈選，回傳圈選線向外多佔的寬高 ── */
+    _drawHL(lines, U) {
+      const { hlG, hl } = this._parts;
+      const ul = 3;
+      let pads = [0, 0], d = [];
+      if (hl === 'box') {
+        pads = [3, 2];
+        d = lines.map(r => `M${r.l - 3} ${r.t - 2}H${r.r + 3}V${r.b + 2}H${r.l - 3}Z`);
+      } else if (hl === 'circle') {
+        const cx = (U.l + U.r) / 2, cy = (U.t + U.b) / 2;
+        const rx = (U.r - U.l) / 2 * 1.2 + 8, ry = (U.b - U.t) / 2 * 1.2 + 8;   // 讓整段文字完整落在橢圓內
+        pads = [rx - (U.r - U.l) / 2, ry - (U.b - U.t) / 2];
+        d = [`M${cx - rx} ${cy}A${rx} ${ry} 0 1 0 ${cx + rx} ${cy}A${rx} ${ry} 0 1 0 ${cx - rx} ${cy}`];
+      } else if (hl === 'underline') {
+        d = lines.map(r => `M${r.l} ${r.b + ul}H${r.r}`);
+        pads = [0, ul + 3];
+      }
+      while (hlG.children.length > d.length) hlG.lastChild.remove();
+      d.forEach((s, i) => (hlG.children[i] || el('path', {}, hlG)).setAttribute('d', s));
+      return pads;
+    }
+
+    /* ── 畫箭身與箭頭：(tx,ty) 箭尾、(hx,hy) 尖端、(cx,cy) 彎曲控制點；lb 是標籤位置 ── */
+    _drawArrow(tx, ty, hx, hy, cx, cy, lb) {
+      const { shaft, head, label, maskPath } = this._parts;
+      const size = this._n('size');
+      let ux = hx - cx, uy = hy - cy;
+      const ln = Math.hypot(ux, uy) || 1;
+      ux /= ln; uy /= ln;
+      const nx = -uy, ny = ux;
+      const ex = hx - ux * size * 0.6, ey = hy - uy * size * 0.6;
+      const bx = hx - ux * size, by = hy - uy * size;
+      const wing = size * 0.6;
+      const pd = `M${tx} ${ty}Q${cx} ${cy} ${ex} ${ey}`;
+      shaft.setAttribute('d', pd);
+      if (maskPath) maskPath.setAttribute('d', pd);
+      head.setAttribute('points', `${hx},${hy} ${bx + nx * wing},${by + ny * wing} ${bx - nx * wing},${by - ny * wing}`);
+      if (label && lb) {
+        label.setAttribute('text-anchor', lb.anchor);
+        label.setAttribute('dominant-baseline', lb.base);
+        label.setAttribute('x', String(lb.x));
+        label.setAttribute('y', String(lb.y));
+      }
+    }
+
+    /* ── 依目前版面計算座標；目標找不到時回傳 false ── */
+    _layout() {
+      const m = this._measure();
+      if (!m) return false;
+      const { raw, lines, U } = m;
+      const hl = this._parts.hl;
+      const pads = this._drawHL(lines, U);
+
+      /* 方向：auto 時上方有空間就從左上方指過來，否則從左下方 */
+      let from = this._a('from', 'auto').toLowerCase();
+      const size = this._n('size'), gap = this._n('gap'), len = this._n('length'), curve = this._n('curve');
+      if (!DIRS[from]) {
+        const above = raw[0].t + scrollY;
+        from = above > len + gap + size + 30 ? 'top-left' : 'bottom-left';
+      }
+      const [dx, dy] = DIRS[from];
+      this._dir = [dx, dy];
+
+      /* 箭頭落點：上方或左方取第一行，下方或右方取最後一行；圈選時改用圈選外框 */
+      let R = (dy < 0 || (dy === 0 && dx < 0)) ? lines[0] : lines[lines.length - 1];
+      if (hl === 'circle') R = U;
+      const pb = hl === 'underline' ? (dy > 0 ? pads[1] : 0) : pads[1];
+      R = { l: R.l - pads[0], r: R.r + pads[0], t: R.t - (hl === 'underline' ? 0 : pads[1]), b: R.b + pb };
+      let ax, ay;
+      if (dy === 0) { ax = dx < 0 ? R.l : R.r; ay = (R.t + R.b) / 2; }
+      else {
+        ay = dy < 0 ? R.t : R.b;
+        const w = R.r - R.l;
+        ax = dx === 0 ? (R.l + R.r) / 2 : dx < 0 ? R.l + w * 0.3 : R.r - w * 0.3;
+      }
+      const hx = ax + dx * gap, hy = ay + dy * gap;
+      const tx = hx + dx * len, ty = hy + dy * len;
+      const cx = (hx + tx) / 2 - dy * curve * len, cy = (hy + ty) / 2 + dx * curve * len;
+      this._drawArrow(tx, ty, hx, hy, cx, cy, {
+        anchor: dx < 0 ? 'end' : dx > 0 ? 'start' : 'middle',
+        base: dy < 0 ? 'auto' : dy > 0 ? 'hanging' : 'central',
+        x: tx + dx * 6, y: ty + dy * 6,
+      });
+      return true;
+    }
+
+    _teardown(fade) {
+      clearTimeout(this._timer); clearTimeout(this._doneTimer); clearTimeout(this._hideTimer);
+      this._timer = this._doneTimer = this._hideTimer = 0;
+      (this._anims || []).forEach(a => a.cancel());
+      this._anims = [];
+      if (this._loopAnim) { this._loopAnim.cancel(); this._loopAnim = null; }
+      const svg = this._svg;
+      this._svg = null;
+      if (!svg) return;
+      if (fade && svg.animate) svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).onfinish = () => svg.remove();
+      else svg.remove();
+    }
+  }
+
+  customElements.define('arrow-pointer', ArrowPointerEl);
+
+  /* ══════════════════════════════════════════════════════════════════════════
+   * <page-arrow> 整頁大箭頭：從離目標最遠的畫面角落畫一支大箭頭到目標，
+   * 可讓目標以外的背景變暗。屬性沿用 <arrow-pointer>，另加 dim、dim-opacity、
+   * dim-color、spot-padding、margin、close-on-dim、scroll。
+   *
+   *  <page-arrow target="sec_id" text="報名" color="yellow" dim hide-after="3000"></page-arrow>
+   * ══════════════════════════════════════════════════════════════════════════ */
+  const CORNERS = { 'top-left': 'tl', 'top-right': 'tr', 'bottom-left': 'bl', 'bottom-right': 'br' };
+
+  class PageArrowEl extends ArrowPointerEl {
+    static get observedAttributes() {
+      return ArrowPointerEl.observedAttributes.concat(['dim', 'dim-opacity', 'dim-color', 'spot-padding', 'margin']);
+    }
+    _defs() { return { size: 36, thickness: 8, gap: 12, length: 0, curve: 0.15, duration: 1200, highlight: 'box', labelSize: '1.5rem' }; }
+    _svgCls() { return 'ap-svg ap-page'; }
+
+    /* 目標不在畫面內時，先捲過去再畫 */
+    _build() {
+      const t = this._targetEl();
+      if (t && !this._scrolled && this._a('scroll', 'on') !== 'off') {
+        const b = t.getBoundingClientRect();
+        if (b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth) {
+          this._scrolled = true;
+          t.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+          this._timer = setTimeout(() => { this._timer = 0; if (this._state === 'pending') this._build(); }, 650);
+          return;
+        }
+      }
+      this._scrolled = false;
+      super._build();
+    }
+
+    _beforeParts(svg) {
+      this._esc = e => { if (e.key === 'Escape') this.hide(); };
+      document.addEventListener('keydown', this._esc);
+      if (!this.hasAttribute('dim')) return;
+      const dim = el('path', {
+        fill: col(this._a('dim-color', '#000000')), 'fill-rule': 'evenodd',
+        'fill-opacity': String(num(this._a('dim-opacity', '0.65'), 0.65)),
+      }, svg);
+      if (this._a('close-on-dim', 'on') !== 'off') {
+        dim.style.pointerEvents = 'auto';
+        dim.style.cursor = 'pointer';
+        dim.addEventListener('click', () => this.hide());
+      }
+      this._dim = dim;
+    }
+
+    _onShown(D, anims) {
+      if (this._dim) anims.push(this._dim.animate([{ opacity: 0 }, { opacity: 1 }],
+        { duration: Math.max(1, Math.min(388, D * 0.3)), fill: 'both' }));
+    }
+
+    _layout() {
+      const m = this._measure();
+      if (!m) return false;
+      const { lines, U, o } = m;
+      const pads = this._drawHL(lines, U);
+      const P = { l: U.l - pads[0], r: U.r + pads[0], t: U.t - pads[1], b: U.b + pads[1] };
+
+      /* 畫面四角（SVG 固定在視窗上，座標扣掉 SVG 自己的位移） */
+      const W = document.documentElement.clientWidth || innerWidth;
+      const H = document.documentElement.clientHeight || innerHeight;
+      const mg = num(this._a('margin', '70'), 70);
+      const C = {
+        tl: [mg - o.left, mg - o.top], tr: [W - mg - o.left, mg - o.top],
+        bl: [mg - o.left, H - mg - o.top], br: [W - mg - o.left, H - mg - o.top],
+      };
+      const mx = (P.l + P.r) / 2, my = (P.t + P.b) / 2;
+
+      /* 起點：from 指定角落，否則取離目標最遠的角落；畫出來後就固定，捲動時不會跳來跳去 */
+      let key = CORNERS[this._a('from', '').toLowerCase()];
+      if (!key) {
+        if (!this._corner) {
+          let best = -1;
+          Object.keys(C).forEach(k => {
+            const dd = Math.hypot(C[k][0] - mx, C[k][1] - my);
+            if (dd > best) { best = dd; this._corner = k; }
+          });
+        }
+        key = this._corner;
+      }
+      const [tx, ty] = C[key];
+
+      /* 尖端：沿著「角落到目標中心」的直線，停在圈選外框外面 gap 的距離 */
+      let vx = mx - tx, vy = my - ty;
+      const dist = Math.hypot(vx, vy) || 1;
+      vx /= dist; vy /= dist;
+      const hw = (P.r - P.l) / 2, hh = (P.b - P.t) / 2;
+      const s = Math.min(vx ? hw / Math.abs(vx) : Infinity, vy ? hh / Math.abs(vy) : Infinity);
+      const gap = this._n('gap');
+      const hx = mx - vx * (s + gap), hy = my - vy * (s + gap);
+      const L = Math.hypot(hx - tx, hy - ty);
+      const curve = this._n('curve');
+      const cx = (hx + tx) / 2 - vy * curve * L, cy = (hy + ty) / 2 + vx * curve * L;
+      this._dir = [-vx, -vy];
+
+      const left = key[1] === 'l', top = key[0] === 't';
+      this._drawArrow(tx, ty, hx, hy, cx, cy, {
+        anchor: left ? 'start' : 'end', base: top ? 'auto' : 'hanging',
+        x: tx, y: ty + (top ? -12 : 12),
+      });
+
+      /* 變暗的背景：整個視窗挖掉目標周圍的圓角方框 */
+      if (this._dim) {
+        const sp = num(this._a('spot-padding', '10'), 10);
+        const x = P.l - sp, y = P.t - sp, w = P.r - P.l + sp * 2, h = P.b - P.t + sp * 2;
+        const r = Math.min(10, w / 2, h / 2);
+        const ox = -o.left, oy = -o.top;
+        this._dim.setAttribute('d',
+          `M${ox} ${oy}H${ox + W}V${oy + H}H${ox}Z` +
+          `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}` +
+          `H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`);
+      }
+      return true;
+    }
+
+    _teardown(fade) {
+      super._teardown(fade);
+      if (this._esc) { document.removeEventListener('keydown', this._esc); this._esc = null; }
+      this._dim = null;
+      this._corner = null;
+    }
+  }
+
+  customElements.define('page-arrow', PageArrowEl);
 }());
 /* ── 色名標籤 <c-blue>、<c-key> 等：所有元件共用同一份，頁面上只注入一次 ── */
 (function () {

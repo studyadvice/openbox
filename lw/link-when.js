@@ -83,6 +83,8 @@
     'ui-detail-ladder': 'ladder-end',
     'bp-stepper': 'bps:complete',
     'arrow-flow': 'flow-complete',
+    'arrow-pointer': 'pointer-done',
+    'page-arrow': 'pointer-done',
     'slider-show': 'finished',
     'ui-layer-diff': 'layerend',
     'dino-deck': 'dino:done',
