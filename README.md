@@ -252,8 +252,11 @@ I've <c-key>managed to stick to</c-key> a routine, <c-playful>rain or shine</c-p
 | `hide-after` | 毫秒 | `0` | 畫完後幾毫秒自動收起，`0` 代表不收。 |
 | `loop` | 布林 | 關閉 | 畫完後箭頭持續往目標輕推。 |
 | `trigger` | `auto`、`view`、`hover`、`click`、`manual` | `auto` | `auto` 載入就畫；`view` 捲到畫面內才畫；`hover` 滑過目標容器時畫；`click` 點目標容器切換；`manual` 只在呼叫 `show()` 或 `play()` 時畫。 |
+| `trigger-by` | id 或選擇器，逗號分隔 | 無 | 改由這些元素觸發。`hover` 時滑過它們才畫；其他觸發方式下，每按一次重畫一次，所以 `auto` 也能加一顆重播按鈕。只寫 `trigger-by` 沒寫 `trigger` 時，視為 `trigger="click"`。 |
+| `reveal-targets` | id 或選擇器，逗號分隔 | 無 | 箭頭畫完時顯示這些元素；重播時先藏回去。 |
+| `remove-targets` | id 或選擇器，逗號分隔 | 無 | 箭頭畫完時從網頁移除這些元素；重播時放回原位。 |
 
-元素上有 `play()`（重新畫一次）、`show()`、`hide()` 三個方法，可從按鈕或 `<link-when>` 的 `do` 呼叫。
+用按鈕開始畫，寫 `trigger="click" trigger-by="按鈕 id"` 就好，不必寫 JavaScript。箭頭畫完後要顯示或移除其他元素，用 `reveal-targets`、`remove-targets`，不必再另寫一個 `<link-when>`。元素上也有 `play()`（重新畫一次）、`show()`、`hide()` 三個方法，可從 `<link-when>` 的 `do` 呼叫。
 
 **指向第 2 個符合的文字**
 
@@ -277,7 +280,7 @@ I've <c-key>managed to stick to</c-key> a routine, <c-playful>rain or shine</c-p
 
 從畫面四個角落中離目標最遠的那一個，畫一支橫跨畫面的大箭頭到目標，適合引導使用者注意頁面上的某個按鈕或區塊。箭頭固定在視窗上，捲動頁面時會跟著目標移動；目標不在畫面內時，會先捲過去再畫。按 Esc 可關閉。
 
-屬性沿用 `<arrow-pointer>`（`target`、`text`、`nth`、`color`、`highlight`、`label`、`duration`、`delay`、`hide-after`、`loop`、`trigger` 等），預設值改成較大的箭頭，另外多了以下屬性：
+屬性沿用 `<arrow-pointer>`（`target`、`text`、`nth`、`color`、`highlight`、`label`、`duration`、`delay`、`hide-after`、`loop`、`trigger`、`trigger-by`、`reveal-targets`、`remove-targets` 等），預設值改成較大的箭頭，另外多了以下屬性：
 
 | 屬性 | 值 | 預設 | 說明 |
 | --- | --- | --- | --- |
@@ -293,9 +296,13 @@ I've <c-key>managed to stick to</c-key> a routine, <c-playful>rain or shine</c-p
 預設值：`size="36"`、`thickness="8"`、`gap="12"`、`curve="0.15"`、`duration="1200"`、`highlight="box"`、`label-size="1.5rem"`。
 
 ```html
-<button type="button" onclick="document.getElementById('go').play()">報名在哪裡？</button>
-<page-arrow id="go" target="signup" text="立即報名" color="yellow" dim hide-after="3000" trigger="manual"></page-arrow>
+<button type="button" id="where">報名在哪裡？</button>
+<div id="seat-note" class="bp-hidden">本梯次剩 12 個名額。</div>
+<page-arrow target="signup" text="立即報名" color="yellow" dim hide-after="3000"
+            trigger="click" trigger-by="where" reveal-targets="seat-note" remove-targets="where"></page-arrow>
 ```
+
+按下按鈕後，大箭頭從最遠的角落指向「立即報名」並讓背景變暗；畫完時顯示 `#seat-note`、移除按鈕本身，3 秒後箭頭消失。
 
 ### 事件
 

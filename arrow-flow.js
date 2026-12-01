@@ -1213,11 +1213,45 @@ arrow-flow { display: block; }
 
   let seq = 0;
 
+  /* ── 顯示與隱藏（UIWorld 元件共用同一段，各檔內容相同，修改時請一起改）──
+     頁面上的區塊可用四種寫法隱藏：class="bp-hidden"、class="d-none"、hidden 屬性、style="display: none;"。
+     uivShow：四種全部清掉；仍被其他樣式隱藏時，才補 display:block。
+     uivSave、uivRestore：記下與還原顯示狀態，重播時使用。 */
+  function uivShow(el) {
+    if (!el || !el.style) return;
+    if (el.classList) { el.classList.remove('bp-hidden'); el.classList.remove('d-none'); }
+    if (el.hasAttribute && el.hasAttribute('hidden')) el.removeAttribute('hidden');
+    if (el.style.display === 'none') el.style.removeProperty('display');
+    if (el.isConnected && getComputedStyle(el).display === 'none') el.style.display = 'block';
+  }
+  function uivSave(el) {
+    return {
+      hidden: el.hasAttribute('hidden'), display: el.style.display,
+      bp: el.classList.contains('bp-hidden'), dn: el.classList.contains('d-none')
+    };
+  }
+  function uivRestore(el, s) {
+    if (!el || !s) return;
+    if (s.hidden) el.setAttribute('hidden', ''); else el.removeAttribute('hidden');
+    el.style.display = s.display;
+    el.classList.toggle('bp-hidden', s.bp);
+    el.classList.toggle('d-none', s.dn);
+  }
+
+  /* 逗號分隔的清單：只寫 id 可以省略 #，也可以寫選擇器 */
+  function pick(list, who) {
+    return String(list || '').split(',').map(x => x.trim()).filter(Boolean).flatMap(x => {
+      const sel = /^[#.\[]/.test(x) || /[\s>:~+]/.test(x) ? x : '#' + x;
+      try { return [...document.querySelectorAll(sel)]; }
+      catch (e) { if (who) console.warn(`[${who}] 無效的選擇器「${x}」`); return []; }
+    });
+  }
+
   class ArrowPointerEl extends HTMLElement {
     static get observedAttributes() {
       return ['target', 'text', 'nth', 'color', 'size', 'duration', 'from', 'length', 'thickness',
               'gap', 'curve', 'line-style', 'highlight', 'highlight-color', 'label', 'label-size',
-              'loop', 'ignore-case', 'trigger'];
+              'loop', 'ignore-case', 'trigger', 'trigger-by'];
     }
 
     connectedCallback() {
@@ -1254,13 +1288,15 @@ arrow-flow { display: block; }
     hide() { this._want = false; schedule(); }
     play() {
       this._want = true;
+      this._undoTargets();
       if (this._state !== 'idle') { this._teardown(false); this._state = 'idle'; }
       schedule();
     }
 
     /* ── 屬性讀取 ── */
     _a(n, d) { const v = this.getAttribute(n); return v === null || v === '' ? d : v; }
-    _trig() { return (this._a('trigger', 'auto')).trim().toLowerCase(); }
+    /* 只寫 trigger-by、沒寫 trigger 時，視為 trigger="click" */
+    _trig() { return (this._a('trigger', this._a('trigger-by', '') ? 'click' : 'auto')).trim().toLowerCase(); }
 
     _targetEl() {
       const id = this._a('target', '');
@@ -1333,30 +1369,63 @@ arrow-flow { display: block; }
       return true;
     }
 
+    /* 觸發元素：有 trigger-by 用它，否則 hover、click 綁在目標容器上 */
     _bind() {
       const trig = this._trig();
-      const t = (trig === 'hover' || trig === 'click') ? this._targetEl() : null;
-      if (t === this._bt) return;
+      const by = this._a('trigger-by', '');
+      let els = [];
+      if (by) els = pick(by, this.localName);   // auto、view、manual 也能用按鈕重播
+      else if (trig === 'hover' || trig === 'click') { const t = this._targetEl(); if (t) els = [t]; }
+      const old = this._bt || [];
+      if (els.length === old.length && els.every((e, i) => e === old[i])) return;
       this._unbind();
-      if (!t) return;
-      this._bt = t;
+      if (!els.length) return;
+      this._bt = els;
       if (trig === 'hover') {
         this._h1 = () => { this._want = true; schedule(); };
         this._h2 = () => { this._want = false; schedule(); };
-        t.addEventListener('mouseenter', this._h1);
-        t.addEventListener('mouseleave', this._h2);
+        els.forEach(e => { e.addEventListener('mouseenter', this._h1); e.addEventListener('mouseleave', this._h2); });
       } else {
-        this._h1 = () => { this._want = !this._want; schedule(); };
-        t.addEventListener('click', this._h1);
+        /* trigger-by 的按鈕：每按一次重畫一次；點目標容器：顯示與收起切換 */
+        this._h1 = by ? () => this.play() : () => { this._want = !this._want; schedule(); };
+        els.forEach(e => e.addEventListener('click', this._h1));
       }
     }
     _unbind() {
-      const t = this._bt;
-      if (t) {
+      (this._bt || []).forEach(t => {
         if (this._h1) { t.removeEventListener('mouseenter', this._h1); t.removeEventListener('click', this._h1); }
         if (this._h2) t.removeEventListener('mouseleave', this._h2);
-      }
-      this._bt = this._h1 = this._h2 = null;
+      });
+      this._bt = null; this._h1 = this._h2 = null;
+    }
+
+    /* ── reveal-targets、remove-targets：箭頭畫完時執行一次，play() 重播時先還原 ── */
+    _runTargets() {
+      if (this._ran) return;
+      this._ran = true;
+      const shown = [], removed = [];
+      pick(this._a('reveal-targets', ''), this.localName).forEach(el => {
+        shown.push({ el, vis: uivSave(el) });
+        uivShow(el);
+        if (el.animate) el.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }],
+                                   { duration: 520, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
+      });
+      pick(this._a('remove-targets', ''), this.localName).forEach(el => {
+        if (!el.parentNode) return;
+        removed.push({ el, parent: el.parentNode, next: el.nextSibling });
+        el.remove();
+      });
+      this._tg = { shown, removed };
+    }
+    _undoTargets() {
+      const d = this._tg;
+      this._ran = false;
+      this._tg = null;
+      if (!d) return;
+      d.shown.forEach(x => uivRestore(x.el, x.vis));
+      d.removed.slice().reverse().forEach(x => {
+        if (!x.el.parentNode) x.parent.insertBefore(x.el, x.next && x.next.parentNode === x.parent ? x.next : null);
+      });
     }
 
     _update() {
@@ -1458,6 +1527,7 @@ arrow-flow { display: block; }
             [{ transform: 'translate(0px,0px)' }, { transform: `translate(${-dx * m}px,${-dy * m}px)` }, { transform: 'translate(0px,0px)' }],
             { duration: 1200, iterations: Infinity, easing: 'ease-in-out' });
         }
+        this._runTargets();
         this.dispatchEvent(new CustomEvent('pointer-done', { bubbles: true }));
         const ha = dur(this.getAttribute('hide-after'), 0);
         if (ha > 0) this._hideTimer = setTimeout(() => { this._hideTimer = 0; this.hide(); }, ha);

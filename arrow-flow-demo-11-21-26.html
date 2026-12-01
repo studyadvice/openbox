@@ -76,33 +76,44 @@
   .card h3 { color: #E3D322; font-size: 1.125rem; margin-bottom: 10px; }
   .tall { height: 900px; display: flex; align-items: flex-end; }
   .cta { display: inline-block; margin-top: 12px; padding: 10px 28px; background: #71CD76; color: #0C0D0C; border-radius: 3px; font-weight: 700; }
+  .hint { margin-top: 12px; color: #86877F; font-size: 0.95rem; }
+  .note { margin-top: 12px; padding: 8px 12px; border-left: 3px solid #E3D322; color: #E3D322; font-size: 0.95rem; }
+  .bp-hidden { display: none !important; }
   pre { margin: 0 0 28px 0; padding: 16px 20px; background: #2D2D2D; border-radius: 3px; color: #DBEDD8; font-family: 'Courier New', monospace; font-size: 0.9rem; line-height: 1.6; white-space: pre-wrap; }
 </style>
 </head>
 <body>
 <div class="page">
   <h2 class="section-h2">page-arrow：從最遠的角落畫一支大箭頭到目標</h2>
-  <p class="section-desc">箭頭從畫面四個角落中離目標最遠的那一個出發，<code>dim</code> 讓目標以外的背景變暗，<code>hide-after</code> 設定畫完後多久自動消失。變暗時點背景或按 Esc 也會關閉。目標不在畫面內時會先捲過去再畫。</p>
+  <p class="section-desc">箭頭從畫面四個角落中離目標最遠的那一個出發，<code>dim</code> 讓目標以外的背景變暗，<code>hide-after</code> 設定畫完後多久自動消失。變暗時點背景或按 Esc 也會關閉。目標不在畫面內時會先捲過去再畫。<code>trigger="click"</code> 搭配 <code>trigger-by</code> 指定按哪個按鈕開始畫，不必寫任何 JavaScript；<code>reveal-targets</code>、<code>remove-targets</code> 在箭頭畫完時顯示或移除指定元素，再按一次會先還原再重畫。</p>
   <div class="ctrl">
-    <button class="btn" type="button" onclick="document.getElementById('pa1').play()">指向「立即報名」（變暗，3 秒後消失）</button>
-    <button class="btn" type="button" onclick="document.getElementById('pa2').play()">指向第 2 個「Part 2」（不變暗）</button>
-    <button class="btn" type="button" onclick="document.getElementById('pa3').play()">指向頁面底部（先捲動）</button>
+    <button class="btn" type="button" id="btn-pa1">指向「立即報名」（變暗，3 秒後消失）</button>
+    <button class="btn" type="button" id="btn-pa2">指向第 2 個「Part 2」（不變暗）</button>
+    <button class="btn" type="button" id="btn-pa3">指向頁面底部（先捲動）</button>
   </div>
-<pre>&lt;page-arrow id="pa1" target="c3" text="立即報名" color="yellow" dim hide-after="3000" trigger="manual"&gt;&lt;/page-arrow&gt;
-&lt;page-arrow id="pa2" target="c1" text="Part 2" nth="2" color="pink" highlight="circle" label="先看這裡" trigger="manual"&gt;&lt;/page-arrow&gt;
-&lt;page-arrow id="pa3" target="c5" color="key" dim dim-opacity="0.8" loop hide-after="5000" trigger="manual"&gt;&lt;/page-arrow&gt;</pre>
+<pre>&lt;page-arrow target="c3" text="立即報名" color="yellow" dim hide-after="3000"
+            trigger="click" trigger-by="btn-pa1" reveal-targets="seat-note" remove-targets="seat-hint"&gt;&lt;/page-arrow&gt;
+&lt;page-arrow target="c1" text="Part 2" nth="2" color="pink" highlight="circle" label="先看這裡"
+            trigger="click" trigger-by="btn-pa2"&gt;&lt;/page-arrow&gt;
+&lt;page-arrow target="c5" color="key" dim dim-opacity="0.8" loop hide-after="5000"
+            trigger="click" trigger-by="btn-pa3"&gt;&lt;/page-arrow&gt;</pre>
 
   <div class="layout">
     <div class="card" id="c1"><h3>口說三部分</h3>Part 1 暖身問答，Part 2 獨白兩分鐘，Part 3 延伸討論。準備 Part 2 時，先列出三個要點。</div>
     <div class="card" id="c2"><h3>評分標準</h3>流暢度、詞彙、文法、發音四項各占四分之一。</div>
-    <div class="card" id="c3"><h3>課程報名</h3>每週二、五晚上開課，名額有限。<br><span class="cta">立即報名</span></div>
+    <div class="card" id="c3"><h3>課程報名</h3>每週二、五晚上開課，名額有限。<br><span class="cta">立即報名</span>
+      <div class="hint" id="seat-hint">按上方第一個按鈕，看看報名按鈕在哪裡。</div>
+      <div class="note bp-hidden" id="seat-note">箭頭畫完後才出現這段：本梯次剩 12 個名額。</div></div>
   </div>
   <div class="tall"><div class="card" id="c5" style="width: 100%;"><h3>頁面底部的區塊</h3>這個區塊一開始在畫面外，按按鈕後會先捲到這裡，再畫箭頭。</div></div>
 </div>
 
-<page-arrow id="pa1" target="c3" text="立即報名" color="yellow" dim hide-after="3000" trigger="manual"></page-arrow>
-<page-arrow id="pa2" target="c1" text="Part 2" nth="2" color="pink" highlight="circle" label="先看這裡" trigger="manual"></page-arrow>
-<page-arrow id="pa3" target="c5" color="key" dim dim-opacity="0.8" loop hide-after="5000" trigger="manual"></page-arrow>
+<page-arrow target="c3" text="立即報名" color="yellow" dim hide-after="3000"
+            trigger="click" trigger-by="btn-pa1" reveal-targets="seat-note" remove-targets="seat-hint"></page-arrow>
+<page-arrow target="c1" text="Part 2" nth="2" color="pink" highlight="circle" label="先看這裡"
+            trigger="click" trigger-by="btn-pa2"></page-arrow>
+<page-arrow target="c5" color="key" dim dim-opacity="0.8" loop hide-after="5000"
+            trigger="click" trigger-by="btn-pa3"></page-arrow>
 
 <script src="arrow-flow.js"><\/script>
 </body>
@@ -150,8 +161,8 @@
     <div class="card" id="div_id">
       這段話出現兩次相同字串：前面這個目標文字不會被指到，箭頭指向的是後面這個目標文字。
     </div>
-    <arrow-pointer target="div_id" text="目標文字" nth="2" color="key" size="12px" duration="1500"></arrow-pointer>
-    <div class="ctrl"><button class="btn" type="button" onclick="this.closest('.section').querySelector('arrow-pointer').play()">play() 重播</button></div>
+    <arrow-pointer target="div_id" text="目標文字" nth="2" color="key" size="12px" duration="1500" trigger="auto" trigger-by="btn-replay"></arrow-pointer>
+    <div class="ctrl"><button class="btn" type="button" id="btn-replay">重播</button></div>
     <pre>&lt;arrow-pointer target="div_id" text="目標文字" nth="2" color="key" size="12px" duration="1500"&gt;&lt;/arrow-pointer&gt;</pre>
   </section>
 
@@ -194,18 +205,17 @@
 
   <section class="section">
     <h2 class="section-h2">觸發方式：trigger</h2>
-    <p class="section-desc">預設 <code>auto</code> 載入就畫；<code>hover</code> 滑過目標容器才畫；<code>click</code> 點目標容器切換；<code>manual</code> 只在呼叫 <code>show()</code> 或 <code>play()</code> 時畫。<code>delay</code> 延後開始，<code>hide-after</code> 畫完後幾毫秒自動收起。</p>
+    <p class="section-desc">預設 <code>auto</code> 載入就畫；<code>hover</code> 滑過目標容器才畫；<code>click</code> 點目標容器切換，搭配 <code>trigger-by</code> 改成按指定的按鈕重畫；<code>manual</code> 只在呼叫 <code>show()</code> 或 <code>play()</code> 時畫。<code>delay</code> 延後開始，<code>hide-after</code> 畫完後幾毫秒自動收起。</p>
     <div class="grid">
       <div class="card" id="t1">滑過這張卡片，指向 <b>Part 2</b><span class="cap">trigger="hover"</span></div>
       <div class="card" id="t2">點這張卡片，指向 <b>Part 3</b><span class="cap">trigger="click"</span></div>
-      <div class="card" id="t3">用按鈕控制，指向 <b>Part 1</b><span class="cap">trigger="manual"、hide-after="3000"</span></div>
+      <div class="card" id="t3">按下方按鈕，指向 <b>Part 1</b><span class="cap">trigger="click"、trigger-by="btn-mp"、hide-after="3000"</span></div>
     </div>
     <arrow-pointer target="t1" text="Part 2" trigger="hover" color="salmon" from="top" duration="600"></arrow-pointer>
     <arrow-pointer target="t2" text="Part 3" trigger="click" color="indigo" from="top" highlight="circle" duration="800"></arrow-pointer>
-    <arrow-pointer id="mp" target="t3" text="Part 1" trigger="manual" color="urgent" from="top" highlight="box" delay="200" hide-after="3000"></arrow-pointer>
+    <arrow-pointer target="t3" text="Part 1" trigger="click" trigger-by="btn-mp" color="urgent" from="top" highlight="box" delay="200" hide-after="3000"></arrow-pointer>
     <div class="ctrl">
-      <button class="btn" type="button" onclick="document.getElementById('mp').play()">play()</button>
-      <button class="btn reset" type="button" onclick="document.getElementById('mp').hide()">hide()</button>
+      <button class="btn" type="button" id="btn-mp">指向 Part 1</button>
     </div>
   </section>
 
@@ -233,6 +243,9 @@
       <tr><td><code>delay</code></td><td><code>0</code></td><td>延後幾毫秒開始畫。</td></tr>
       <tr><td><code>hide-after</code></td><td><code>0</code></td><td>畫完後幾毫秒自動收起，<code>0</code> 代表不收。</td></tr>
       <tr><td><code>loop</code></td><td>關閉</td><td>畫完後箭頭持續往目標輕推。</td></tr>
+      <tr><td><code>trigger-by</code></td><td>無</td><td>改由這些元素觸發（id 或選擇器，逗號分隔）。<code>hover</code> 時滑過它們才畫；其他觸發方式下每按一次重畫一次，所以 <code>auto</code> 也能加一顆重播按鈕。只寫 <code>trigger-by</code> 視為 <code>trigger="click"</code>。</td></tr>
+      <tr><td><code>reveal-targets</code></td><td>無</td><td>箭頭畫完時顯示這些元素，重播時再藏起來。</td></tr>
+      <tr><td><code>remove-targets</code></td><td>無</td><td>箭頭畫完時從網頁移除這些元素，重播時放回原位。</td></tr>
       <tr><td><code>trigger</code></td><td><code>auto</code></td><td><code>auto</code>、<code>view</code>（捲到畫面內才畫）、<code>hover</code>、<code>click</code>、<code>manual</code>。</td></tr>
     </table>
   </section>
