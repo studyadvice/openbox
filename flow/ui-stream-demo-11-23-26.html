@@ -13,15 +13,15 @@
   h1 code{color:#51DBCF;font-size:1.2rem;}
   .sub{color:#86877F;font-size:0.95rem;margin:0 0 20px 0;}
   .toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 36px 0;}
-  .toc a{border:1px solid #3B2A20;border-radius:999px;padding:4px 14px;color:#DBEDD8;text-decoration:none;font-size:0.9rem;}
+  .toc a{border:1px solid #2D2D2D;border-radius:999px;padding:4px 14px;color:#DBEDD8;text-decoration:none;font-size:0.9rem;}
   .toc a:hover{border-color:#51DBCF;color:#51DBCF;}
-  h2.part{font-size:1.45rem;font-weight:800;color:#E3D322;margin:56px 0 24px 0;padding:0 0 10px 0;border-bottom:2px solid #3B2A20;}
+  h2.part{font-size:1.45rem;font-weight:800;color:#E3D322;margin:56px 0 24px 0;padding:0 0 10px 0;border-bottom:2px solid #2D2D2D;}
   section{margin:0 0 56px 0;}
   .sec-title{display:flex;align-items:baseline;gap:12px;margin:0 0 14px 0;}
   .sec-title h2{font-size:1.25rem;font-weight:700;color:#B484E8;margin:0;flex:0 0 auto;}
   .sec-title p{margin:0 0 0 auto;font-size:0.85rem;color:#86877F;}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
-  pre{background:#161716;border:1px solid #3B2A20;border-radius:8px;padding:14px 18px;color:#C6C7BD;font-size:0.78rem;margin:0;white-space:pre-wrap;}
+  pre{background:#161716;border:1px solid #2D2D2D;border-radius:8px;padding:14px 18px;color:#C6C7BD;font-size:0.78rem;margin:0;white-space:pre-wrap;}
   pre code{color:inherit;font-size:inherit;}
   .cap{font-size:0.8rem;color:#86877F;margin:0 0 6px 0;}
   .btns{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px 0;}
@@ -29,7 +29,7 @@
   .log{margin:12px 0 0 0;font-size:0.9rem;}
   table.attr{width:100%;border-collapse:collapse;font-size:0.88rem;margin:0 0 28px 0;}
   table.attr th{text-align:left;color:#0C0D0C;background:#C6C7BD;padding:6px 12px;font-weight:700;}
-  table.attr td{padding:7px 12px;border-bottom:1px solid #3B2A20;vertical-align:top;color:#DBEDD8;}
+  table.attr td{padding:7px 12px;border-bottom:1px solid #2D2D2D;vertical-align:top;color:#DBEDD8;}
   table.attr td:first-child{color:#51DBCF;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;}
   table.attr td:nth-child(2){color:#E3D322;white-space:nowrap;}
   h3.cat{font-size:1.05rem;font-weight:700;margin:24px 0 8px 0;padding:0 0 0 12px;border-left:4px solid #FF91D7;color:#FF91D7;}
@@ -239,7 +239,7 @@ window.UiStreamConfig = { itemDelay: 800 };</code></pre></div>
     <stream-item from="teacher" name="老師" badge="看圖 1" badge-click data-chart="#bc-tpl-a">先看海外遊客的變化。</stream-item>
     <stream-item from="teacher" name="老師" badge="看圖 2" badge-click badge-color="playful" data-chart="#bc-tpl-b">再看花費分布。</stream-item>
   </ui-stream>
-  <div id="bc-slot" class="bc-fill" style="height:340px;background:#242424;border:1px solid #3B2A20;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:center;color:#86877F">點左邊的徽章，圖表會出現在這裡</div>
+  <div id="bc-slot" class="bc-fill" style="height:340px;background:#242424;border:1px solid #2D2D2D;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:center;color:#86877F">點左邊的徽章，圖表會出現在這裡</div>
 </div>
 <template id="bc-tpl-a">
   <ui-chart type="column" title="Visitors (thousands)" series="Local,Overseas" show-values>
@@ -262,7 +262,7 @@ window.UiStreamConfig = { itemDelay: 800 };</code></pre></div>
     &lt;stream-item from="teacher" name="老師" badge="看圖 1" badge-click data-chart="#bc-tpl-a"&gt;先看海外遊客的變化。&lt;/stream-item&gt;
     &lt;stream-item from="teacher" name="老師" badge="看圖 2" badge-click badge-color="playful" data-chart="#bc-tpl-b"&gt;再看花費分布。&lt;/stream-item&gt;
   &lt;/ui-stream&gt;
-  &lt;div id="bc-slot" style="height:340px;background:#242424;border:1px solid #3B2A20;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:center;color:#86877F"&gt;點左邊的徽章，圖表會出現在這裡&lt;/div&gt;
+  &lt;div id="bc-slot" style="height:340px;background:#242424;border:1px solid #2D2D2D;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:center;color:#86877F"&gt;點左邊的徽章，圖表會出現在這裡&lt;/div&gt;
 &lt;/div&gt;
 &lt;template id="bc-tpl-a"&gt;
   &lt;ui-chart type="column" title="Visitors (thousands)" series="Local,Overseas" show-values&gt;
@@ -594,7 +594,7 @@ split 的規則
   <template id="st-adj"><div style="font-size:1.6rem;line-height:1.6;color:#DBEDD8">hot <u style="text-decoration-color:#51DBCF">drinks</u> <span style="color:#51DBCF">to go</span></div><div style="font-size:1.05rem;margin:14px 0 0 0;line-height:1.7"><span style="color:#E3D322">形容詞</span>：後位修飾名詞 drinks。<br>to go 在這裡就是「外帶」。</div></template>
   <template id="st-noun-s"><div style="font-size:1.4rem;line-height:1.7;color:#DBEDD8"><span style="color:#FF91D7">It</span> really helps me get going in the morning <span style="color:#51DBCF">to have a black coffee before work</span>.</div><div style="font-size:1.05rem;margin:14px 0 0 0;line-height:1.7"><span style="color:#E3D322">名詞</span>：真主詞。It 是虛主詞，把太長的主詞移到句尾。</div></template>
   <template id="st-noun-o"><div style="font-size:1.5rem;line-height:1.7;color:#DBEDD8">I <u style="text-decoration-color:#5DBAE8">need</u> <span style="color:#51DBCF">to grab a black coffee</span> before the meeting.</div><div style="font-size:1.05rem;margin:14px 0 0 0;line-height:1.7"><span style="color:#E3D322">名詞</span>：當及物動詞 need 的受詞。</div></template>
-  <template id="st-table"><table style="border-collapse:collapse;font-size:1rem;min-width:420px"><tr><th style="text-align:left;padding:6px 12px;background:#3B2A20;color:#DBEDD8">詞性</th><th style="text-align:left;padding:6px 12px;background:#3B2A20;color:#DBEDD8">功能</th></tr><tr><td style="padding:6px 12px;border-bottom:1px solid #3B2A20;color:#51DBCF">形容詞</td><td style="padding:6px 12px;border-bottom:1px solid #3B2A20">後位修飾名詞</td></tr><tr><td style="padding:6px 12px;border-bottom:1px solid #3B2A20;color:#51DBCF">名詞</td><td style="padding:6px 12px;border-bottom:1px solid #3B2A20">主詞、受詞、主詞補語、受詞補語</td></tr><tr><td style="padding:6px 12px;color:#51DBCF">副詞</td><td style="padding:6px 12px">修飾整句</td></tr></table></template>
+  <template id="st-table"><table style="border-collapse:collapse;font-size:1rem;min-width:420px"><tr><th style="text-align:left;padding:6px 12px;background:#2D2D2D;color:#DBEDD8">詞性</th><th style="text-align:left;padding:6px 12px;background:#2D2D2D;color:#DBEDD8">功能</th></tr><tr><td style="padding:6px 12px;border-bottom:1px solid #2D2D2D;color:#51DBCF">形容詞</td><td style="padding:6px 12px;border-bottom:1px solid #2D2D2D">後位修飾名詞</td></tr><tr><td style="padding:6px 12px;border-bottom:1px solid #2D2D2D;color:#51DBCF">名詞</td><td style="padding:6px 12px;border-bottom:1px solid #2D2D2D">主詞、受詞、主詞補語、受詞補語</td></tr><tr><td style="padding:6px 12px;color:#51DBCF">副詞</td><td style="padding:6px 12px">修飾整句</td></tr></table></template>
   <template id="note19"><c-key>不定詞片語當名詞</c-key>：It 是虛主詞，真主詞是句尾的 to have a black coffee before work。</template>
 
   <!-- ══════════ 範例 9 ══════════ -->
@@ -1154,7 +1154,7 @@ ex4.export('html');  // 訊息的 HTML</pre>
     <div class="two">
       <div>
         <ui-stream id="b4a" autoplay item-delay="300" height="640" avatar-repeat="first" title="avatar-repeat=&quot;first&quot;" title-size="1rem">
-          <stream-role name="amy" color="playful" side="left" label="Amy" image="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240'%3E%3Crect width='400' height='240' fill='%233B2A20'/%3E%3Ccircle cx='200' cy='120' r='90' fill='%23FFA987'/%3E%3Ctext x='200' y='150' font-size='90' text-anchor='middle' fill='%230C0D0C' font-family='sans-serif'%3EA%3C/text%3E%3C/svg%3E"></stream-role>
+          <stream-role name="amy" color="playful" side="left" label="Amy" image="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240'%3E%3Crect width='400' height='240' fill='%232D2D2D'/%3E%3Ccircle cx='200' cy='120' r='90' fill='%23FFA987'/%3E%3Ctext x='200' y='150' font-size='90' text-anchor='middle' fill='%230C0D0C' font-family='sans-serif'%3EA%3C/text%3E%3C/svg%3E"></stream-role>
           <stream-item from="amy">I'd like to talk about <c-key>a book</c-key> I read last year.</stream-item>
           <stream-item from="amy">It was <c-urgent>very good</c-urgent>.</stream-item>
           <stream-item from="amy">And the ending was <c-calm>surprising</c-calm>.</stream-item>

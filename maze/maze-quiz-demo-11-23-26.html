@@ -39,14 +39,14 @@
   .switch-now code{color:#FF91D7}
   .lead-text{font-size:1.0625rem;color:#C6C7BD;margin:0 0 16px}
   .note{font-size:.9375rem;color:#86877F;margin:0 0 16px}
-  .info-box{background:#3B2A20;border:1px solid #778CE1;color:#DBEDD8;border-radius:12px;padding:16px 20px;margin:16px 0 0}
+  .info-box{background:#2D2D2D;border:1px solid #778CE1;color:#DBEDD8;border-radius:12px;padding:16px 20px;margin:16px 0 0}
   .info-box + .info-box{margin-top:12px}
   kbd{background:#C6C7BD;color:#0C0D0C;font-size:.875rem;font-weight:700;border-radius:6px;padding:2px 8px}
-  .divider{border:0;border-top:2px dashed #3B2A20;margin:64px 0 0}
+  .divider{border:0;border-top:2px dashed #2D2D2D;margin:64px 0 0}
   .log-area{position:fixed;right:24px;bottom:24px;width:380px;z-index:10000}
-  .log-area .alert{background:#3B2A20;border:2px solid #71CD76;color:#DBEDD8;font-size:.9375rem;margin:0 0 12px;padding:12px 44px 12px 16px}
+  .log-area .alert{background:#2D2D2D;border:2px solid #71CD76;color:#DBEDD8;font-size:.9375rem;margin:0 0 12px;padding:12px 44px 12px 16px}
   .log-area .alert strong{color:#E3D322}
-  pre.code{background:#151615;border:1px solid #3B2A20;border-radius:12px;color:#DBEDD8;font-size:.8125rem;padding:20px;margin:0;white-space:pre-wrap;word-break:break-word}
+  pre.code{background:#151615;border:1px solid #2D2D2D;border-radius:12px;color:#DBEDD8;font-size:.8125rem;padding:20px;margin:0;white-space:pre-wrap;word-break:break-word}
   pre.code .c{color:#86877F}
   pre.code .t{color:#5DBAE8}
   pre.code .a{color:#FFA987}
@@ -54,7 +54,7 @@
   pre.code .add{color:#71CD76}
   pre.code .del{color:#EF6661}
   table.attr{width:100%;border-collapse:collapse;font-size:.9375rem}
-  table.attr th,table.attr td{border-bottom:1px solid #3B2A20;padding:10px 12px;text-align:left;vertical-align:top}
+  table.attr th,table.attr td{border-bottom:1px solid #2D2D2D;padding:10px 12px;text-align:left;vertical-align:top}
   table.attr th{color:#A3C4BC;font-weight:700;background:#151615}
   table.attr code{color:#FF91D7}
   .two-col{display:flex;gap:32px;align-items:flex-start}
@@ -69,7 +69,7 @@
   /* 範例四：課堂版面 */
   .lesson{display:flex;gap:32px;align-items:stretch}
   .lesson .lesson-maze{flex:0 0 auto}
-  .lesson .lesson-card{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:16px;background:#151615;border:1px solid #3B2A20;border-radius:16px;padding:24px}
+  .lesson .lesson-card{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:16px;background:#151615;border:1px solid #2D2D2D;border-radius:16px;padding:24px}
   .lesson .lesson-card h4{font-size:1.25rem;font-weight:700;color:#FFA987;margin:0}
   .lesson .lesson-card p{font-size:1rem;color:#C6C7BD;margin:0}
   .far-panel{margin:120px 0 0;padding:32px;border:2px dashed #DE8EC9;border-radius:16px}
@@ -673,7 +673,7 @@ chip.style.color = chip-color;</span></pre></div>
   <div class="cmp">
     <div><div class="cmp-head old">修改五</div><pre class="code"><span class="c">/* 權重 (0,1,1)，一般類別蓋不過 */</span>
 :is(maze-quiz,maze-quiz-panel) .mq-panel{
-  ... <span class="del">background:#3B2A20;padding:32px</span>}
+  ... <span class="del">background:#2D2D2D;padding:32px</span>}
 <span class="del">.mq-label{font-size:.875rem}
 .mq-question{font-size:2.25rem;line-height:1.6;font-weight:600;color:#DBEDD8}
 .mq-status{font-size:1.125rem}</span>
@@ -685,7 +685,7 @@ chip.style.color = chip-color;</span></pre></div>
 &lt;maze-quiz-panel for="m4"&gt;&lt;/maze-quiz-panel&gt;</pre></div>
     <div><div class="cmp-head new">修改六</div><pre class="code"><span class="c">/* :where() 讓權重降為 (0,1,0)，同權重的類別排在後面就勝出 */</span>
 <span class="add">:where(maze-quiz,maze-quiz-panel) .mq-panel{
-  gap:24px;background:#3B2A20;border-radius:12px;padding:32px;
+  gap:24px;background:#2D2D2D;border-radius:12px;padding:32px;
   font-size:2.25rem;line-height:1.6;font-weight:600;color:#DBEDD8}
 .mq-label{font-size:max(.75rem, calc(.875em / 2.25));line-height:1.5}
 .mq-question{font-size:1em;line-height:inherit;font-weight:inherit;color:inherit}

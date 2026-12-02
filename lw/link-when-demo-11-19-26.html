@@ -16,15 +16,15 @@
   .desc{color:#A3C4BC;font-size:0.9rem;margin:0 0 12px 0;}
   section{margin:0 0 56px 0;}
   .two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start;}
-  pre{background:#161716;border:1px solid #3B2A20;border-radius:8px;padding:14px 18px;color:#C6C7BD;font-size:0.78rem;margin:0;white-space:pre-wrap;}
+  pre{background:#161716;border:1px solid #2D2D2D;border-radius:8px;padding:14px 18px;color:#C6C7BD;font-size:0.78rem;margin:0;white-space:pre-wrap;}
   table.attr{width:100%;border-collapse:collapse;font-size:0.88rem;}
   table.attr th{text-align:left;color:#0C0D0C;background:#C6C7BD;padding:6px 12px;}
-  table.attr td{padding:7px 12px;border-bottom:1px solid #3B2A20;vertical-align:top;color:#DBEDD8;}
+  table.attr td{padding:7px 12px;border-bottom:1px solid #2D2D2D;vertical-align:top;color:#DBEDD8;}
   table.attr td:first-child{color:#51DBCF;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;}
   table.attr td:nth-child(2){color:#E3D322;white-space:nowrap;}
   .done-box{padding:12px 16px;border:1px solid #71CD76;border-radius:8px;color:#DBEDD8;margin:16px 0 0 0;}
   #log{position:fixed;right:24px;bottom:24px;width:360px;z-index:50;}
-  .alert-lw{background:#3B2A20;color:#DBEDD8;border:1px solid #51DBCF;font-size:0.9rem;padding:8px 12px;margin:8px 0 0 0;}
+  .alert-lw{background:#2D2D2D;color:#DBEDD8;border:1px solid #51DBCF;font-size:0.9rem;padding:8px 12px;margin:8px 0 0 0;}
 </style>
 </head>
 <body>
@@ -78,7 +78,7 @@
     <stream-item from="teacher" name="老師" badge="看圖 1" badge-click data-chart="#lw9-tpl-a">先看海外遊客的變化。</stream-item>
     <stream-item from="teacher" name="老師" badge="看圖 2" badge-click badge-color="playful" data-chart="#lw9-tpl-b">再看花費分布。</stream-item>
   </ui-stream>
-  <div id="lw9-slot" style="height:340px;background:#242424;border:1px solid #3B2A20;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:center;color:#86877F">點左邊的徽章，圖表會出現在這裡</div>
+  <div id="lw9-slot" style="height:340px;background:#242424;border:1px solid #2D2D2D;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:center;color:#86877F">點左邊的徽章，圖表會出現在這裡</div>
 </div>
 <template id="lw9-tpl-a">
   <ui-chart type="column" title="Visitors (thousands)" series="Local,Overseas" show-values>
@@ -101,7 +101,7 @@
     &lt;stream-item from="teacher" name="老師" badge="看圖 1" badge-click data-chart="#lw9-tpl-a"&gt;先看海外遊客的變化。&lt;/stream-item&gt;
     &lt;stream-item from="teacher" name="老師" badge="看圖 2" badge-click badge-color="playful" data-chart="#lw9-tpl-b"&gt;再看花費分布。&lt;/stream-item&gt;
   &lt;/ui-stream&gt;
-  &lt;div id="lw9-slot" style="height:340px;background:#242424;border:1px solid #3B2A20;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:center;color:#86877F"&gt;點左邊的徽章，圖表會出現在這裡&lt;/div&gt;
+  &lt;div id="lw9-slot" style="height:340px;background:#242424;border:1px solid #2D2D2D;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:center;color:#86877F"&gt;點左邊的徽章，圖表會出現在這裡&lt;/div&gt;
 &lt;/div&gt;
 &lt;template id="lw9-tpl-a"&gt;
   &lt;ui-chart type="column" title="Visitors (thousands)" series="Local,Overseas" show-values&gt;

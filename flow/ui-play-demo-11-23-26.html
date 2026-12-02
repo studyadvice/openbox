@@ -13,22 +13,22 @@
   h2{font-size:1.25rem;color:#51DBCF;margin:0 0 12px;}
   h3{font-size:1rem;color:#DBEDD8;margin:24px 0 8px;}
   .lead-note{color:#86877F;font-size:.95rem;margin:0 0 24px;}
-  kbd{background:#3B2A20;color:#DBEDD8;border-radius:4px;padding:2px 8px;}
-  .demo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;margin:0 0 48px;padding:24px;border:1px solid #3B2A20;border-radius:12px;}
+  kbd{background:#2D2D2D;color:#DBEDD8;border-radius:4px;padding:2px 8px;}
+  .demo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;margin:0 0 48px;padding:24px;border:1px solid #2D2D2D;border-radius:12px;}
   .demo.single{grid-template-columns:minmax(0,1fr);}
   .demo p.desc{color:#A3C4BC;font-size:.95rem;margin:0 0 12px;}
-  pre.code{background:#151615;color:#C6C7BD;border:1px solid #3B2A20;border-radius:8px;padding:16px;font-size:.8125rem;line-height:1.55;
+  pre.code{background:#151615;color:#C6C7BD;border:1px solid #2D2D2D;border-radius:8px;padding:16px;font-size:.8125rem;line-height:1.55;
     max-height:560px;overflow:auto;margin:0;white-space:pre;}
   .end-box{margin-top:12px;padding:12px 16px;border:1px solid #71CD76;border-radius:8px;color:#DBEDD8;}
   table.ref{width:100%;border-collapse:collapse;font-size:.875rem;margin:0 0 16px;}
-  table.ref th,table.ref td{border:1px solid #3B2A20;padding:6px 10px;vertical-align:top;}
-  table.ref th{background:#3B2A20;color:#DBEDD8;font-weight:600;}
+  table.ref th,table.ref td{border:1px solid #2D2D2D;padding:6px 10px;vertical-align:top;}
+  table.ref th{background:#2D2D2D;color:#DBEDD8;font-weight:600;}
   table.ref code{color:#E3D322;}
   #toast-area{position:fixed;right:24px;bottom:24px;z-index:50;width:360px;}
-  .alert-play{background:#3B2A20;color:#DBEDD8;border:1px solid #71CD76;}
+  .alert-play{background:#2D2D2D;color:#DBEDD8;border:1px solid #71CD76;}
   .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;}
   .cmp h3{margin-top:0;}
-  .cmp pre.diff{background:#151615;color:#C6C7BD;border:1px solid #3B2A20;border-radius:8px;padding:16px;font-size:.8125rem;line-height:1.55;overflow:auto;margin:0;white-space:pre;}
+  .cmp pre.diff{background:#151615;color:#C6C7BD;border:1px solid #2D2D2D;border-radius:8px;padding:16px;font-size:.8125rem;line-height:1.55;overflow:auto;margin:0;white-space:pre;}
   .cmp .add{color:#71CD76;}
   .stamp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:40px;text-align:center;}
   .stamp-grid span{display:block;height:140px;color:#86877F;font-size:1rem;}
@@ -39,7 +39,7 @@
   <h1>&lt;ui-play&gt; 教學錄影模擬畫面</h1>
   <p class="lead-note">按 <kbd>空白鍵</kbd> 或 <kbd>→</kbd> 播放下一步，不必先點選：按鍵會交給畫面上第一個還沒播完的示範；點一下某個示範，就改由它接收按鍵。要重錄請重新整理頁面。第 11 節示範用滑鼠點擊前進。</p>
 
-  <h2 style="color:#E3D322;border-bottom:2px solid #3B2A20;padding:0 0 10px 0;margin:0 0 24px 0;">新增：mark-fx 與 ui-stream、ui-post 一致，remove-fx 依位置移除，暫停保留剩餘時間</h2>
+  <h2 style="color:#E3D322;border-bottom:2px solid #2D2D2D;padding:0 0 10px 0;margin:0 0 24px 0;">新增：mark-fx 與 ui-stream、ui-post 一致，remove-fx 依位置移除，暫停保留剩餘時間</h2>
   <table class="ref">
     <tr><th>項目</th><th>新增或修改</th><th>說明</th></tr>
     <tr><td><code>mark-fx</code></td><td><code>kind="color"</code>；<code>arrow</code> 的 <code>to</code>、<code>to-nth</code>、<code>to-target</code>、<code>side</code>、<code>bend</code>、<code>head</code></td><td>color 讓文字變色，<code>stay</code> 到期或被移除時換回原色。arrow 寫了 to 就從目標畫弧線連到終點文字；沒寫 to 時照舊依 direction 從旁邊指向文字。三個元件可用的 kind 從此相同。</td></tr>
@@ -127,7 +127,7 @@
     <pre class="code"></pre>
   </section>
 
-  <h2 style="color:#E3D322;border-bottom:2px solid #3B2A20;padding:0 0 10px 0;margin:0 0 24px 0;">11-18-26 新增：firefox 外框、mark-fx、note-fx 新外觀與四個新效果標籤</h2>
+  <h2 style="color:#E3D322;border-bottom:2px solid #2D2D2D;padding:0 0 10px 0;margin:0 0 24px 0;">11-18-26 新增：firefox 外框、mark-fx、note-fx 新外觀與四個新效果標籤</h2>
   <table class="ref">
     <tr><th>標籤</th><th>新增屬性</th><th>說明</th></tr>
     <tr><td><code>frame="firefox"</code></td><td><code>frame-url</code>、<code>frame-icon</code>、<code>tabs</code>、<code>tab-active</code>、<code>tab-add</code>、<code>ff-controls</code></td><td>Firefox 樣式外框：分頁列＋工具列。tabs 用「|」分隔多個分頁；tab-active 是第幾個（從 1 起算）；ff-controls 是 win（預設）、mac、none。</td></tr>
@@ -289,7 +289,7 @@
     <pre class="code"></pre>
   </section>
 
-  <h2 style="color:#E3D322;border-bottom:2px solid #3B2A20;padding:0 0 10px 0;margin:48px 0 24px 0;">11-13-26、11-14-26 示範（已合併，範例 1 到 12 與修改對照）</h2>
+  <h2 style="color:#E3D322;border-bottom:2px solid #2D2D2D;padding:0 0 10px 0;margin:48px 0 24px 0;">11-13-26、11-14-26 示範（已合併，範例 1 到 12 與修改對照）</h2>
 
   <!-- 1 -->
   <section class="demo">
@@ -432,7 +432,7 @@
       <div class="live">
 <ui-play frame="phone" step-mode="manual" font-size="1rem" min-height="520" padding="16">
   <stage-item>
-    <div id="m1" style="background:#3B2A20;border-radius:12px;padding:10px 14px;margin:0 60px 12px 0">Do you prefer reading books or watching films?</div>
+    <div id="m1" style="background:#2D2D2D;border-radius:12px;padding:10px 14px;margin:0 60px 12px 0">Do you prefer reading books or watching films?</div>
     <div id="m2" style="background:#51DBCF;color:#0C0D0C;border-radius:12px;padding:10px 14px;margin:0 0 12px 60px">I like books because they are good.</div>
     <div id="m3" style="background:#51DBCF;color:#0C0D0C;border-radius:12px;padding:10px 14px;margin:0 0 12px 60px">I'd say books, mainly because they let me picture the story in my own way.</div>
   </stage-item>
@@ -660,7 +660,7 @@ _onKey(e) {
         </div>
         <div>
           <h3>修改後：深色稿紙（bg-alternative 底、vanilla 字、gray 橫線）</h3>
-<pre class="diff">paper: { bg: <span class="add">'#3B2A20'</span>, text: <span class="add">'#DBEDD8'</span>, bc: <span class="add">'#86877F'</span>, ... }
+<pre class="diff">paper: { bg: <span class="add">'#2D2D2D'</span>, text: <span class="add">'#DBEDD8'</span>, bc: <span class="add">'#86877F'</span>, ... }
 --upl-rule 預設 <span class="add">'#86877F'</span>
 
 &lt;ui-play frame="paper" step-mode="manual" font-size="1.375rem"&gt;
@@ -729,7 +729,7 @@ _syncControls:
       <div class="cmp">
         <div>
           <h3>修改前：邊框 1px、bg-alternative（#3B2A20），與頁面底色幾乎同色</h3>
-<pre class="diff">BASE = { bw: '1px', bs: 'solid', bc: '#3B2A20', ... }</pre>
+<pre class="diff">BASE = { bw: '1px', bs: 'solid', bc: '#2D2D2D', ... }</pre>
         </div>
         <div>
           <h3>修改後：邊框 2px、gray（#86877F），外框清楚可見</h3>
