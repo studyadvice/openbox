@@ -39,7 +39,7 @@
 | `violet` | `#B484E8` | 紫 |
 | `gray` | `#86877F` | 灰 |
 | `key` | `#51DBCF` | 深底上的亮色重點文字 |
-| `bg-alternative` | `#3B2A20` | 配白字的深色重點底 |
+| `bg-alternative` | `#2D2D2D` | 配白字的深色重點底 |
 | `calm` | `#A3C4BC` | 平靜，放鬆的提示 |
 | `quiet` | `#8EA4DE` | 安靜，備註與次要資訊 |
 | `playful` | `#FFA987` | 輕鬆，遊戲與活動 |
