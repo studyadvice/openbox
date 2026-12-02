@@ -36,6 +36,20 @@
  *                   end-dot、end-dot-icon、end-dot-color（只改這一段）
  * <sub-line> 屬性：at（開始時間，從這一段開始起算；有 for 時是影片的時間）、end（提早消失）、speaker、speaker-color
  *
+ * 簡寫：直接在 <ui-subtitle> 或 <sub-group> 裡寫文字，一行就是一句，元件自動轉成 <sub-line>
+ *   Nelson||剛起步……        說話者||句子
+ *   [1:05] 句子              at="1:05"
+ *   [1:05~1:09] 句子         at="1:05" end="1:09"
+ *   {#tip next-by="time"}    單獨一行：從這裡開始是 id 為 tip 的一段（只能寫在 <ui-subtitle> 底下）
+ *   空行只是排版，不分段；句中換行寫 <br>；\|| 與 \[ 照原樣顯示
+ * 代入：句子裡的 ${current}、${total} 顯示時換成目前第幾句、總句數（整條字幕一起數）；\${current} 照原樣顯示
+ * src：<ui-subtitle src="narration.js"> 從外部 .js 讀旁白，旁白檔寫法：
+ *   UiSubtitle.text(function () {/*
+ *   Nelson||第一句
+ *   第二句
+ *   *\/});
+ *   也可以在頁面直接載入旁白檔，第一個參數寫字幕條：UiSubtitle.text('#sub1', function () {/* … *\/});
+ *
  * 方法：<ui-subtitle> 與 <sub-group> 都有 play()、next()、prev()、stop()、reset()
  * 事件：subtitle:line（detail：index、group、text、last）、subtitle:end（一段播完，從 sub-group 發出）、
  *       subtitle:finish（最後一段播完，從 ui-subtitle 發出），都會冒泡
@@ -183,6 +197,87 @@
     return el;
   };
 
+  /* ---------- 簡寫：一行一句 ---------- */
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const unesc = s => { const d = document.createElement('div'); d.innerHTML = s; return d.textContent; };
+  /* 可以夾在句子裡的行內標籤；其他標籤會把前後的文字分開處理 */
+  const INLINE = /^(b|strong|u|i|em|br|span|small|sup|sub|mark|s|del|ins|code|kbd|q|a|img|wbr)$|^c-[a-z-]+$/;
+  const isLoose = n => n.nodeType === 3 || (n.nodeType === 1 && INLINE.test(n.localName));
+  const MARK = /^\{#([A-Za-z][\w-]*)\s*([^}]*)\}$/;
+  const TIME = /^\[\s*(\d[\d:.]*)\s*(?:~\s*(\d[\d:.]*)\s*)?\]\s*/;
+  const ATTR = /([A-Za-z][\w-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+)))?/g;
+  /* 找第一個沒有反斜線在前面的 || */
+  const findBar = s => {
+    let k = s.indexOf('||');
+    while (k > 0 && s[k - 1] === '\\') k = s.indexOf('||', k + 2);
+    return k;
+  };
+  /* 一行文字（HTML）轉成 <sub-line>；空行回傳 null */
+  const lineOf = h => {
+    let s = h.trim();
+    if (!s) return null;
+    const el = document.createElement('sub-line');
+    const t = TIME.exec(s);
+    if (t) {
+      el.setAttribute('at', t[1]);
+      if (t[2]) el.setAttribute('end', t[2]);
+      s = s.slice(t[0].length);
+    } else if (s.slice(0, 2) === '\\[') {
+      s = s.slice(1);
+    }
+    const k = findBar(s);
+    if (k > 0) {
+      const who = s.slice(0, k).trim();
+      if (who && who.indexOf('<') < 0) { el.setAttribute('speaker', unesc(who)); s = s.slice(k + 2).trim(); }
+    }
+    el.innerHTML = s.replace(/\\\|\|/g, '||');
+    return el;
+  };
+  /* 一串連續的文字與行內標籤，依換行切成一行一行（標籤內部的換行不切） */
+  const splitRun = nodes => {
+    const out = [''];
+    nodes.forEach(n => {
+      if (n.nodeType === 3) {
+        const parts = n.nodeValue.split(/\r?\n/);
+        out[out.length - 1] += esc(parts[0]);
+        for (let i = 1; i < parts.length; i++) out.push(esc(parts[i]));
+      } else {
+        out[out.length - 1] += n.outerHTML;
+      }
+    });
+    return out;
+  };
+
+  /* ---------- src：外部旁白檔 ---------- */
+  const SRC = new Map();   // 旁白檔網址 → { state: loading、ok、fail, html, why, subs }
+  const absUrl = s => { try { return new URL(s, document.baseURI).href; } catch (e) { return String(s); } };
+  /* 旁白檔的內容：function () {/* … *\/} 取註解裡的文字；也接受字串 */
+  const contentOf = v => {
+    if (typeof v === 'function') {
+      const s = Function.prototype.toString.call(v), a = s.indexOf('/*'), b = s.lastIndexOf('*/');
+      return a >= 0 && b > a ? s.slice(a + 2, b) : '';
+    }
+    return v == null ? '' : String(v);
+  };
+  const deliver = r => { const subs = Array.from(r.subs); r.subs.clear(); subs.forEach(s => s._srcDone(r)); };
+  const loadSrc = (url, sub) => {
+    let r = SRC.get(url);
+    if (r && r.state !== 'loading') { sub._srcDone(r); return; }
+    if (!r) {
+      r = { state: 'loading', html: null, why: '', subs: new Set() };
+      SRC.set(url, r);
+      const sc = document.createElement('script');
+      sc.src = url;
+      sc.onload = () => {
+        if (r.html == null) { r.state = 'fail'; r.why = 'empty'; } else r.state = 'ok';
+        deliver(r);
+      };
+      sc.onerror = () => { r.state = 'fail'; r.why = 'missing'; deliver(r); };
+      (document.head || document.documentElement).appendChild(sc);
+    }
+    r.subs.add(sub);
+  };
+
   /* ---------- <ui-subtitle> ---------- */
   class UiSubtitle extends HTMLElement {
     connectedCallback() {
@@ -223,7 +318,38 @@
       this._mo.observe(this, { childList: true, subtree: true });
       if (this._opts.keys.next.length || this._opts.keys.prev.length) { trackHeld(); listenKeys(); }
       this._groups.forEach(g => { if (forTarget(g)) { const m = findEl(forTarget(g)); if (m instanceof HTMLMediaElement) this._onMedia(m); } });
+      /* src：旁白檔載入前按下的鍵先記著，載入後再補做 */
+      const src = String(this.getAttribute('src') || '').trim();
+      this._queue = [];
+      if (src && this._srcUrl !== absUrl(src)) {
+        this._loading = true;
+        if (this._opts.autoplay) this._queue.push('next');
+        loadSrc(absUrl(src), this);
+        return;
+      }
       if (this._opts.autoplay) this.next();
+    }
+    /* 旁白檔載入完成或失敗 */
+    _srcDone(r) {
+      this._loading = false;
+      const q = this._queue || [];
+      this._queue = [];
+      if (!this._ready) return;
+      const name = this.getAttribute('src');
+      if (r.state !== 'ok') {
+        const why = r.why === 'empty' ? '裡面沒有呼叫 UiSubtitle.text()' : '找不到檔案或無法載入';
+        console.warn(`[ui-subtitle] 旁白檔 ${name} ${why}。`, this);
+        const msg = document.createElement('sub-line');
+        msg.textContent = `旁白檔 ${name} ${why}`;
+        this._paint(msg);
+        return;
+      }
+      this._srcUrl = absUrl(name);
+      const t = document.createElement('template');
+      t.innerHTML = r.html;
+      this.insertBefore(t.content, this._slot && this._slot.parentNode === this ? this._slot : null);
+      this._build();
+      q.forEach(act => this[act]());
     }
     _ensure() { if (!this._ready && this.isConnected) this._setup(); return this._ready; }
 
@@ -316,8 +442,47 @@
       loop();
     }
 
+    /* 簡寫轉成 <sub-line>：box 是 <ui-subtitle> 或 <sub-group>；{#id} 只在 <ui-subtitle> 底下有效 */
+    _expand(box, top) {
+      const kids = Array.from(box.childNodes);
+      let mark = null;   // 目前 {#id} 開出來的段落
+      let i = 0;
+      while (i < kids.length) {
+        const k = kids[i];
+        if (!isLoose(k)) {
+          if (k.nodeType === 1 && k.localName === 'sub-line' && mark) mark.appendChild(k);
+          else if (k.nodeType === 1 && k !== this._slot) mark = null;
+          i++;
+          continue;
+        }
+        const run = [];
+        while (i < kids.length && isLoose(kids[i])) run.push(kids[i++]);
+        if (!run.some(n => n.nodeType === 1 || /\S/.test(n.nodeValue))) continue;
+        const frag = document.createDocumentFragment();
+        splitRun(run).forEach(h => {
+          const m = MARK.exec(h.trim());
+          if (m) {
+            if (!top) { console.warn(`[ui-subtitle] {#${m[1]}} 只能寫在 <ui-subtitle> 底下，已略過。`, box); return; }
+            mark = document.createElement('sub-group');
+            mark.id = m[1];
+            let a;
+            ATTR.lastIndex = 0;
+            while ((a = ATTR.exec(unesc(m[2])))) mark.setAttribute(a[1], a[2] != null ? a[2] : a[3] != null ? a[3] : a[4] != null ? a[4] : '');
+            frag.appendChild(mark);
+            return;
+          }
+          const ln = lineOf(h);
+          if (ln) (mark || frag).appendChild(ln);
+        });
+        box.insertBefore(frag, run[0]);
+        run.forEach(n => n.remove());
+      }
+    }
+
     /* 沒包 <sub-group> 的句子，連續的幾句包成一段 */
     _build() {
+      this._expand(this, true);
+      Array.from(this.querySelectorAll('sub-group')).filter(g => g.closest('ui-subtitle') === this).forEach(g => this._expand(g, false));
       let run = null;
       Array.from(this.children).forEach(k => {
         if (k.localName === 'sub-line') {
@@ -387,7 +552,7 @@
     }
 
     /* ---------- 畫面 ---------- */
-    _paint(line, end) {
+    _paint(line, end, html) {
       const box = this._box;
       if (!box) return;
       if (!line) {
@@ -404,7 +569,7 @@
         w.style.setProperty('--usub-who', this._speakerColor(who, line));
       }
       const text = box.lastChild;
-      text.innerHTML = line.innerHTML;
+      text.innerHTML = html == null ? line.innerHTML : html;
       /* 最後一句的結尾圖示：接在文字後面，換行時跟著最後一個字 */
       if (end) {
         const ic = document.createElement('i');
@@ -431,11 +596,18 @@
       if (!line) return;
       const last = i === lines.length - 1;
       this._shown = { g, i };
-      this._paint(line, last ? this._endOf(g) : null);
+      this._paint(line, last ? this._endOf(g) : null, this._fill(line.innerHTML, g, i));
       g.dispatchEvent(new CustomEvent('subtitle:line', {
         bubbles: true,
-        detail: { index: i, group: g.id || '', text: line.textContent.replace(/\s+/g, ' ').trim(), last }
+        detail: { index: i, group: g.id || '', text: this._fill(line.textContent, g, i).replace(/\s+/g, ' ').trim(), last }
       }));
+    }
+    /* ${current}、${total}：整條字幕依順序一起數，第一句是 1 */
+    _fill(s, g, i) {
+      if (s.indexOf('${') < 0) return s;
+      let cur = 0, tot = 0;
+      this._groups.forEach(x => { if (x === g) cur = tot + i + 1; tot += this._lines(x).length; });
+      return s.replace(/(\\?)\$\{\s*(current|total)\s*\}/gi, (m, bs, k) => bs ? m.slice(1) : String(k.toLowerCase() === 'current' ? cur : tot));
     }
     /* 只清掉來自這一段的字幕；g 為 null 時一律清掉 */
     _blank(g) {
@@ -516,12 +688,20 @@
     }
 
     /* ---------- 方法 ---------- */
+    /* 旁白檔還在載入時，先記下這個動作 */
+    _wait(act) {
+      if (!this._loading) return false;
+      ACTIVE = this;
+      if (act === 'reset' || act === 'stop') this._queue = [];
+      else this._queue.push(act);
+      return true;
+    }
     play() {
-      if (!this._ensure()) return;
+      if (!this._ensure() || this._wait('play')) return;
       this._start(0);
     }
     next() {
-      if (!this._ensure()) return;
+      if (!this._ensure() || this._wait('next')) return;
       ACTIVE = this;
       const seq = this._seq();
       if (!seq.length) return;
@@ -531,7 +711,7 @@
       if (this._i < n - 1) this._jump(this._i + 1); else this._finish();
     }
     prev() {
-      if (!this._ensure()) return;
+      if (!this._ensure() || this._wait('prev')) return;
       ACTIVE = this;
       if (this._phase === 'show') {
         const gap = this._T && this._tk && this._tk.slice(-1) === 'g';
@@ -547,14 +727,14 @@
       if (this._g > 0) this._start(this._g - 1, true);
     }
     stop() {
-      if (!this._ensure() || this._phase !== 'show') return;
+      if (!this._ensure() || this._wait('stop') || this._phase !== 'show') return;
       this._halt();
       this._blank(this._seq()[this._g]);
       this._phase = 'done';
       this._i = -1;
     }
     reset() {
-      if (!this._ensure()) return;
+      if (!this._ensure() || this._wait('reset')) return;
       this._halt();
       this._blank(null);
       this._phase = 'idle';
@@ -632,7 +812,28 @@
   window.UiSubtitle = {
     next() { const s = pick(); if (s) s.next(); },
     prev() { const s = pick(); if (s) s.prev(); },
-    stop() { const s = pick(); if (s) s.stop(); }
+    stop() { const s = pick(); if (s) s.stop(); },
+    /* 旁白檔呼叫：UiSubtitle.text(function () {/* … *\/})，或 UiSubtitle.text('#sub1', function () {/* … *\/}) */
+    text(a, b) {
+      if (b !== undefined) {
+        const html = contentOf(b);
+        let els = [];
+        try { els = Array.from(document.querySelectorAll(String(a))); } catch (e) { els = []; }
+        els = els.filter(el => el.localName === 'ui-subtitle');
+        if (!els.length) { console.warn(`[ui-subtitle] UiSubtitle.text() 找不到字幕條 ${a}。`); return; }
+        els.forEach(el => {
+          const t = document.createElement('template');
+          t.innerHTML = html;
+          el.insertBefore(t.content, el._slot && el._slot.parentNode === el ? el._slot : null);
+        });
+        return;
+      }
+      const cs = document.currentScript, url = cs && cs.src ? absUrl(cs.src) : '';
+      if (!url) { console.warn('[ui-subtitle] UiSubtitle.text() 要放在旁白檔裡，由 src 載入；直接寫在頁面時，第一個參數請寫字幕條，例如 \'#sub1\'。'); return; }
+      let r = SRC.get(url);
+      if (!r) { r = { state: 'ok', html: null, why: '', subs: new Set() }; SRC.set(url, r); }
+      r.html = contentOf(a);
+    }
   };
 })();
 

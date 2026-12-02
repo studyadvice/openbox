@@ -35,6 +35,9 @@
   <h1>ui-subtitle 字幕條</h1>
   <p class="lead">教學用的中英混雜字幕。預設<b>手動</b>一句一句切換，沒有任何動畫；一段播完後再按一次清空，再按接著播下一段。每個範例都在獨立的框架裡；要用鍵盤時，先點一下框架裡的空白處，再按 <b>Ctrl+Alt+數字鍵盤 5</b>。</p>
   <nav class="toc">
+    <a href="#src">外部旁白檔（src）</a>
+    <a href="#count">句數代入</a>
+    <a href="#short">簡寫：一行一句</a>
     <a href="#end-dot">結尾圖示（end-dot）</a>
     <a href="#manual">手動切換</a>
     <a href="#trigger">按鈕與 ui-post 觸發</a>
@@ -45,6 +48,24 @@
     <a href="#storyboard">搭配 ui-storyboard</a>
     <a href="#attrs">屬性</a>
   </nav>
+
+  <section class="sec" id="src">
+    <h2>外部旁白檔（src）</h2>
+    <p class="desc">旁白寫在另一個 <code>.js</code> 檔，網頁裡只留一個空的 <code>&lt;ui-subtitle src="…"&gt;</code>。改旁白只動旁白檔，網頁不用碰；直接雙擊開啟本機網頁也能用。旁白檔第一行與最後一行是固定的外殼，中間用簡寫。旁白檔裡的 <code>{#src-tip}</code> 開出一個有 id 的段落，所以框架裡的按鈕可以用 link-when 指定播放它。旁白檔還沒載入完成時按下的鍵會先記著，載入後補做。</p>
+    <div class="cmp"><iframe class="frame" data-src="src-src" title="外部旁白檔"></iframe><div><pre data-code="src-src"></pre><h3 class="grp">ui-subtitle-demo-narration.js</h3><pre data-code="src-narration"></pre></div></div>
+  </section>
+
+  <section class="sec" id="count">
+    <h2>句數代入（${current}、${total}）</h2>
+    <p class="desc">句子裡寫 <code>${current}</code>，顯示時換成目前第幾句；<code>${total}</code> 換成總句數。整條字幕的所有段落一起依順序數，第一句是 1。要顯示這幾個字本身時，前面加反斜線寫成 <code>\${current}</code>。</p>
+    <div class="cmp"><iframe class="frame" data-src="src-count" title="句數代入"></iframe><pre data-code="src-count"></pre></div>
+  </section>
+
+  <section class="sec" id="short">
+    <h2>簡寫：一行一句</h2>
+    <p class="desc">直接在 <code>&lt;ui-subtitle&gt;</code> 裡寫文字，一行就是一句。<code>Nelson||</code> 是說話者，<code>[0:02~0:04]</code> 是時間，句中換行寫 <code>&lt;br&gt;</code>，空行只是排版。新舊寫法可以混用：最後一句是完整的 <code>&lt;sub-line&gt;</code>。<code>\||</code> 與開頭的 <code>\[</code> 會照原樣顯示。</p>
+    <div class="cmp"><iframe class="frame" data-src="src-short" title="簡寫"></iframe><pre data-code="src-short"></pre></div>
+  </section>
 
   <section class="sec" id="end-dot">
     <h2>結尾圖示（end-dot）</h2>
@@ -99,6 +120,7 @@
     <h3 class="grp">&lt;ui-subtitle&gt;</h3>
     <table class="attrs">
       <tr><th>屬性</th><th>預設</th><th>說明</th></tr>
+      <tr><td>src</td><td>不設</td><td>外部旁白檔（<code>.js</code>）的路徑，相對於網頁。旁白檔的內容放在字幕條裡原有的內容後面。</td></tr>
       <tr><td>place</td><td>page</td><td><code>page</code>：固定在視窗下方中央，標籤寫在哪裡都一樣。<code>inline</code>：顯示在標籤所在的位置。</td></tr>
       <tr><td>over</td><td>不設</td><td>疊在指定元素的下方中央，寫 id 或選擇器；寫了就忽略 <code>place</code>。</td></tr>
       <tr><td>bottom</td><td>80px（over 為 28px）</td><td>與底邊的距離，只寫數字時單位是 px。</td></tr>
@@ -131,6 +153,18 @@
       <tr><td>speaker</td><td>不設</td><td>說話者，顯示在句子前面，同一個名字自動配同一個顏色。</td></tr>
       <tr><td>speaker-color</td><td>自動</td><td>指定說話者的顏色。</td></tr>
     </table>
+    <h3 class="grp">簡寫</h3>
+    <table class="attrs">
+      <tr><th>寫法</th><th>等同於</th><th>說明</th></tr>
+      <tr><td>一行文字</td><td>&lt;sub-line&gt;文字&lt;/sub-line&gt;</td><td>寫在 <code>&lt;ui-subtitle&gt;</code> 或 <code>&lt;sub-group&gt;</code> 裡。前後空白自動去掉，空行只是排版。</td></tr>
+      <tr><td>Nelson||文字</td><td>speaker="Nelson"</td><td>只看每一行第一個 <code>||</code>，前後空白自動去掉。</td></tr>
+      <tr><td>[1:05] 文字</td><td>at="1:05"</td><td>寫在行首。</td></tr>
+      <tr><td>[1:05~1:09] 文字</td><td>at="1:05" end="1:09"</td><td>時間與說話者並用時，時間寫前面：<code>[1:05] Nelson||文字</code>。</td></tr>
+      <tr><td>{#tip}</td><td>&lt;sub-group id="tip"&gt;</td><td>單獨一行，從這裡開始是一段，直到下一個 <code>{#…}</code>。可以帶屬性：<code>{#tip next-by="time" stay}</code>。只能寫在 <code>&lt;ui-subtitle&gt;</code> 底下或旁白檔裡。</td></tr>
+      <tr><td>&lt;br&gt;</td><td></td><td>句中換行。</td></tr>
+      <tr><td>${current}、${total}</td><td></td><td>顯示時換成目前第幾句、總句數。</td></tr>
+      <tr><td>\||、\[、\${current}</td><td></td><td>照原樣顯示 <code>||</code>、行首的 <code>[</code>、<code>${current}</code>。</td></tr>
+    </table>
     <h3 class="grp">link-when 的 do</h3>
     <table class="attrs">
       <tr><th>do</th><th>對 &lt;sub-group&gt;</th><th>對 &lt;ui-subtitle&gt;</th></tr>
@@ -159,6 +193,81 @@
   .screen{width:100%;max-width:720px;height:300px;background:#2D2D2D;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#86877F;margin:0 0 12px 0}
   ui-post{max-width:620px;margin:12px 0 0 0}
 </style>
+</script>
+
+<script type="text/plain" id="src-src">
+<div class="wrap">
+  <p class="q">雅思口說起步走</p>
+  <div class="bar">
+    <button id="sr-nx" class="nb" type="button">下一句</button>
+    <button id="sr-tip" class="nb" type="button">播放 #src-tip</button>
+  </div>
+  <p class="muted">也可以先點一下框架，再按 Ctrl+Alt+數字鍵盤 5。</p>
+</div>
+
+<ui-subtitle id="sr" src="ui-subtitle-demo-narration.js" end-dot="true" end-dot-icon="bi-arrow-right"></ui-subtitle>
+
+<link-when source="#sr-nx" event="click" target="#sr" do="next" once="false"></link-when>
+<link-when source="#sr-tip" event="click" target="#src-tip" do="play" once="false"></link-when>
+
+<script src="../lw/link-when.js"><\/script>
+<script src="ui-subtitle.js"><\/script>
+</script>
+
+<script type="text/plain" id="src-narration">
+UiSubtitle.text(function () {/*
+Nelson||剛起步，東看一影片、西讀一網頁，不知何去何從嗎？（${current}/${total}）
+上岸心得、各家影片、<c-key>高分模板</c-key>全試過，仍卡關嗎？（${current}/${total}）
+我是 Nelson，帶你認清卡關的根本原因：<b>腦內直譯</b>。（${current}/${total}）
+
+{#src-tip}
+Nelson||這一段有自己的 id，可以用 link-when 指定播放。（${current}/${total}）
+革除直譯的習慣，<br>實現<c-yellow>自由造句</c-yellow>。（${current}/${total}）
+*/});
+</script>
+
+<script type="text/plain" id="src-count">
+<div class="wrap">
+  <div class="bar">
+    <button id="ct-nx" class="nb" type="button">下一句</button>
+  </div>
+  <p class="muted">錄影時看一眼就知道還剩幾句。</p>
+</div>
+
+<ui-subtitle id="ct">
+  [${current}/${total}] 第一句。
+  [${current}/${total}] 第二句，總句數會自動算。
+  [${current}/${total}] 最後一句；這裡的 \${current} 照原樣顯示。
+</ui-subtitle>
+
+<link-when source="#ct-nx" event="click" target="#ct" do="next" once="false"></link-when>
+
+<script src="../lw/link-when.js"><\/script>
+<script src="ui-subtitle.js"><\/script>
+</script>
+
+<script type="text/plain" id="src-short">
+<div class="wrap">
+  <div class="bar">
+    <button id="sh-nx" class="nb" type="button">下一句</button>
+  </div>
+  <p class="muted">也可以先點一下框架，再按 Ctrl+Alt+數字鍵盤 5。</p>
+</div>
+
+<ui-subtitle id="sh" end-dot="true">
+  Nelson||剛起步，東看一影片、西讀一網頁，<c-calm>眾說紛紜</c-calm>。
+  上岸心得、各家影片、高分模板，<br>全試過仍卡關嗎？
+
+  Student||I went to <c-yellow>Tainan</c-yellow> last month.
+  程式裡的 a \|| b 照原樣顯示。
+  \[2] 開頭的方括號也照原樣顯示。
+  <sub-line speaker="Nelson" speaker-color="pink">這一句用完整的 sub-line 寫。</sub-line>
+</ui-subtitle>
+
+<link-when source="#sh-nx" event="click" target="#sh" do="next" once="false"></link-when>
+
+<script src="../lw/link-when.js"><\/script>
+<script src="ui-subtitle.js"><\/script>
 </script>
 
 <script type="text/plain" id="src-end-dot">
