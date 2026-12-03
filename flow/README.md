@@ -559,7 +559,7 @@ ui-contacts 的 `p-msg` 也能寫 `stage`。建議搭配 `height`，畫面區和
 
 ### `<ui-stream>` 屬性：色彩與動畫
 
-顏色屬性可寫色票名稱：`background`、`bg-alternative`、`shell`、`vanilla`、`yellow`、`pink`、`red`、`green`、`blue`、`indigo`、`violet`、`gray`、`key`、`calm`、`quiet`、`playful`、`urgent`、`energetic`、`dreamy`、`salmon`，也可以寫色碼。舊名 `base` 仍可使用，等同 `background`。
+顏色屬性可寫色票名稱：`background`、`bg-alternative`、`shell`、`vanilla`、`yellow`、`pink`、`red`、`green`、`blue`、`brave`、`violet`、`gray`、`key`、`calm`、`quiet`、`sage`、`playful`、`urgent`、`energetic`、`dreamy`、`salmon`，也可以寫色碼。舊名 `base` 仍可使用，等同 `background`。
 
 | 屬性 | 預設 | 說明 |
 | --- | --- | --- |
@@ -928,7 +928,7 @@ ui-stream 會把 `data-style` 的值變成 `.us-值` 這個 class，所以補上
 | `paper` | vanilla 淺色卡片、深色文字。 |
 | `key` | key 色框線、名字與頭像。 |
 | `neon` | energetic 螢光綠框線、名字與頭像。 |
-| `indigo` | 2px 靛藍框、quiet 文字。 |
+| `brave` | 2px 亮鈷藍框、quiet 文字。 |
 | `dreamy` | dreamy 虛線框、pink 名字。 |
 | `double` | shell 雙線框。 |
 | `tint` | 框線、名字、圖示、頭像都用每張卡片自己的 `color`。 |

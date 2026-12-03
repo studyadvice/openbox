@@ -46,7 +46,7 @@
 
   if (customElements.get('ui-drive')) return;
 
-  const PALETTE = { base:'#0C0D0C', shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', indigo:'#778CE1', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A', 'bg-alternative':'#2D2D2D' };
+  const PALETTE = { base:'#0C0D0C', shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', brave:'#4F8BFF', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', sage:'#96AE76', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A', 'bg-alternative':'#2D2D2D' };
   const color = v => { if (!v) return ''; const t = String(v).trim(); return PALETTE[t.toLowerCase()] || t; };
   const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -111,7 +111,7 @@
 
   const THEMES = {
     default: { accent: 'key',    accent2: 'violet',  icon: 'cloud',     app: '雲端硬碟',      lang: 'zh' },
-    school:  { accent: 'indigo', accent2: 'quiet',   icon: 'cap',       app: 'Class Drive',   lang: 'en' },
+    school:  { accent: 'brave', accent2: 'quiet',   icon: 'cap',       app: 'Class Drive',   lang: 'en' },
     office:  { accent: 'blue',   accent2: 'salmon',  icon: 'briefcase', app: 'Team Files',    lang: 'en' },
     studio:  { accent: 'pink',   accent2: 'dreamy',  icon: 'palette',   app: 'Studio Assets', lang: 'en' },
     archive: { accent: 'yellow', accent2: 'playful', icon: 'box',       app: 'Archive',       lang: 'en' }

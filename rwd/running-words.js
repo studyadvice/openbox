@@ -41,7 +41,7 @@
  *   weight       字重，預設 900（Black）
  *   font-url     載入字型的樣式表網址；預設是 Google Fonts；寫 none 表示不載入，直接用系統字型
  *   顏色屬性都可以寫色票名稱：background、bg-alternative、shell、vanilla、yellow、pink、red、green、blue、
- *   indigo、violet、gray、key、calm、quiet、playful、urgent、energetic、dreamy、salmon。
+ *   brave、violet、gray、key、calm、quiet、sage、playful、urgent、energetic、dreamy、salmon。
  *
  * 方法：play()、pause()、restart()、setText(文字)
  * 事件：running-words:ready（字型到位、畫面建好）、running-words:pause（停住時，detail 有 index、ms）、
@@ -57,9 +57,9 @@
   const PALETTE = {
     background: '#0C0D0C', 'bg-alternative': '#2D2D2D', base: '#0C0D0C',
     shell: '#C6C7BD', vanilla: '#DBEDD8', yellow: '#E3D322', pink: '#FF91D7',
-    red: '#EF6661', green: '#71CD76', blue: '#5DBAE8', indigo: '#778CE1',
+    red: '#EF6661', green: '#71CD76', blue: '#5DBAE8', brave: '#4F8BFF',
     violet: '#B484E8', gray: '#86877F', key: '#51DBCF', calm: '#A3C4BC',
-    quiet: '#8EA4DE', playful: '#FFA987', urgent: '#FF2E63', energetic: '#B6FF00',
+    quiet: '#8EA4DE', sage: '#96AE76', playful: '#FFA987', urgent: '#FF2E63', energetic: '#B6FF00',
     dreamy: '#C394CD', salmon: '#FFC88A'
   };
   const SS = 5;                 /* 取樣時每格放大的倍數，縮回來時才有平滑的覆蓋率 */

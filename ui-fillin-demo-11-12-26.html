@@ -326,7 +326,7 @@ code{color:#FFA987;}
   Actions speak louder {*than|then} words.</p>
 </div>
 <ui-fillin accent-color="energetic/0.85" blank-color="energetic" picked-color="green" hover-color="blue"
-           btn-color="indigo" alert-color="indigo" line-color="indigo/0.9" menu-color="bg-alternative">
+           btn-color="brave" alert-color="brave" line-color="brave/0.9" menu-color="bg-alternative">
   <main-box source="q7b"></main-box>
 </ui-fillin>
       </script>
@@ -585,7 +585,7 @@ customElements.define('demo-tick', class extends HTMLElement {
 
   /* 7. 即時調色 */
   const colorLive = $('color-live');
-  const preset = { accent: 'blue', ok: 'green', bad: 'red', line: 'indigo' };
+  const preset = { accent: 'blue', ok: 'green', bad: 'red', line: 'brave' };
   const renderColorTag = () => { $('color-tag').textContent = tagOf(colorLive, ['id']) + '\n  <main-box source="q7c"></main-box>\n</ui-fillin>'; };
   UF.colorParts.forEach(part => {
     const attr = part + '-color';

@@ -27,9 +27,9 @@
 
 | 主題 | 來源 | 圓點配色 |
 | --- | --- | --- |
-| `arc`（預設） | 你的色票 | key、blue、quiet、indigo、violet、dreamy、pink、playful，冷到暖，循環使用 |
-| `cool` | 你的色票 | energetic、green、key、calm、blue、quiet、indigo、violet，循環使用 |
-| `warm` | 你的色票 | yellow、playful、red、urgent、pink、dreamy、violet、indigo，循環使用 |
+| `arc`（預設） | 你的色票 | key、blue、quiet、brave、violet、dreamy、pink、playful，冷到暖，循環使用 |
+| `cool` | 你的色票 | energetic、green、key、calm、blue、quiet、brave、violet，循環使用 |
+| `warm` | 你的色票 | yellow、playful、red、urgent、pink、dreamy、violet、brave，循環使用 |
 | `ember` | 另配 | 琥珀到深紫紅，越上面越亮 |
 | `ocean` | 另配 | 淺青到深海藍，越上面越亮 |
 | `forest` | 另配 | 嫩黃綠到墨綠，越上面越亮 |

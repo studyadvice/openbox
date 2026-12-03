@@ -87,7 +87,7 @@
           <p-card name="James Walker" ext="035" status="Available" color="key" image="https://i.pravatar.cc/120?img=53">
             <p-msg>What time is <mark>check-out</mark>?</p-msg>
           </p-card>
-          <p-card name="Jane Leon" ext="131" status="Available" color="indigo">
+          <p-card name="Jane Leon" ext="131" status="Available" color="brave">
             <p-msg>Could I get a <mark>late check-out</mark>, around two?</p-msg>
           </p-card>
         </ui-contacts>
@@ -129,13 +129,13 @@
         <div><div class="lbl">cocoa</div>
           <ui-contacts for="s2" columns="1" card-theme="cocoa" show-status><p-card name="Brody Hampton" ext="038" status="Available" color="playful"><p-msg>cocoa：bg-alternative 底、無框。</p-msg><p-msg>Second message.</p-msg></p-card></ui-contacts></div>
         <div><div class="lbl">paper</div>
-          <ui-contacts for="s2" columns="1" card-theme="paper" show-status><p-card name="Jane Leon" ext="131" status="Webmeeting" color="indigo"><p-msg>paper：淺色卡片。</p-msg><p-msg>Second message.</p-msg></p-card></ui-contacts></div>
+          <ui-contacts for="s2" columns="1" card-theme="paper" show-status><p-card name="Jane Leon" ext="131" status="Webmeeting" color="brave"><p-msg>paper：淺色卡片。</p-msg><p-msg>Second message.</p-msg></p-card></ui-contacts></div>
         <div><div class="lbl">key</div>
           <ui-contacts for="s2" columns="1" card-theme="key" show-status><p-card name="James Walker" ext="035" status="Available" color="key"><p-msg>key：key 色框線與名字。</p-msg><p-msg>Second message.</p-msg></p-card></ui-contacts></div>
         <div><div class="lbl">neon</div>
           <ui-contacts for="s2" columns="1" card-theme="neon" show-status><p-card name="Ethan Carter" ext="123" status="Not registered" color="energetic"><p-msg>neon：energetic 螢光綠。</p-msg><p-msg>Second message.</p-msg></p-card></ui-contacts></div>
-        <div><div class="lbl">indigo</div>
-          <ui-contacts for="s2" columns="1" card-theme="indigo" show-status><p-card name="Gregory Winters" ext="103" status="Available" color="indigo"><p-msg>indigo：2px 靛藍框。</p-msg><p-msg>Second message.</p-msg></p-card></ui-contacts></div>
+        <div><div class="lbl">brave</div>
+          <ui-contacts for="s2" columns="1" card-theme="brave" show-status><p-card name="Gregory Winters" ext="103" status="Available" color="brave"><p-msg>brave：2px 亮鈷藍框。</p-msg><p-msg>Second message.</p-msg></p-card></ui-contacts></div>
         <div><div class="lbl">dreamy</div>
           <ui-contacts for="s2" columns="1" card-theme="dreamy" show-status><p-card name="Harley Johnson" ext="037" status="Available" color="pink"><p-msg>dreamy：粉色虛線框。</p-msg><p-msg>Second message.</p-msg></p-card></ui-contacts></div>
         <div><div class="lbl">double</div>
@@ -153,7 +153,7 @@
 &lt;p-card card-theme="paper" …&gt;…&lt;/p-card&gt;                  ← 單張覆寫
 &lt;p-card card-theme="bar" color="green" …&gt;…&lt;/p-card&gt;      ← tint、bar 會用卡片的 color
 
-可用值：night、cocoa、paper、key、neon、indigo、dreamy、double、tint、bar
+可用值：night、cocoa、paper、key、neon、brave、dreamy、double、tint、bar
 優先順序：p-card 個別屬性 → p-card 的 card-theme → ui-contacts 個別屬性 → ui-contacts 的 card-theme</pre>
   </section>
 
@@ -329,7 +329,7 @@ p-msg 的 likes、best、low、tags、reply 只對 ui-post 有效；typed、side
 
     <h3 class="cat c-green">三、樣式與色彩（ui-contacts，皆可覆寫）</h3>
     <table class="attr"><tr><th>屬性</th><th>值</th><th>預設</th><th>說明</th></tr>
-      <tr><td>card-theme</td><td>night、cocoa、paper、key、neon、indigo、dreamy、double、tint、bar</td><td>night</td><td>預設樣式組合，一次設定下面各項。</td></tr>
+      <tr><td>card-theme</td><td>night、cocoa、paper、key、neon、brave、dreamy、double、tint、bar</td><td>night</td><td>預設樣式組合，一次設定下面各項。</td></tr>
       <tr><td>card-bg</td><td>顏色</td><td>依 theme</td><td>卡片底色。</td></tr>
       <tr><td>card-border-color</td><td>顏色</td><td>依 theme</td><td>卡片框線色。</td></tr>
       <tr><td>card-border-width</td><td>px</td><td>依 theme</td><td>卡片框線粗細，0 為無框。</td></tr>

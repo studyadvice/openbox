@@ -42,7 +42,7 @@
 | `row-style` | `lines`、`dashed`、`striped`、`none` | 依外觀 | 列與列之間改成細線、虛線、交錯底色或無線，蓋過外觀本身的設定。 |
 | `first-col` | `filled`、`accent`、`bold` | 無 | 第一欄改成實心色帶、強調色粗體或白色粗體，讓第一欄變成項目欄。 |
 | `mark-color` | 色名或色碼 | 同 `color` | 強調列（列首寫 `!`）的顏色。 |
-| `color` | 色名或色碼 | 依外觀 | 強調色，用 18 色的色名。 |
+| `color` | 色名或色碼 | 依外觀 | 強調色，用 19 色的色名。 |
 | `font-size` | CSS 長度 | `1rem` | 字級。 |
 | `chart-target` | 選擇器或 id | 無 | 徽章產生的圖表要放的目標區域。沒寫就不會自己放圖，只發出事件。 |
 | `chart-mode` | `replace`、`append` | `replace` | 後點的徽章取代先前的圖，或疊加在後面。 |
@@ -60,7 +60,7 @@
 | `score` | 第一欄強調色粗體，數字欄放大 | `key` | 排名、分數、KPI |
 | `tiles` | 每一列是一塊圓角色塊，列與列之間留空隙 | `gray` | 待辦、作業、狀態清單 |
 | `frame` | 強調色圓角外框，表頭下方一條強調色線 | `key` | 想讓整張表自成一塊的重點資料 |
-| `side` | 第一欄是實心色帶 | `indigo` | 「項目｜說明」的對照表，可以不寫表頭 |
+| `side` | 第一欄是實心色帶 | `brave` | 「項目｜說明」的對照表，可以不寫表頭 |
 
 `banner`、`side` 與 `head-style="filled"` 用 `bg-alternative` 當色帶時自動配白字，其他顏色配深色字。
 
@@ -106,7 +106,7 @@
 **任何外觀加實心表頭**
 
 ```html
-<mini-table pre-theme="compact" head-style="filled" color="indigo" head="語塊 | 次數">
+<mini-table pre-theme="compact" head-style="filled" color="brave" head="語塊 | 次數">
   a stone's throw from | 12
   rain or shine | 7
 </mini-table>
@@ -126,7 +126,7 @@
 **實心表頭、欄寬與色名標籤**
 
 ```html
-<mini-table pre-theme="banner" color="indigo" head="語塊 | 次數" col-widths="3:1">
+<mini-table pre-theme="banner" color="brave" head="語塊 | 次數" col-widths="3:1">
   <c-key>a stone's throw from</c-key> | 12
   rain or shine | 7
 </mini-table>

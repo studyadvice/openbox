@@ -65,7 +65,7 @@ JSON 格式：`{ "type": "line", "series": ["A","B"], "rows": [{ "label": "2010"
 | `x-title`、`y-title`、`label-rotate` | 無、無、`auto` | 水平軸與垂直軸標題（橫條圖的 `x-title` 在下方的數值軸）；類別標籤太擠時自動斜放，也可寫角度。 |
 | `theme`、`ramp` | 無、`auto` | 主色（色票名稱或 CSS 顏色），其餘系列色由元件以同色相漸層算出，任意系列數都適用；第一個系列是主色，後面漸淡。主色太淺會自動改為漸深，`ramp` 可選 `light`、`dark` 強制。`colors` 有寫時優先。也適用 column、bar、line、pie。 |
 | `normalize` | `true` | 只用於 `stack`：每列換算成 100%；`false` 時依各列總和相對最大列。 |
-| `colors` | 內建依序色 | 系列或扇形的顏色，逗號分隔；預設依序為 key、playful、violet、green、yellow、pink、blue、red、indigo、salmon、calm、dreamy。 |
+| `colors` | 內建依序色 | 系列或扇形的顏色，逗號分隔；預設依序為 key、playful、violet、green、yellow、pink、blue、red、brave、salmon、calm、dreamy。 |
 | `text-color`、`title-color`、`grid-color`、`axis-color` | `shell`、`vanilla`、`bg-alternative`、`gray` | 文字、標題、格線、軸線。 |
 | `bg` | 自動 | 只用在扇形之間的分隔線，預設往上找第一個不透明的背景色。 |
 | `font-size`、`height` | `1`（rem 倍率）、`320px` | 基礎字級倍率；單獨使用時的高度（放進撐滿的格子會依格子縮放）。 |

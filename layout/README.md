@@ -702,7 +702,7 @@ uc.sequenceTotal;    // 總步數
 **指定狀態與連結步驟**
 
 ```html
-<ui-steps line arrows arrow-icon="arrow-right-circle" color="indigo" done-color="green">
+<ui-steps line arrows arrow-icon="arrow-right-circle" color="brave" done-color="green">
   <step-item label="第一課" status="done" href="lesson-1.html"></step-item>
   <step-item label="第二課" status="current" color="energetic"></step-item>
   <step-item label="第三課" status="todo" disabled tooltip="尚未開放"></step-item>

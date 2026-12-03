@@ -67,7 +67,7 @@
   const PALETTE = {
     base: '#0C0D0C', shell: '#C6C7BD',
     vanilla: '#DBEDD8', yellow: '#E3D322',
-    indigo: '#778CE1', pink: '#FF91D7',
+    brave: '#4F8BFF', pink: '#FF91D7',
     /* 新色票 */
     red: '#EF6661',
     green: '#71CD76',
@@ -78,6 +78,7 @@
     key: '#51DBCF',
     calm: '#A3C4BC',
     quiet: '#8EA4DE',
+    sage:  '#96AE76',
     playful: '#FFA987',
     urgent: '#FF2E63',
     energetic: '#B6FF00',
@@ -146,7 +147,7 @@ ui-steps .uis-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:
 ui-steps .uis-text{display:flex;flex-direction:column;gap:2px;min-width:0;}
 ui-steps .uis-h .uis-text{margin:8px 0 0 0;align-items:center;}
 ui-steps .uis-label{font-size:0.95rem;font-weight:700;line-height:1.4;}
-ui-steps .uis-note{font-size:0.8rem;color:${PALETTE.indigo};line-height:1.4;}
+ui-steps .uis-note{font-size:0.8rem;color:${PALETTE.brave};line-height:1.4;}
 ui-steps step-item[data-status="current"] .uis-label{color:var(--uis-accent);}
 ui-steps step-item[data-active] .uis-label{color:${PALETTE.vanilla};}
 
@@ -177,7 +178,7 @@ ui-steps .uis-head:empty{display:none;}
 ui-steps .uis-body{line-height:1.7;}
 ui-steps .uis-body > :first-child{margin-top:0;}
 ui-steps .uis-body > :last-child{margin-bottom:0;}
-ui-steps .uis-ph{color:${PALETTE.indigo};font-size:0.95rem;text-align:center;border:1px dashed ${PALETTE.indigo};border-radius:8px;padding:24px 16px;}
+ui-steps .uis-ph{color:${PALETTE.brave};font-size:0.95rem;text-align:center;border:1px dashed ${PALETTE.brave};border-radius:8px;padding:24px 16px;}
 ui-steps .uis-alert{background:${PALETTE.base};border:1px solid ${PALETTE.red};color:${PALETTE.red};border-radius:6px;padding:12px 16px;margin:0;font-size:0.95rem;}
 
 ui-steps .uis-btn{display:inline-flex;align-items:center;gap:6px;border:2px solid transparent;border-radius:6px;padding:6px 14px;margin:4px 8px 4px 0;font-size:0.95rem;font-weight:600;line-height:1.4;cursor:pointer;text-decoration:none;}
@@ -568,7 +569,7 @@ ${variantCSS}
 (function () {
   'use strict';
   if (typeof document === 'undefined' || document.getElementById('ui-color-tags')) return;
-  var COLORS = { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', indigo:'#778CE1', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A' };
+  var COLORS = { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', brave:'#4F8BFF', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', sage:'#96AE76', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A' };
   var css = [];
   Object.keys(COLORS).forEach(function (k) { css.push('c-' + k + '{color:' + COLORS[k] + '}'); });
   var s = document.createElement('style'); s.id = 'ui-color-tags'; s.textContent = css.join('\n');

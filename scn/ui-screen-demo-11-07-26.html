@@ -10,8 +10,8 @@
 <style>
   :root{
     --background:#0C0D0C;--shell:#C6C7BD;--vanilla:#DBEDD8;--yellow:#E3D322;--pink:#FF91D7;--red:#EF6661;
-    --energetic:#B6FF00;--green:#71CD76;--blue:#5DBAE8;--indigo:#778CE1;--violet:#B484E8;--gray:#86877F;
-    --key:#51DBCF;--bg-alternative:#2D2D2D;--calm:#A3C4BC;--quiet:#8EA4DE;--playful:#FFA987;--urgent:#FF2E63;
+    --energetic:#B6FF00;--green:#71CD76;--blue:#5DBAE8;--brave:#4F8BFF;--violet:#B484E8;--gray:#86877F;
+    --key:#51DBCF;--bg-alternative:#2D2D2D;--calm:#A3C4BC;--quiet:#8EA4DE;--sage:#96AE76;--playful:#FFA987;--urgent:#FF2E63;
   }
   body{background:var(--background);color:var(--shell);font-size:1rem;}
   code{color:var(--key);}
@@ -43,7 +43,7 @@
   .alert.alert-ui .btn-close{filter:invert(1) grayscale(1);padding:16px;}
 
   /* 範例 1：AI 味 */
-  .mock-ai{height:100%;padding:96px 56px 40px;background:linear-gradient(135deg,var(--indigo),var(--violet));color:var(--vanilla);}
+  .mock-ai{height:100%;padding:96px 56px 40px;background:linear-gradient(135deg,var(--brave),var(--violet));color:var(--vanilla);}
   .mock-ai .pill{display:inline-block;padding:6px 16px;border:2px solid var(--vanilla);border-radius:999px;font-size:.85rem;font-weight:700;letter-spacing:.08em;}
   .mock-ai h3{font-size:3.6rem;font-weight:800;margin:20px 0 14px;line-height:1.05;color:var(--vanilla);}
   .mock-ai h3 em{font-style:normal;color:var(--yellow);}
@@ -55,7 +55,7 @@
   .mock-ai .email b{padding:12px 24px;border-radius:999px;background:var(--pink);color:var(--background);font-size:1rem;}
 
   /* 範例 1：設計過 */
-  .mock-pro{height:100%;padding:80px 56px 40px;background:linear-gradient(180deg,var(--playful) 0%,var(--pink) 26%,var(--indigo) 56%,var(--bg-alternative) 100%);display:flex;justify-content:flex-end;align-items:center;}
+  .mock-pro{height:100%;padding:80px 56px 40px;background:linear-gradient(180deg,var(--playful) 0%,var(--pink) 26%,var(--brave) 56%,var(--bg-alternative) 100%);display:flex;justify-content:flex-end;align-items:center;}
   .ledger{width:min(580px,100%);background:rgba(12,13,12,0.88);border:1px solid var(--gray);border-radius:18px;padding:22px 24px;color:var(--shell);}
   .ledger-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
   .ledger-head b{display:block;color:var(--vanilla);font-size:1.05rem;}
@@ -121,7 +121,7 @@
   .wf.wire .bar.s{width:55%;}
   .wf.wire .circ{width:48px;height:48px;border-radius:50%;border:2px dashed var(--gray);margin-bottom:18px;}
   .wf.final .card-x:nth-child(1){background:var(--bg-alternative);color:var(--vanilla);}
-  .wf.final .card-x:nth-child(2){background:var(--indigo);color:var(--background);}
+  .wf.final .card-x:nth-child(2){background:var(--brave);color:var(--background);}
   .wf.final .card-x:nth-child(3){background:var(--energetic);color:var(--background);}
   .wf.final .card-x i{font-size:2rem;display:block;margin-bottom:14px;}
   .wf.final .card-x b{display:block;font-size:1.25rem;margin-bottom:6px;}
@@ -225,7 +225,7 @@
       <div class="t-bar"><span style="width:72%"></span></div>
     </div>
   </ui-screen-before>
-  <ui-screen-after label="夜間" label-icon="moon-stars-fill" label-bg="indigo" label-color="background">
+  <ui-screen-after label="夜間" label-icon="moon-stars-fill" label-bg="brave" label-color="background">
     <div class="theme night">
       <div class="t-head"><span class="t-title">本週學習進度</span><span class="t-chip">第 45 週</span></div>
       <div class="t-stats">
@@ -419,8 +419,8 @@
   <ui-screen-before bg="bg-alternative">
     <div class="fix-pane" style="color:var(--vanilla)"><h3>Before</h3>bg="bg-alternative"</div>
   </ui-screen-before>
-  <ui-screen-after bg="indigo,violet">
-    <div class="fix-pane" style="color:var(--background);text-align:right"><h3>After</h3>bg="indigo,violet"</div>
+  <ui-screen-after bg="brave,violet">
+    <div class="fix-pane" style="color:var(--background);text-align:right"><h3>After</h3>bg="brave,violet"</div>
   </ui-screen-after>
 </ui-screen>
     </script>
@@ -438,7 +438,7 @@
 <div style="height:300px;padding:16px;border:1px dashed #86877F;border-radius:16px">
   <ui-screen height="100%" radius="12" border-width="3" border-gradient="sunset" style="height:100%">
     <ui-screen-before label="父元素 300px" bg="bg-alternative"></ui-screen-before>
-    <ui-screen-after label="height=100%" bg="indigo,violet"></ui-screen-after>
+    <ui-screen-after label="height=100%" bg="brave,violet"></ui-screen-after>
   </ui-screen>
 </div>
     </script>

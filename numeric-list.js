@@ -43,7 +43,7 @@
     shell:    '#C6C7BD',
     vanilla:  '#DBEDD8',
     yellow:   '#E3D322',
-    indigo:   '#778CE1',
+    brave:    '#4F8BFF',
     pink:     '#FF91D7',
     /* 新色票 */
     red: '#EF6661',
@@ -55,6 +55,7 @@
     key: '#51DBCF',
     calm: '#A3C4BC',
     quiet: '#8EA4DE',
+    sage:  '#96AE76',
     playful: '#FFA987',
     urgent: '#FF2E63',
     energetic: '#B6FF00',
@@ -72,7 +73,7 @@
 
     accentColors: [
       '#5DBAE8', '#B484E8', '#71CD76', '#E3D322', '#FFA987',
-      '#FF91D7', '#EF6661', '#778CE1', '#DBEDD8', '#C6C7BD'
+      '#FF91D7', '#EF6661', '#4F8BFF', '#DBEDD8', '#C6C7BD'
     ],
 
     backgroundColor:      '#0C0D0C',
@@ -472,11 +473,11 @@
    *    同頁錨點 (#id) → 瀏覽器原生跳轉
    *    外部 URL       → 頁面導航（搭配 link-target="_blank"）
    *
-   *  漸層預設：indigo (#778CE1) → blue (#5DBAE8)，方向 135deg
+   *  漸層預設：brave (#4F8BFF) → blue (#5DBAE8)，方向 135deg
    *  from / to / dir 屬性可覆蓋，支援 Palette 名稱或任意 CSS 色值。
    * ═══════════════════════════════════════════════════════════════════ */
   function buildAd(data) {
-    var fromColor = resolveColor(data.from, 'from') || Palette.indigo;
+    var fromColor = resolveColor(data.from, 'from') || Palette.brave;
     var toColor   = resolveColor(data.to,   'to')   || Palette.blue;
     var dir       = data.dir || '135deg';
 
@@ -779,7 +780,7 @@
 (function () {
   'use strict';
   if (typeof document === 'undefined' || document.getElementById('ui-color-tags')) return;
-  var COLORS = { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', indigo:'#778CE1', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A' };
+  var COLORS = { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', brave:'#4F8BFF', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', sage:'#96AE76', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A' };
   var css = [];
   Object.keys(COLORS).forEach(function (k) { css.push('c-' + k + '{color:' + COLORS[k] + '}'); });
   var s = document.createElement('style'); s.id = 'ui-color-tags'; s.textContent = css.join('\n');

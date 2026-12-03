@@ -65,7 +65,7 @@
     shell:    '#C6C7BD',
     vanilla:  '#DBEDD8',
     yellow:   '#E3D322',
-    indigo:   '#778CE1',
+    brave:    '#4F8BFF',
     pink:     '#FF91D7',
     /* 新色票 */
     red: '#EF6661',
@@ -77,6 +77,7 @@
     key: '#51DBCF',
     calm: '#A3C4BC',
     quiet: '#8EA4DE',
+    sage:  '#96AE76',
     playful: '#FFA987',
     urgent: '#FF2E63',
     energetic: '#B6FF00',
@@ -849,7 +850,7 @@
 
   var _cpPalette = [
     BRAND.yellow, BRAND.blue,   BRAND.violet,   BRAND.green,
-    BRAND.playful, BRAND.pink,   BRAND.red,      BRAND.indigo,
+    BRAND.playful, BRAND.pink,   BRAND.red,      BRAND.brave,
     BRAND.vanilla, BRAND.gray
   ];
   var _cpPaletteIdx = 0;
@@ -2189,7 +2190,7 @@
 (function () {
   'use strict';
   if (typeof document === 'undefined' || document.getElementById('ui-color-tags')) return;
-  var COLORS = { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', indigo:'#778CE1', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A' };
+  var COLORS = { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', brave:'#4F8BFF', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', sage:'#96AE76', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A' };
   var css = [];
   Object.keys(COLORS).forEach(function (k) { css.push('c-' + k + '{color:' + COLORS[k] + '}'); });
   var s = document.createElement('style'); s.id = 'ui-color-tags'; s.textContent = css.join('\n');
@@ -2230,12 +2231,12 @@
 
   var THEMES = {
     yellow: '#E3D322', pink: '#FF91D7', red: '#EF6661', green: '#71CD76',
-    blue: '#5DBAE8', indigo: '#778CE1', violet: '#B484E8', key: '#51DBCF',
-    calm: '#A3C4BC', quiet: '#8EA4DE', playful: '#FFA987', urgent: '#FF2E63',
+    blue: '#5DBAE8', brave: '#4F8BFF', violet: '#B484E8', key: '#51DBCF',
+    calm: '#A3C4BC', quiet: '#8EA4DE', sage: '#96AE76', playful: '#FFA987', urgent: '#FF2E63',
     energetic: '#B6FF00', dreamy: '#C394CD', salmon: '#FFC88A',
     shell: '#C6C7BD', vanilla: '#DBEDD8'
   };
-  var CYCLE = ['key', 'pink', 'yellow', 'green', 'blue', 'violet', 'playful', 'indigo'];
+  var CYCLE = ['key', 'pink', 'yellow', 'green', 'blue', 'violet', 'playful', 'brave'];
   var DARK = '#0C0D0C', ALT = '#2D2D2D', SHELL = '#C6C7BD';
   var POS = ['left', 'right', 'top', 'bottom'];
   var MODES = ['rings', 'lines', 'both', 'none'];

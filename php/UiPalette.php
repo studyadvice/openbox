@@ -23,12 +23,13 @@ final class UiPalette
         'red'            => '#EF6661',
         'green'          => '#71CD76',
         'blue'           => '#5DBAE8',
-        'indigo'         => '#778CE1',
+        'brave'          => '#4F8BFF',
         'violet'         => '#B484E8',
         'gray'           => '#86877F',
         'key'            => '#51DBCF',
         'calm'           => '#A3C4BC',
         'quiet'          => '#8EA4DE',
+        'sage'           => '#96AE76',
         'playful'        => '#FFA987',
         'urgent'         => '#FF2E63',
         'energetic'      => '#B6FF00',
@@ -44,16 +45,16 @@ final class UiPalette
 
     /** 各元件 JS 認得的色名；不在清單裡的色名會換成色碼輸出 */
     public const COMPONENT_NAMES = [
-        'cards' => ['base', 'shell', 'vanilla', 'yellow', 'indigo', 'pink', 'red', 'green', 'blue', 'violet',
-                    'gray', 'key', 'calm', 'quiet', 'playful', 'urgent', 'energetic', 'dreamy', 'salmon', 'bg-alternative'],
+        'cards' => ['base', 'shell', 'vanilla', 'yellow', 'brave', 'pink', 'red', 'green', 'blue', 'violet',
+                    'gray', 'key', 'calm', 'quiet', 'sage', 'playful', 'urgent', 'energetic', 'dreamy', 'salmon', 'bg-alternative'],
         'post'  => ['background', 'bg-alternative', 'shell', 'vanilla', 'yellow', 'pink', 'red', 'green', 'blue',
-                    'indigo', 'violet', 'gray', 'key', 'calm', 'quiet', 'playful', 'urgent', 'energetic', 'dreamy', 'salmon'],
-        'table' => ['shell', 'vanilla', 'yellow', 'indigo', 'pink', 'red', 'green', 'blue', 'violet', 'gray',
-                    'key', 'calm', 'quiet', 'playful', 'urgent', 'energetic', 'dreamy', 'salmon', 'bg-alternative'],
+                    'brave', 'violet', 'gray', 'key', 'calm', 'quiet', 'sage', 'playful', 'urgent', 'energetic', 'dreamy', 'salmon'],
+        'table' => ['shell', 'vanilla', 'yellow', 'brave', 'pink', 'red', 'green', 'blue', 'violet', 'gray',
+                    'key', 'calm', 'quiet', 'sage', 'playful', 'urgent', 'energetic', 'dreamy', 'salmon', 'bg-alternative'],
     ];
 
     /** 依底色自動選字色時，這些色名用淺色字 */
-    private const LIGHT_TEXT = ['background', 'bg-alternative', 'gray', 'indigo'];
+    private const LIGHT_TEXT = ['background', 'bg-alternative', 'gray', 'brave'];
 
     /** 色票名稱清單 */
     public static function names(): array

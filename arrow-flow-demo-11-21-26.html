@@ -212,7 +212,7 @@
       <div class="card" id="t3">按下方按鈕，指向 <b>Part 1</b><span class="cap">trigger="click"、trigger-by="btn-mp"、hide-after="3000"</span></div>
     </div>
     <arrow-pointer target="t1" text="Part 2" trigger="hover" color="salmon" from="top" duration="600"></arrow-pointer>
-    <arrow-pointer target="t2" text="Part 3" trigger="click" color="indigo" from="top" highlight="circle" duration="800"></arrow-pointer>
+    <arrow-pointer target="t2" text="Part 3" trigger="click" color="brave" from="top" highlight="circle" duration="800"></arrow-pointer>
     <arrow-pointer target="t3" text="Part 1" trigger="click" trigger-by="btn-mp" color="urgent" from="top" highlight="box" delay="200" hide-after="3000"></arrow-pointer>
     <div class="ctrl">
       <button class="btn" type="button" id="btn-mp">指向 Part 1</button>
@@ -382,7 +382,7 @@
     --blue:      #5DBAE8;
     --green:     #71CD76;
     --energetic:   #B6FF00;
-    --indigo:   #778CE1;
+    --brave:    #4F8BFF;
     --blue:    #5DBAE8;
     --green:     #71CD76;
     --green:  #71CD76;
@@ -511,7 +511,7 @@
       arrow-style="dashed"
       gap="80px"
       on-complete="done-2">
-      <flow-step title="原料入庫" header-color="indigo" border-color="indigo">
+      <flow-step title="原料入庫" header-color="brave" border-color="brave">
         掃描條碼並核對採購單，不符規格者立即退貨。
       </flow-step>
       <flow-step title="品質檢驗" header-color="violet">
@@ -747,8 +747,8 @@
       --yellow:   #E3D322;
       --focus:    #DBEDD8;
       --green:  #71CD76;
-      --info:     #778CE1;
-      --indigo:   #778CE1;
+      --info:     #4F8BFF;
+      --brave:    #4F8BFF;
       --pink:     #FF91D7;
       --energetic:   #B6FF00;
     }
@@ -1215,35 +1215,35 @@
         </h2>
         <p class="sec-desc">
           <code>arrow-tip</code> 控制頭部三角形比例，箭桿粗細固定不變 ·
-          <code>theme="indigo"</code> · 點擊各箭頭可展開第二框
+          <code>theme="brave"</code> · 點擊各箭頭可展開第二框
         </p>
       </div>
 
       <div class="tip-rows">
         <div class="tip-row">
           <span class="tip-label">sm</span>
-          <arrow-flow theme="indigo" arrow-tip="sm" gap="72px">
+          <arrow-flow theme="brave" arrow-tip="sm" gap="72px">
             <flow-step title="起點">初始步驟內容。</flow-step>
             <flow-step title="終點">下一步驟內容。</flow-step>
           </arrow-flow>
         </div>
         <div class="tip-row">
           <span class="tip-label">md</span>
-          <arrow-flow theme="indigo" arrow-tip="md" gap="72px">
+          <arrow-flow theme="brave" arrow-tip="md" gap="72px">
             <flow-step title="起點">初始步驟內容。</flow-step>
             <flow-step title="終點">下一步驟內容。</flow-step>
           </arrow-flow>
         </div>
         <div class="tip-row">
           <span class="tip-label">lg</span>
-          <arrow-flow theme="indigo" arrow-tip="lg" gap="72px">
+          <arrow-flow theme="brave" arrow-tip="lg" gap="72px">
             <flow-step title="起點">初始步驟內容。</flow-step>
             <flow-step title="終點">下一步驟內容。</flow-step>
           </arrow-flow>
         </div>
         <div class="tip-row">
           <span class="tip-label">xl</span>
-          <arrow-flow theme="indigo" arrow-tip="xl" gap="72px">
+          <arrow-flow theme="brave" arrow-tip="xl" gap="72px">
             <flow-step title="起點">初始步驟內容。</flow-step>
             <flow-step title="終點">下一步驟內容。</flow-step>
           </arrow-flow>
@@ -1440,7 +1440,7 @@
   <span class="a-tag">&lt;flow-step</span>
     <span class="a-attr">title</span>=<span class="a-val">"標題"</span>
     <span class="a-attr">header-color</span>=<span class="a-val">"violet"</span>  <span class="a-cm">&lt;!-- 覆蓋此框 header 底色 --&gt;</span>
-    <span class="a-attr">border-color</span>=<span class="a-val">"indigo"</span>    <span class="a-cm">&lt;!-- 覆蓋此框框線色       --&gt;</span>
+    <span class="a-attr">border-color</span>=<span class="a-val">"brave"</span>    <span class="a-cm">&lt;!-- 覆蓋此框框線色       --&gt;</span>
     <span class="a-attr">width</span>=<span class="a-val">"300px"</span>           <span class="a-cm">&lt;!-- 覆蓋此框寬度（優先於 step-width） --&gt;</span>
   <span class="a-tag">&gt;</span>
     支援 &lt;strong&gt;HTML&lt;/strong&gt; 標籤、&lt;ul&gt; 列表等
@@ -1465,7 +1465,7 @@ el.addEventListener(<span class="a-val">'flow-complete'</span>, e =&gt; console.
 
 <span class="a-cm">/* ─── 品牌色名 ── 17 色 ─────────────────────────────────────────────── */</span>
 bg  shell  violet  blue  warning  energetic  blue  green  green
-vanilla  yellow  focus  green  info  indigo  pink  dreamy</pre>
+vanilla  yellow  focus  green  info  brave   pink  dreamy</pre>
       </div>
     </section>
 

@@ -2,7 +2,7 @@
   'use strict';
   if (customElements.get('ui-contacts')) return;
 
-  const PALETTE = { base:'#0C0D0C', shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', indigo:'#778CE1', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A', 'bg-alternative':'#2D2D2D' };
+  const PALETTE = { base:'#0C0D0C', shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', brave:'#4F8BFF', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', sage:'#96AE76', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A', 'bg-alternative':'#2D2D2D' };
   const color = v => { if (!v) return ''; const t = String(v).trim(); return PALETTE[t.toLowerCase()] || t; };
   const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -16,7 +16,7 @@
     paper:  { cardBg:'vanilla',        cardBorderColor:'shell',          cardBorderWidth:1, cardBorderStyle:'solid',  cardBar:0, nameColor:'base',    metaColor:'gray',  iconColor:'bg-alternative', avatarBg:'bg-alternative', avatarTextColor:'vanilla', hoverColor:'bg-alternative' },
     key:    { cardBg:'base',           cardBorderColor:'key',            cardBorderWidth:1, cardBorderStyle:'solid',  cardBar:0, nameColor:'key',     metaColor:'calm',  iconColor:'key',            avatarBg:'key',            avatarTextColor:'base',    hoverColor:'energetic' },
     neon:   { cardBg:'base',           cardBorderColor:'energetic',      cardBorderWidth:1, cardBorderStyle:'solid',  cardBar:0, nameColor:'energetic', metaColor:'calm', iconColor:'energetic',     avatarBg:'energetic',      avatarTextColor:'base',    hoverColor:'yellow' },
-    indigo: { cardBg:'base',           cardBorderColor:'indigo',         cardBorderWidth:2, cardBorderStyle:'solid',  cardBar:0, nameColor:'vanilla', metaColor:'quiet', iconColor:'quiet',          avatarBg:'indigo',         avatarTextColor:'base',    hoverColor:'violet' },
+    brave: { cardBg:'base',           cardBorderColor:'brave',         cardBorderWidth:2, cardBorderStyle:'solid',  cardBar:0, nameColor:'vanilla', metaColor:'quiet', iconColor:'quiet',          avatarBg:'brave',         avatarTextColor:'base',    hoverColor:'violet' },
     dreamy: { cardBg:'base',           cardBorderColor:'dreamy',         cardBorderWidth:1, cardBorderStyle:'dashed', cardBar:0, nameColor:'pink',    metaColor:'dreamy', iconColor:'dreamy',        avatarBg:'dreamy',         avatarTextColor:'base',    hoverColor:'pink' },
     double: { cardBg:'base',           cardBorderColor:'shell',          cardBorderWidth:4, cardBorderStyle:'double', cardBar:0, nameColor:'vanilla', metaColor:'gray',  iconColor:'shell',          avatarBg:'shell',          avatarTextColor:'base',    hoverColor:'yellow' },
     /* 以下兩組會用到每張卡片自己的 color */
@@ -38,7 +38,7 @@
   /* 可以寫在 p-card 上覆寫的設定 */
   const CARD_KEYS = ['cardTheme', 'cardBg', 'cardBorderColor', 'cardBorderWidth', 'cardBorderStyle', 'cardBar', 'nameColor', 'metaColor', 'iconColor', 'avatarBg', 'avatarTextColor', 'hoverColor', 'showStatus', 'statusDot', 'showExt', 'showMenu', 'showCall', 'showCount', 'typeAll', 'side', 'dataStyle'];
   /* 沒指定 color 的卡片，依序輪流配色 */
-  const AUTO_COLORS = ['blue', 'pink', 'green', 'playful', 'violet', 'key', 'yellow', 'dreamy', 'indigo', 'calm'];
+  const AUTO_COLORS = ['blue', 'pink', 'green', 'playful', 'violet', 'key', 'yellow', 'dreamy', 'brave', 'calm'];
   const STATUS_GUESS = [[/avail|online|線上|有空/i, 'green'], [/meet|busy|call|會議|忙/i, 'violet'], [/away|idle|離開/i, 'yellow'], [/dnd|disturb|勿擾/i, 'red']];
 
   const CSS = `

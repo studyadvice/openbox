@@ -35,13 +35,14 @@
 | `energetic` | `#B6FF00` | 螢光綠，活力強調 |
 | `green` | `#71CD76` | 綠，答對 |
 | `blue` | `#5DBAE8` | 藍 |
-| `indigo` | `#778CE1` | 靛 |
+| `brave` | `#4F8BFF` | 亮鈷藍 |
 | `violet` | `#B484E8` | 紫 |
 | `gray` | `#86877F` | 灰 |
 | `key` | `#51DBCF` | 深底上的亮色重點文字 |
 | `bg-alternative` | `#2D2D2D` | 配白字的深色重點底 |
 | `calm` | `#A3C4BC` | 平靜，放鬆的提示 |
 | `quiet` | `#8EA4DE` | 安靜，備註與次要資訊 |
+| `sage` | `#96AE76` | 鼠尾草綠，霧面的黃綠 |
 | `playful` | `#FFA987` | 輕鬆，遊戲與活動 |
 | `urgent` | `#FF2E63` | 緊急，截止與限時 |
 | `dreamy` | `#C394CD` | 夢幻，柔和的裝飾重點 |
@@ -189,7 +190,7 @@ I've <c-key>managed to stick to</c-key> a routine, <c-playful>rain or shine</c-p
 ```html
 <arrow-flow theme="energetic" reveal="single" animation="slide" gap="64px" on-complete="done-1">
   <flow-step title="Step 1">第一步內容</flow-step>
-  <flow-step title="Step 2" header-color="violet" border-color="indigo">第二步內容</flow-step>
+  <flow-step title="Step 2" header-color="violet" border-color="brave">第二步內容</flow-step>
   <flow-step title="Step 3">第三步內容</flow-step>
 </arrow-flow>
 <div id="done-1">流程完成，接著做練習題。</div>
@@ -216,7 +217,7 @@ I've <c-key>managed to stick to</c-key> a routine, <c-playful>rain or shine</c-p
 **卡片外觀**
 
 ```html
-<arrow-flow theme="indigo" arrow-style="dashed" arrow-glow
+<arrow-flow theme="brave" arrow-style="dashed" arrow-glow
             box-shadow="0 4px 24px rgba(0,0,0,.85)"
             border-radius="8px" header-gradient="down" header-accent-line="left"
             content-font-size="1rem" equal-height>
@@ -509,7 +510,7 @@ console.log(flow.current, flow.total);
 
 ### 屬性解說
 
-- **主題**：`data-theme` 一次設定一般色、進行中色、完成色、標題色與編號圓圈底色。可用名稱有 `violet`、`blue`、`indigo`、`green`、`yellow`、`energetic`、`dreamy`、`pink`、`shell`、`vanilla`、`red`、`gray`、`key`、`calm`、`quiet`、`playful`、`urgent`。套用主題後，個別的 `data-color-*` 仍可再覆寫。
+- **主題**：`data-theme` 一次設定一般色、進行中色、完成色、標題色與編號圓圈底色。可用名稱有 `violet`、`blue`、`brave`、`green`、`yellow`、`energetic`、`dreamy`、`pink`、`shell`、`vanilla`、`red`、`gray`、`key`、`calm`、`quiet`、`sage`、`playful`、`urgent`。套用主題後，個別的 `data-color-*` 仍可再覆寫。
 - **卡片底色自動推算**：只覆寫 `data-color-active`、`data-color-done` 或 `data-color-error`，而沒有指定對應的 `data-card-bg-*` 時，元件會依該色推算淡色卡片底色，讓顏色保持一致。
 - **推進模式**：`mode="progress"` 會在每張卡片右下角放推進按鈕，按下即把下一步設為進行中；按下最後一步則全部標記完成並觸發 `bps:complete`。`mode="progress-show"` 行為相同，但尚未輪到的步驟完全隱藏，按下按鈕才以動畫逐張出現。推進模式不會自動設定起點，請在第一個 `<bp-step>` 加上 `data-state="active"`。
 - **推進按鈕形狀**：只有圖示時是正圓形，只有文字或圖文並列時是膠囊形，圖示與文字都為空時不放按鈕。
@@ -669,7 +670,7 @@ BPStepper.THEMES;                       // 主題設定
 
 | 屬性 | 值 | 預設 | 說明 |
 | --- | --- | --- | --- |
-| `theme` | 主題名稱 | `green` | 意群按鈕的配色。可用 `shell`、`violet`、`green`、`energetic`、`dreamy`、`blue`、`vanilla`、`yellow`、`indigo`、`pink`、`red`、`gray`、`key`、`calm`、`quiet`、`playful`、`urgent`。 |
+| `theme` | 主題名稱 | `green` | 意群按鈕的配色。可用 `shell`、`violet`、`green`、`energetic`、`dreamy`、`blue`、`vanilla`、`yellow`、`brave`、`pink`、`red`、`gray`、`key`、`calm`、`quiet`、`sage`、`playful`、`urgent`。 |
 | `level-colors` | 逗號分隔的顏色 | 內建八色 | 依序覆寫第 1、2、3 級的圓點顏色。 |
 | `border-width` | 長度 | `1.5px` | 意群按鈕的邊框粗細。 |
 | `border-style` | CSS 邊框樣式 | `solid` | 意群按鈕的邊框樣式。 |
@@ -836,7 +837,7 @@ window.ChunkDemoConfig = { defaultTheme: 'blue', showPreview: true, mode: 'dots'
 
 | 屬性 | 值 | 說明 |
 | --- | --- | --- |
-| `from` | 色盤名稱或 CSS 顏色 | 漸層起始色。預設 `indigo`。 |
+| `from` | 色盤名稱或 CSS 顏色 | 漸層起始色。預設 `brave`。 |
 | `to` | 色盤名稱或 CSS 顏色 | 漸層結束色。預設 `blue`。 |
 | `dir` | CSS 角度 | 漸層方向。預設 `135deg`。 |
 | `href` | URL 或 `#錨點` | 整列變成連結，行為與原生 `<a href>` 相同。 |
@@ -986,7 +987,7 @@ window.ChunkDemoConfig = { defaultTheme: 'blue', showPreview: true, mode: 'dots'
 <ui-list theme-color="violet" gap="8px" hover="pink" active="yellow">
   <list-item number="A">第一個重點</list-item>
   <list-item number="B" fx-color="blue" hover-fx="bar">第二個重點</list-item>
-  <list-item-ad from="pink" to="indigo" dir="90deg" href="https://example.com" link-target="_blank">外部資源</list-item-ad>
+  <list-item-ad from="pink" to="brave" dir="90deg" href="https://example.com" link-target="_blank">外部資源</list-item-ad>
 </ui-list>
 ```
 
@@ -1518,7 +1519,7 @@ PracticeTracker.phraseCollectedOrder;  // 依收藏順序排列的片語
 **起訖畫面裝飾、按鈕文字與頁首同步**
 
 ```html
-<slider-show theme="energetic" start-style="gradient-border" start-colors="pink,indigo"
+<slider-show theme="energetic" start-style="gradient-border" start-colors="pink,brave"
              end-style="corner-tag" end-colors="green,yellow"
              next-part-btn-text="繼續" finish-btn-text="結束練習" show-restart="false"
              update-title="true" title-template="第 {slide} / {total} 張">
@@ -1760,7 +1761,7 @@ UiBank.normalize('  look   after ');           // 'look after'
 | `btn-color` | 跟隨 `accent-color` | 按鈕外框，主要按鈕的底色。 |
 | `alert-color` | 跟隨 `accent-color` | 批改完成提示框的顏色。 |
 
-顏色值可以是品牌色名稱（不分大小寫，`bg` 與 `background` 都等於 `base`）、`名稱/不透明度`（例如 `blue/0.9`）、`#hex`、`rgb()`、`rgba()`、`hsl()` 或 CSS 顏色關鍵字。不透明度低於 0.78 的 `rgba()` 會被忽略，`名稱/不透明度` 會被提高到 0.78。無法辨識的值會在主控台警告並改用預設色。可用的品牌色名稱有 `base`、`shell`、`violet`、`blue`、`energetic`、`dreamy`、`green`、`vanilla`、`yellow`、`indigo`、`pink`、`red`、`gray`、`key`、`bg-alternative`、`calm`、`quiet`、`playful`、`urgent`。
+顏色值可以是品牌色名稱（不分大小寫，`bg` 與 `background` 都等於 `base`）、`名稱/不透明度`（例如 `blue/0.9`）、`#hex`、`rgb()`、`rgba()`、`hsl()` 或 CSS 顏色關鍵字。不透明度低於 0.78 的 `rgba()` 會被忽略，`名稱/不透明度` 會被提高到 0.78。無法辨識的值會在主控台警告並改用預設色。可用的品牌色名稱有 `base`、`shell`、`violet`、`blue`、`energetic`、`dreamy`、`green`、`vanilla`、`yellow`、`brave`、`pink`、`red`、`gray`、`key`、`bg-alternative`、`calm`、`quiet`、`sage`、`playful`、`urgent`。
 
 ### 互動方式
 
@@ -2523,7 +2524,7 @@ cli.rate = 2;                              // 播放倍率
 
 ```html
 <dual-hr></dual-hr>
-<dual-hr color-left="pink" color-right="indigo" ratio="2:8" thickness="3px"></dual-hr>
+<dual-hr color-left="pink" color-right="brave" ratio="2:8" thickness="3px"></dual-hr>
 <dual-hr color-left="energetic" color-right="transparent" ratio="3:7" thickness="2px"></dual-hr>
 ```
 

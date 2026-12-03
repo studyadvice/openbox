@@ -633,7 +633,7 @@ split 的規則
     <div class="sec-title"><h2>範例 10：搭配 ui-contacts，同一則同時用 stage 與 reveal</h2><p>p-msg 寫 stage 就會傳給 ui-stream（ui-contacts 同步更新）。第二則左邊換圖，右邊同時帶出解說。</p></div>
     <div style="display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:start;">
       <ui-contacts for="e20" columns="1" show-menu="false">
-        <p-card name="不定詞片語、名詞" card-theme="indigo">
+        <p-card name="不定詞片語、名詞" card-theme="brave">
           <p-msg stage="#st-adj">This cafe doesn't serve hot drinks to go.</p-msg>
           <p-msg stage="#st-noun-s" reveal="note19">It really helps me get going in the morning to have a black coffee before work.</p-msg>
           <p-msg stage="#st-noun-o">I need to grab a black coffee before the meeting.</p-msg>
@@ -643,7 +643,7 @@ split 的規則
       <ui-stream id="e20" mode="live" stage="left" stage-width="60" stage-start="#st-cover" height="400" animation="pop" avatar-size="36"></ui-stream>
     </div>
     <pre style="margin:16px 0 0 0">&lt;ui-contacts for="e20" columns="1" show-menu="false"&gt;
-  &lt;p-card name="不定詞片語、名詞" card-theme="indigo"&gt;
+  &lt;p-card name="不定詞片語、名詞" card-theme="brave"&gt;
     &lt;p-msg stage="#st-adj"&gt;This cafe doesn't serve hot drinks to go.&lt;/p-msg&gt;
     &lt;p-msg stage="#st-noun-s" reveal="note19"&gt;It really helps me …&lt;/p-msg&gt;   ← 左邊換圖，右邊帶出解說
     &lt;p-msg stage="#st-noun-o"&gt;I need to grab a black coffee before the meeting.&lt;/p-msg&gt;
@@ -945,7 +945,7 @@ _stageSet(v, anim) { … }
     <div class="sec-title"><h2>基礎範例 2：自訂角色、控制列在下、pop 動畫</h2><p>stream-role 新增「考官」與「考生」，system 改色；avatar-size、bubble-width、bubble-radius 調整版面。</p></div>
     <div class="two">
       <ui-stream id="ex2" controls controls-position="bottom" counter="false" animation="pop" height="420"
-                 avatar-size="44" bubble-width="70" bubble-radius="4" gap="18" accent="playful" system-color="indigo" border-color="gray" labels="開始,停,下一句,再來一次">
+                 avatar-size="44" bubble-width="70" bubble-radius="4" gap="18" accent="playful" system-color="brave" border-color="gray" labels="開始,停,下一句,再來一次">
         <stream-role name="examiner" label="Examiner" color="playful" icon="person-badge-fill" side="left" data-style="filled"></stream-role>
         <stream-role name="candidate" label="Candidate" color="blue" icon="person-fill" side="right" data-style="outline"></stream-role>
         <stream-item from="system">Part 3 討論：Rivers and cities</stream-item>
@@ -958,7 +958,7 @@ _stageSet(v, anim) { … }
       <div>
         <pre>&lt;ui-stream controls controls-position="bottom" counter="false" animation="pop" height="420"
            avatar-size="44" bubble-width="70" bubble-radius="4" gap="18"
-           accent="playful" system-color="indigo" border-color="gray"
+           accent="playful" system-color="brave" border-color="gray"
            labels="開始,停,下一句,再來一次"&gt;
   &lt;stream-role name="examiner" label="Examiner" color="playful" icon="person-badge-fill"
                side="left" data-style="filled"&gt;&lt;/stream-role&gt;
@@ -1030,7 +1030,7 @@ window.UiStreamConfig = { speed: 20, itemDelay: 800, teacherColor: 'green' };</p
                    gap="22" gap-same="6" gap-system="30" bubble-padding="12px 18px" line-height="1.8" avatar-position="bottom"
                    background="bg-alternative" border-color="shell" mark-color="energetic" accent="yellow"
                    pause-style="overlay" typing-indicator labels=",,,">
-          <stream-role name="teacher" text-color="vanilla" color="indigo"></stream-role>
+          <stream-role name="teacher" text-color="vanilla" color="brave"></stream-role>
           <stream-role name="student" image="https://i.pravatar.cc/80?img=47"></stream-role>
           <stream-item from="system">step 模式：每一則都要按「下一則」。gap-system 讓這一則前後留白更多。</stream-item>
           <stream-item from="student" name="Amy">The city is very big and very crowded.</stream-item>
@@ -1048,7 +1048,7 @@ window.UiStreamConfig = { speed: 20, itemDelay: 800, teacherColor: 'green' };</p
            bubble-padding="12px 18px" line-height="1.8" avatar-position="bottom"
            background="bg-alternative" border-color="shell" mark-color="energetic" accent="yellow"
            pause-style="overlay" typing-indicator labels=",,,"&gt;
-  &lt;stream-role name="teacher" text-color="vanilla" color="indigo"&gt;&lt;/stream-role&gt;   ← 覆寫內建角色
+  &lt;stream-role name="teacher" text-color="vanilla" color="brave"&gt;&lt;/stream-role&gt;   ← 覆寫內建角色
   &lt;stream-role name="student" image="https://…/avatar.jpg"&gt;&lt;/stream-role&gt;
   &lt;stream-item from="student" name="Amy"&gt;The city is very big…&lt;/stream-item&gt;
   &lt;stream-item from="student" name="Amy"&gt;And there are a lot of cars.&lt;/stream-item&gt;   ← 同角色連續，用 gap-same

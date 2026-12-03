@@ -79,7 +79,7 @@
 | `theme` | 強調色 | 圖示 | App 名稱 | 介面語言 |
 | --- | --- | --- | --- | --- |
 | `default` | key | 雲 | 雲端硬碟 | 中文 |
-| `school` | indigo | 學士帽 | Class Drive | 英文 |
+| `school` | brave | 學士帽 | Class Drive | 英文 |
 | `office` | blue | 公事包 | Team Files | 英文 |
 | `studio` | pink | 調色盤 | Studio Assets | 英文 |
 | `archive` | yellow | 箱子 | Archive | 英文 |

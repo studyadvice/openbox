@@ -81,7 +81,7 @@
 | `reply-note` | 只用來回覆你，不會公開。 | 電郵欄位下方的小字，空字串隱藏。 |
 | `remember` | 開 | 記住暱稱與電郵。 |
 | `reply-font-size` | 同 `font-size` | 欄位字級；純數字視為 rem，也可寫 px、rem、em。 |
-| `reply-border` | 同 `border-color` | 欄位框線，例如 `2 solid key`、`1px dashed #778CE1`。 |
+| `reply-border` | 同 `border-color` | 欄位框線，例如 `2 solid key`、`1px dashed #4F8BFF`。 |
 | `reply-accent` | 同 `accent` | 欄位聚焦框與勾選框的主題色。 |
 | `reply-bg` | 同 `bg` | 欄位底色。 |
 | `reply-padding` | `8 12` | 欄位內距（px），一個或兩個數字。 |

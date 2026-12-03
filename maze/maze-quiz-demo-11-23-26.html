@@ -19,7 +19,7 @@
   .ver.v4{background:#5DBAE8}
   .ver.v5{background:#71CD76}
   .ver.v6{background:#DE8EC9}
-  .ver.v7{background:#778CE1}
+  .ver.v7{background:#4F8BFF}
   .ver.v8{background:#E3D322}
   .ver.v9{background:#71CD76}
   .ver.v10b{background:#FF91D7}
@@ -33,13 +33,13 @@
   .pulse-row > div{flex:1 1 0;min-width:0}
   .pulse-row h4{font-size:1rem;font-weight:700;color:#FFA987;margin:0 0 8px}
   .switch-row{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 16px}
-  .switch-row .btn{font-size:.9375rem;border-color:#778CE1;color:#778CE1;padding:6px 16px}
-  .switch-row .btn.active,.switch-row .btn:hover{background:#778CE1;color:#0C0D0C;border-color:#778CE1}
+  .switch-row .btn{font-size:.9375rem;border-color:#4F8BFF;color:#4F8BFF;padding:6px 16px}
+  .switch-row .btn.active,.switch-row .btn:hover{background:#4F8BFF;color:#0C0D0C;border-color:#4F8BFF}
   .switch-now{font-size:.9375rem;color:#C6C7BD;margin:0 0 12px}
   .switch-now code{color:#FF91D7}
   .lead-text{font-size:1.0625rem;color:#C6C7BD;margin:0 0 16px}
   .note{font-size:.9375rem;color:#86877F;margin:0 0 16px}
-  .info-box{background:#2D2D2D;border:1px solid #778CE1;color:#DBEDD8;border-radius:12px;padding:16px 20px;margin:16px 0 0}
+  .info-box{background:#2D2D2D;border:1px solid #4F8BFF;color:#DBEDD8;border-radius:12px;padding:16px 20px;margin:16px 0 0}
   .info-box + .info-box{margin-top:12px}
   kbd{background:#C6C7BD;color:#0C0D0C;font-size:.875rem;font-weight:700;border-radius:6px;padding:2px 8px}
   .divider{border:0;border-top:2px dashed #2D2D2D;margin:64px 0 0}
@@ -138,7 +138,7 @@
 
   <h2>範例六：面板放在頁面最底部，示範自動捲動<span class="ver">修改一</span></h2>
   <p class="note">這個迷宮的題目面板放在本頁最底部。按「開始解謎」或快捷鍵後，答案從出口跳出時會自動平滑捲動到底部的空格再飛進去。</p>
-  <maze-quiz id="m6" cols="8" rows="7" maze-width="360" route-colors="#B6FF00,#778CE1" controls="maze" autoplay="false"
+  <maze-quiz id="m6" cols="8" rows="7" maze-width="360" route-colors="#B6FF00,#4F8BFF" controls="maze" autoplay="false"
              question="The more you practise, the _____ you get." answer="better"></maze-quiz>
 
   <h2>範例七：自訂按鈕文字與尺寸，跳過彩帶，開始前隱藏迷宮<span class="ver v3">修改二</span></h2>
@@ -168,7 +168,7 @@
 
   <h2>範例十一：自訂標題與揭曉文字<span class="ver v4">修改三</span></h2>
   <p class="note">設定 <code>label-title="Unit 5 Grammar"</code>、<code>label-reveal="Correct answer: {answer}"</code>，<code>{answer}</code> 會換成答案。</p>
-  <maze-quiz cols="10" rows="8" autoplay="false" route-colors="indigo,dreamy"
+  <maze-quiz cols="10" rows="8" autoplay="false" route-colors="brave,dreamy"
              label-title="Unit 5 Grammar" label-reveal="Correct answer: {answer}"
              question="By the time we arrived, the film _____ already started." answer="had"></maze-quiz>
 
@@ -209,7 +209,7 @@
   <p class="note">本頁引用 repo 的 <code>bp-styles.css</code>。<code>p-3</code> 把棕色框的內距從 32px 改成 Bootstrap 的 1rem；<code>bp-lnh-5</code> 是 <code>line-height:2.5em</code>，以題目字級計算，長題目換行時行距明顯拉開。左邊是同一題的預設面板，方便對照。</p>
   <div class="lesson">
     <div class="lesson-maze">
-      <maze-quiz id="m17" cols="9" rows="9" maze-width="380" route-colors="indigo,dreamy" controls="maze" autoplay="false"
+      <maze-quiz id="m17" cols="9" rows="9" maze-width="380" route-colors="brave,dreamy" controls="maze" autoplay="false"
                  question="Although the weather forecast predicted heavy rain, we decided to _____ with our picnic plans anyway." answer="go ahead"></maze-quiz>
     </div>
     <div class="lesson-card">
@@ -666,7 +666,7 @@ chip.style.backgroundColor = chip-bg;
 chip.style.color = chip-color;</span></pre></div>
   </div>
 
-  <h3 style="color:#778CE1;margin-top:48px">修改六</h3>
+  <h3 style="color:#4F8BFF;margin-top:48px">修改六</h3>
 
   <h3>16. 題目面板的 extra-class</h3>
   <p class="cmp-desc">原本的字級寫死成 rem，只看 &lt;html&gt; 的字級，任何加在面板上的 fs-* 都不會影響題目；預設樣式的權重又高於一般類別，p-3、bp-lnh-5 這類沒有 !important 的類別也蓋不過去。修改六把可調整的屬性集中到 .mq-panel，並降低權重。</p>

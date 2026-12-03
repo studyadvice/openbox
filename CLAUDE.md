@@ -78,7 +78,7 @@
 - `rgba` 的透明度盡量不使用，需要時先和使用者討論。
 - 使用者可以自己決定的數值（px、rem、em、%、ms、秒、比例、透明度、Bootstrap 間距類別如 `mb-3`）不含數字 4，改用最接近又不含 4 的數字。色碼、套件版本號、網址、日期與教學內容本身的數字不受限制。
 - 提示訊息用 Bootstrap alert，不用 `alert()`，盡量減少需要使用者互動的對話框。
-- 配色用色票：background `#0C0D0C`、bg-alternative `#2D2D2D`（background 之上的區域底色）、shell `#C6C7BD`、vanilla `#DBEDD8`、yellow `#E3D322`、pink `#FF91D7`、red `#EF6661`、green `#71CD76`、blue `#5DBAE8`、indigo `#778CE1`、violet `#B484E8`、key `#51DBCF`、calm `#A3C4BC`、quiet `#8EA4DE`、playful `#FFA987`、urgent `#FF2E63`、energetic `#B6FF00`、dreamy `#C394CD`、salmon `#FFC88A`。
+- 配色用色票：background `#0C0D0C`、bg-alternative `#2D2D2D`（background 之上的區域底色）、shell `#C6C7BD`、vanilla `#DBEDD8`、yellow `#E3D322`、pink `#FF91D7`、red `#EF6661`、green `#71CD76`、blue `#5DBAE8`、brave `#4F8BFF`、violet `#B484E8`、key `#51DBCF`、calm `#A3C4BC`、quiet `#8EA4DE`、sage `#96AE76`、playful `#FFA987`、urgent `#FF2E63`、energetic `#B6FF00`、dreamy `#C394CD`、salmon `#FFC88A`。
 
 ## 交付規則
 

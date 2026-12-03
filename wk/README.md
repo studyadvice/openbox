@@ -18,7 +18,7 @@
 
 ```html
 <ui-week week-label="11 月 23 日 – 29 日" today="週三" open-item replay>
-  <wk-cat name="上課" color="indigo"></wk-cat>
+  <wk-cat name="上課" color="brave"></wk-cat>
   <wk-event day="週一" start="9:00" end="10:30" title="寫作課" cat="上課" location="301 教室">帶 Task 2 草稿。</wk-event>
   <wk-event day="週二" start="14:00" end="15:30" title="口說練習" cat="上課" move-to="週四 15:00"></wk-event>
   <wk-event day="週五" start="9:00" end="12:00" title="全真模考" new></wk-event>
@@ -44,7 +44,7 @@
 
 ## 分類 wk-cat
 
-`<wk-cat name="上課" color="indigo">` 定義分類名稱與顏色，會列在左側。
+`<wk-cat name="上課" color="brave">` 定義分類名稱與顏色，會列在左側。
 
 ## 什麼時候可以重來
 
@@ -55,7 +55,7 @@
 | `theme` | 強調色 | 圖示 | App 名稱 | 介面語言 |
 | --- | --- | --- | --- | --- |
 | `default` | key | 月曆 | 行事曆 | 中文 |
-| `school` | indigo | 學士帽 | Class Timetable | 英文 |
+| `school` | brave | 學士帽 | Class Timetable | 英文 |
 | `clinic` | green | 十字 | Clinic Diary | 英文 |
 | `fitness` | energetic | 啞鈴 | Gym Schedule | 英文 |
 | `travel` | blue | 飛機 | Trip Planner | 英文 |

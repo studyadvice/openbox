@@ -110,7 +110,7 @@
 
 ### 顏色清單
 
-`violet`、`blue`、`energetic`、`dreamy`、`green`、`vanilla`、`yellow`、`indigo`、`pink`、`gold`、`shell`、`red`、`gray`、`key`、`bg-alternative`、`calm`、`quiet`、`playful`、`urgent`。
+`violet`、`blue`、`energetic`、`dreamy`、`green`、`vanilla`、`yellow`、`brave`、`pink`、`gold`、`shell`、`red`、`gray`、`key`、`bg-alternative`、`calm`、`quiet`、`sage`、`playful`、`urgent`。
 
 按鈕也有對應的顏色類別 `ir-btn--顏色`。要新增顏色，修改檔案開頭的 `BrandColors` 物件即可，相關樣式會自動產生。
 
@@ -442,7 +442,7 @@ g.reset();                            // 重設整個群組
 ### 9. 手動繼續與重試
 
 ```html
-<info-region id="q3" quiz quiz-item color="indigo" answer="c"
+<info-region id="q3" quiz quiz-item color="brave" answer="c"
              manual-next quiz-next-label="下一題 ▶" show-retry retry-label="再試一次"
              correct-next="q4" wrong-next="q4">
   ...

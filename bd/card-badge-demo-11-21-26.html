@@ -87,12 +87,12 @@ code { color: #FFA987; }
       <script type="text/plain" class="demo-src">
 <div class="row">
   <span class="lab">xs sm md re lg xl</span>
-  <card-badge size="xs" theme="indigo" text="xs"></card-badge>
-  <card-badge size="sm" theme="indigo" text="sm"></card-badge>
-  <card-badge size="md" theme="indigo" text="md"></card-badge>
-  <card-badge size="re" theme="indigo" text="re"></card-badge>
-  <card-badge size="lg" theme="indigo" text="lg"></card-badge>
-  <card-badge size="xl" theme="indigo" text="xl"></card-badge>
+  <card-badge size="xs" theme="brave" text="xs"></card-badge>
+  <card-badge size="sm" theme="brave" text="sm"></card-badge>
+  <card-badge size="md" theme="brave" text="md"></card-badge>
+  <card-badge size="re" theme="brave" text="re"></card-badge>
+  <card-badge size="lg" theme="brave" text="lg"></card-badge>
+  <card-badge size="xl" theme="brave" text="xl"></card-badge>
 </div>
 <div class="row">
   <span class="lab">圖示</span>
@@ -108,7 +108,7 @@ code { color: #FFA987; }
 
   <section class="part" id="alert">
     <h2>提示訊息：alert-theme 與 alert-variant</h2>
-    <p class="lead"><code>alert-theme</code> 的值是色盤名稱，或 <code>#</code>、<code>rgb()</code> 開頭的 CSS 顏色，預設 <code>indigo</code>。<code>alert-variant</code> 有 <code>fill</code>（填滿，文字色自動調整）、<code>outline</code>（單線）、<code>double</code>（雙線）。點下面的徽章會在頁面上跳出提示。</p>
+    <p class="lead"><code>alert-theme</code> 的值是色盤名稱，或 <code>#</code>、<code>rgb()</code> 開頭的 CSS 顏色，預設 <code>brave</code>。<code>alert-variant</code> 有 <code>fill</code>（填滿，文字色自動調整）、<code>outline</code>（單線）、<code>double</code>（雙線）。點下面的徽章會在頁面上跳出提示。</p>
     <div class="demo" data-demo>
       <h3>三種樣式與三種顏色寫法</h3>
       <div class="grid2">
@@ -266,7 +266,7 @@ code { color: #FFA987; }
     <div class="demo"><table class="ref">
       <thead><tr><th style="width:200px">屬性</th><th style="width:300px">範例</th><th>說明</th></tr></thead>
       <tbody>
-        <tr><td><code>alert-theme</code></td><td><code>alert-theme="#FF91D7"</code></td><td>取代舊的 <code>alert-type</code>。色盤名稱、<code>#</code> 色碼或 <code>rgb()</code>，預設 <code>indigo</code>。</td></tr>
+        <tr><td><code>alert-theme</code></td><td><code>alert-theme="#FF91D7"</code></td><td>取代舊的 <code>alert-type</code>。色盤名稱、<code>#</code> 色碼或 <code>rgb()</code>，預設 <code>brave</code>。</td></tr>
         <tr><td><code>alert-variant</code></td><td><code>alert-variant="double"</code></td><td><code>fill</code>（預設）、<code>outline</code> 單線、<code>double</code> 雙線。</td></tr>
         <tr><td><code>reveal-target</code></td><td><code>reveal-target="a, b, c"</code></td><td>點擊後顯示多個元素。顯示後觸發 <code>badge-reveal</code> 事件，<code>e.detail</code> 含 <code>ids</code>、<code>revealed</code>、<code>missing</code>。</td></tr>
         <tr><td>已移除</td><td><code>type</code>、<code>value</code>、<code>format</code>、<code>warning-days</code>、<code>count</code>、<code>max-count</code>、<code>show-zero</code>、<code>dot-mode</code>、<code>count-animate</code>、<code>alert-type</code></td><td>格式化日期與計數功能整組移除，<code>badge-click</code> 的 <code>detail</code> 也不再含 <code>type</code>、<code>value</code>、<code>count</code>。</td></tr>
@@ -290,7 +290,7 @@ code { color: #FFA987; }
   });
 
   /* 即時設定器 */
-  var NAMES = ['shell', 'vanilla', 'yellow', 'indigo', 'pink', 'red', 'green', 'blue', 'violet', 'key', 'calm', 'quiet', 'playful', 'urgent', 'energetic', 'dreamy', 'salmon'];
+  var NAMES = ['shell', 'vanilla', 'yellow', 'brave', 'pink', 'red', 'green', 'blue', 'violet', 'key', 'calm', 'quiet', 'sage', 'playful', 'urgent', 'energetic', 'dreamy', 'salmon'];
   ['c-theme', 'a-theme'].forEach(function (id) {
     var sel = document.getElementById(id);
     NAMES.forEach(function (n) { var o = document.createElement('option'); o.textContent = n; sel.appendChild(o); });

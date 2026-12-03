@@ -29,7 +29,7 @@
   const PALETTE = {
     base: '#0C0D0C', shell: '#C6C7BD',
     vanilla: '#DBEDD8', yellow: '#E3D322',
-    indigo: '#778CE1', pink: '#FF91D7',
+    brave: '#4F8BFF', pink: '#FF91D7',
     /* 新色票 */
     red: '#EF6661',
     green: '#71CD76',
@@ -40,6 +40,7 @@
     key: '#51DBCF',
     calm: '#A3C4BC',
     quiet: '#8EA4DE',
+    sage:  '#96AE76',
     playful: '#FFA987',
     urgent: '#FF2E63',
     energetic: '#B6FF00',
@@ -48,8 +49,8 @@
     'bg-alternative': '#2D2D2D'
   };
   const BG = PALETTE.base;
-  const LS_PALETTE = ['blue', 'yellow', 'violet', 'playful', 'green', 'pink', 'indigo', 'red', 'vanilla', 'gray'];
-  const CM_PALETTE = ['blue', 'yellow', 'violet', 'playful', 'green', 'red', 'indigo', 'pink', 'vanilla', 'gray'];
+  const LS_PALETTE = ['blue', 'yellow', 'violet', 'playful', 'green', 'pink', 'brave', 'red', 'vanilla', 'gray'];
+  const CM_PALETTE = ['blue', 'yellow', 'violet', 'playful', 'green', 'red', 'brave', 'pink', 'vanilla', 'gray'];
 
   const color = (v, d = '') => {
     if (!v) return d;
@@ -164,7 +165,7 @@ spotlight{display:none;}
 .urm-body{line-height:1.7;}
 .urm-body > :first-child{margin-top:0;}
 .urm-body > :last-child{margin-bottom:0;}
-.urm-ph{color:${PALETTE.indigo};font-size:0.95rem;text-align:center;border:1px dashed ${PALETTE.indigo};border-radius:8px;padding:20px 16px;}
+.urm-ph{color:${PALETTE.brave};font-size:0.95rem;text-align:center;border:1px dashed ${PALETTE.brave};border-radius:8px;padding:20px 16px;}
 .urm-alert{background:${BG};border:1px solid ${PALETTE.red};color:${PALETTE.red};border-radius:6px;padding:12px 16px;margin:0;font-size:0.95rem;}
 
 layer-switch{display:block;color:${PALETTE.shell};}
@@ -738,7 +739,7 @@ collocation-map{display:inline-block;vertical-align:middle;color:${PALETTE.shell
 (function () {
   'use strict';
   if (typeof document === 'undefined' || document.getElementById('ui-color-tags')) return;
-  var COLORS = { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', indigo:'#778CE1', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A' };
+  var COLORS = { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', brave:'#4F8BFF', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', sage:'#96AE76', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A' };
   var css = [];
   Object.keys(COLORS).forEach(function (k) { css.push('c-' + k + '{color:' + COLORS[k] + '}'); });
   var s = document.createElement('style'); s.id = 'ui-color-tags'; s.textContent = css.join('\n');

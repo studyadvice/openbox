@@ -77,7 +77,7 @@ body{background:var(--bp-base);color:var(--bp-vanilla);font-family:system-ui,-ap
   table.ref td:nth-child(2){font-family:Consolas,monospace;color:#B6FF00;white-space:nowrap}
   .swatches{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;font-size:.8rem}
   .swatches span{background:#161816;border-radius:6px;padding:6px 8px}
-  .alert-dark-custom{background:#161816;border:1px solid #778CE1;color:#C6C7BD;font-size:.85rem;padding:8px 14px;margin:8px 12px 0 12px}
+  .alert-dark-custom{background:#161816;border:1px solid #4F8BFF;color:#C6C7BD;font-size:.85rem;padding:8px 14px;margin:8px 12px 0 12px}
   code{color:#FF91D7}
 </style>
 <!-- ===== body ===== -->
@@ -138,7 +138,7 @@ body{background:var(--bp-base);color:var(--bp-vanilla);font-family:system-ui,-ap
   <ui-detail-ladder
     direction="down"
     border="true"
-    border-color="#778CE1"
+    border-color="#4F8BFF"
     padding="16px 20px"
     step-gap="22px"
     step-font-size="0.9rem"
@@ -146,7 +146,7 @@ body{background:var(--bp-base);color:var(--bp-vanilla);font-family:system-ui,-ap
     line-width="2px"
     show-divider="true"
     divider-style="dotted"
-    divider-color="#778CE1"
+    divider-color="#4F8BFF"
     progress-height="10px"
     progress-color="#5DBAE8"
     progress-color-end="#B484E8"
@@ -172,11 +172,11 @@ body{background:var(--bp-base);color:var(--bp-vanilla);font-family:system-ui,-ap
   </ui-detail-ladder>
 <pre>&lt;ui-detail-ladder
   direction="down"
-  border="true" border-color="#778CE1"
+  border="true" border-color="#4F8BFF"
   padding="16px 20px"
   step-gap="22px" step-font-size="0.9rem"
   line-style="dashed" line-width="2px"
-  show-divider="true" divider-style="dotted" divider-color="#778CE1"
+  show-divider="true" divider-style="dotted" divider-color="#4F8BFF"
   progress-height="10px"
   progress-color="#5DBAE8" progress-color-end="#B484E8"
   progress-text="第 {n} 階，共 {total} 階"
@@ -245,7 +245,7 @@ body{background:var(--bp-base);color:var(--bp-vanilla);font-family:system-ui,-ap
 
 <h3>1. ini-collapse 預設收合</h3>
 <div class="demo-row">
-  <ui-detail-ladder id="demo4" ini-collapse ini-title="預設收合，點擊展開" border="true" border-color="#778CE1" padding="12px 16px">
+  <ui-detail-ladder id="demo4" ini-collapse ini-title="預設收合，點擊展開" border="true" border-color="#4F8BFF" padding="12px 16px">
     <ladder-step label="籠統說法">
       <step-title icon="bi-chat-square-quote">原本的說法</step-title>
       <step-body>Exercise is <mark>crucial</mark> for me.</step-body>
@@ -384,8 +384,8 @@ icon="bi bi-star-fill"
   <span style="color:#E3D322">c10 yellow</span>
   <span style="color:#DBEDD8">c11 focus</span>
   <span style="color:#71CD76">c12 green</span>
-  <span style="color:#778CE1">c13 info</span>
-  <span style="color:#778CE1">c14 indigo</span>
+  <span style="color:#4F8BFF">c13 info</span>
+  <span style="color:#4F8BFF">c14 brave</span>
   <span style="color:#FF91D7">c15 pink</span>
   <span style="color:#B6FF00">c16 energetic</span>
 </div>
@@ -517,7 +517,7 @@ icon="bi bi-star-fill"
   .tag-new{color:#71CD76}
   pre{background:#161816;color:#DBEDD8;border:1px solid #2a2b29;border-radius:8px;padding:16px;font-size:.8rem;margin:12px 0 0 0;white-space:pre-wrap}
   code{color:#FF91D7}
-  .alert-dark-custom{background:#161816;border:1px solid #778CE1;color:#C6C7BD;font-size:.9rem;padding:10px 16px;margin:12px 0 0 0}
+  .alert-dark-custom{background:#161816;border:1px solid #4F8BFF;color:#C6C7BD;font-size:.9rem;padding:10px 16px;margin:12px 0 0 0}
 </style>
 <!-- ===== body ===== -->
 <div class="page">
@@ -544,7 +544,7 @@ icon="bi bi-star-fill"
     <h3 class="tag-new"><i class="bi bi-check-circle"></i> v1.2（修正後，實際元件）</h3>
     <ui-detail-ladder bg="base" title-color="key" body-color="vanilla" pill-bg="energetic"
       current-color="pink" active-color="Blue" line-active-color="blue" hl-bg="yellow"
-      progress-color="green" progress-color-end="KEY" border="true" border-color="indigo">
+      progress-color="green" progress-color-end="KEY" border="true" border-color="brave">
       <ladder-step label="籠統說法">
         <step-title icon="chat-square-quote" icon-color="yellow">原本的說法</step-title>
         <step-body>The bus was <mark>so crowded</mark>.</step-body>
@@ -601,7 +601,7 @@ icon="bi bi-star-fill"
 
 <h2>可用的品牌色名稱</h2>
 <p style="font-size:.95rem;line-height:1.9">
-  <c-shell>shell</c-shell>、<c-vanilla>vanilla</c-vanilla>、<c-yellow>yellow</c-yellow>、<c-pink>pink</c-pink>、<c-red>red</c-red>、<c-green>green</c-green>、<c-blue>blue</c-blue>、<c-indigo>indigo</c-indigo>、<c-violet>violet</c-violet>、<c-gray>gray</c-gray>、<c-key>key</c-key>、<c-calm>calm</c-calm>、<c-quiet>quiet</c-quiet>、<c-playful>playful</c-playful>、<c-urgent>urgent</c-urgent>、<c-energetic>energetic</c-energetic>、<c-dreamy>dreamy</c-dreamy>，另有 <code>base</code>（#0C0D0C）與 <code>bg-alternative</code>（#2D2D2D）。
+  <c-shell>shell</c-shell>、<c-vanilla>vanilla</c-vanilla>、<c-yellow>yellow</c-yellow>、<c-pink>pink</c-pink>、<c-red>red</c-red>、<c-green>green</c-green>、<c-blue>blue</c-blue>、<c-brave>brave</c-brave>、<c-violet>violet</c-violet>、<c-gray>gray</c-gray>、<c-key>key</c-key>、<c-calm>calm</c-calm>、<c-quiet>quiet</c-quiet>、<c-sage>sage</c-sage>、<c-playful>playful</c-playful>、<c-urgent>urgent</c-urgent>、<c-energetic>energetic</c-energetic>、<c-dreamy>dreamy</c-dreamy>，另有 <code>base</code>（#0C0D0C）與 <code>bg-alternative</code>（#2D2D2D）。
 </p>
 
 <h2 style="color:#71CD76;border-bottom-color:#71CD76">v1.2 更新：theme 屬性</h2>
@@ -727,7 +727,7 @@ customElements.get('ui-detail-ladder').themes
   table.ref td{padding:7px 10px;border-bottom:1px solid #222422;vertical-align:top}
   table.ref td:first-child{color:#E3D322;font-family:Consolas,monospace;white-space:nowrap}
   table.ref td:nth-child(2){font-family:Consolas,monospace;color:#B6FF00;white-space:nowrap}
-  .alert-dark-custom{background:#161816;border:1px solid #778CE1;color:#C6C7BD;font-size:.85rem;padding:8px 14px;margin:8px 12px 0 12px}
+  .alert-dark-custom{background:#161816;border:1px solid #4F8BFF;color:#C6C7BD;font-size:.85rem;padding:8px 14px;margin:8px 12px 0 12px}
   .tagdemo span{display:inline-block;border-radius:999px;padding:0 10px;color:#0C0D0C;font-size:.8rem;margin:0 6px 0 0}
 </style>
 <!-- ===== body ===== -->
@@ -784,7 +784,7 @@ customElements.get('ui-detail-ladder').themes
     ini-collapse
     ini-title="Part 3 範例：城市生活的優缺點"
     border="true"
-    border-color="#778CE1"
+    border-color="#4F8BFF"
     padding="14px 18px"
     split="50%"
     card-active-border="#FF91D7"
@@ -814,7 +814,7 @@ customElements.get('ui-detail-ladder').themes
 <pre>&lt;ui-insight
   ini-collapse
   ini-title="Part 3 範例：城市生活的優缺點"
-  border="true" border-color="#778CE1"
+  border="true" border-color="#4F8BFF"
   padding="14px 18px"
   split="50%"
   card-active-border="#FF91D7"
@@ -1039,7 +1039,7 @@ tag 填 lr、gra、fc、p 會變成內建標籤；
 :root{
   --c-base:#0C0D0C; --c-shell:#C6C7BD; --c-violet:#B484E8; --c-blue:#5DBAE8; --c-warning:#EF6661;
   --c-energetic:#B6FF00; --c-blue:#5DBAE8; --c-green:#71CD76; --c-green:#71CD76; --c-vanilla:#DBEDD8;
-  --c-yellow:#E3D322; --c-focus:#DBEDD8; --c-green:#71CD76; --c-info:#778CE1; --c-indigo:#778CE1;
+  --c-yellow:#E3D322; --c-focus:#DBEDD8; --c-green:#71CD76; --c-info:#4F8BFF; --c-brave:#4F8BFF;
   --c-pink:#FF91D7; --c-energetic:#B6FF00;
   --bs-body-bg:#0C0D0C; --bs-body-color:#C6C7BD;
 }
@@ -1048,7 +1048,7 @@ body{background:var(--c-base);color:var(--c-shell);font-size:1rem}
 h1{font-size:1.75rem;color:var(--c-blue);margin:0 0 6px 0}
 h2{font-size:1.25rem;color:var(--c-violet);margin:40px 0 12px 0;padding:0 0 8px 0;border-bottom:1px dashed #2A2B29}
 .sub{color:var(--c-shell);font-size:0.9rem;margin:0 0 16px 0}
-.badge-date{background:var(--c-indigo);color:var(--c-focus);font-size:0.75rem;padding:4px 10px;border-radius:999px;margin:0 0 0 8px;vertical-align:middle}
+.badge-date{background:var(--c-brave);color:var(--c-focus);font-size:0.75rem;padding:4px 10px;border-radius:999px;margin:0 0 0 8px;vertical-align:middle}
 .panel{background:#161816;border:1px solid #2A2B29;border-radius:10px;padding:16px 18px}
 .codebox{background:#111311;border:1px solid #2A2B29;border-radius:8px;padding:14px 16px;margin:0;overflow:auto;font-size:0.8125rem;line-height:1.7;color:var(--c-shell)}
 .codebox .k{color:var(--c-violet)}
@@ -1275,7 +1275,7 @@ _css(name) {
   const NAMES = {
     base:'#0C0D0C', shell:'#C6C7BD', violet:'#B484E8', blue:'#5DBAE8', red:'#EF6661', energetic:'#B6FF00',
     blue:'#5DBAE8', green:'#71CD76', green:'#71CD76', vanilla:'#DBEDD8', yellow:'#E3D322', vanilla:'#DBEDD8',
-    green:'#71CD76', indigo:'#778CE1', indigo:'#778CE1', pink:'#FF91D7', dreamy:'#DE8EC9'
+    green:'#71CD76', brave:'#4F8BFF', brave:'#4F8BFF', pink:'#FF91D7', dreamy:'#DE8EC9'
   };
 
   const sw = document.getElementById('swatches');

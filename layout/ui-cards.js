@@ -66,7 +66,7 @@
   const PALETTE = {
     base: '#0C0D0C', shell: '#C6C7BD',
     vanilla: '#DBEDD8', yellow: '#E3D322',
-    indigo: '#778CE1',
+    brave: '#4F8BFF',
     pink: '#FF91D7',
     /* 新色票 */
     red: '#EF6661',
@@ -78,6 +78,7 @@
     key: '#51DBCF',
     calm: '#A3C4BC',
     quiet: '#8EA4DE',
+    sage:  '#96AE76',
     playful: '#FFA987',
     urgent: '#FF2E63',
     energetic: '#B6FF00',
@@ -278,7 +279,7 @@ ui-cards .uic-vlabel .uic-tcy{text-combine-upright:all;}
 ui-cards .uic-vlabel .uic-up{text-orientation:upright;}
 /* 直排檢查不通過：整組卡片不顯示 */
 ui-cards[data-error]{visibility:hidden;}
-ui-cards .uic-note{font-size:var(--uic-fs-note, 0.85rem);line-height:1.5;color:${PALETTE.indigo};}
+ui-cards .uic-note{font-size:var(--uic-fs-note, 0.85rem);line-height:1.5;color:${PALETTE.brave};}
 ui-cards .uic-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:var(--uic-jc);}
 ui-cards .uic-tag{--tg:var(--uic-tag-c, var(--uic-tag-def, ${PALETTE.blue}));--tg-on:var(--uic-tag-on, var(--uic-tag-on-def, ${PALETTE.base}));font-size:var(--uic-fs-tag, 0.75rem);line-height:1.5;border:1px solid var(--tg);color:var(--tg);border-radius:999px;padding:1px 8px;}
 ui-cards .uic-tags[data-tstyle="fill"] .uic-tag{background:var(--tg);color:var(--tg-on);}
@@ -290,7 +291,7 @@ ui-cards .uic-tags[data-tstyle="underline"] .uic-tag{border-width:0 0 2px 0;bord
 ui-cards .uic-body{font-size:var(--uic-fs-body, 0.95rem);line-height:1.7;}
 ui-cards .uic-body > :first-child{margin-top:0;}
 ui-cards .uic-body > :last-child{margin-bottom:0;}
-ui-cards .uic-foot{border-top:var(--uic-div);padding:10px var(--uic-pad);font-size:var(--uic-fs-footer, 0.85rem);color:${PALETTE.indigo};}
+ui-cards .uic-foot{border-top:var(--uic-div);padding:10px var(--uic-pad);font-size:var(--uic-fs-footer, 0.85rem);color:${PALETTE.brave};}
 ui-cards .uic-badge{position:absolute;top:8px;right:8px;z-index:1;display:inline-flex;align-items:center;gap:4px;background:var(--uic-badge-bg, ${PALETTE.red});color:var(--uic-badge-fg, ${PALETTE.vanilla});font-size:var(--uic-fs-badge, 0.75rem);font-weight:700;line-height:1.5;border-radius:999px;padding:1px 8px;}
 /* 角標浮在卡片右上角時，內容區頂端多留一列的高度，避免遮住第一行文字 */
 ui-cards card-item.uic-has-badge > .uic-main:first-child{padding-top:max(var(--uic-pad), calc(var(--uic-fs-badge, 0.75rem) * 2 + 16px));}
@@ -317,7 +318,7 @@ ui-cards card-item[data-flip-anim="fade"][data-flipped] > .uic-back,
 ui-cards card-item[data-flip-anim="fade"].uic-unflip > *{animation:uic-fade .35s ease;}
 ui-cards card-item[data-flip-anim="slide"][data-flipped] > .uic-back,
 ui-cards card-item[data-flip-anim="slide"].uic-unflip > *{animation:uic-slide .35s ease;}
-ui-cards .uic-flip-hint{font-size:0.75rem;color:${PALETTE.indigo};margin:10px 0 0 0;}
+ui-cards .uic-flip-hint{font-size:0.75rem;color:${PALETTE.brave};margin:10px 0 0 0;}
 ui-cards .uic-flipbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--uic-flipbar, var(--uic-c));transform-origin:left center;animation:uic-count linear forwards;}
 /* 翻面牌組（flip-deck）：同一格疊放多張卡片，只顯示目前這張；格子高度取最高的一張，換張時版面不跳動 */
 ui-cards .uic-deck{display:grid;min-width:0;}
@@ -350,7 +351,7 @@ ui-cards .uic-head:empty{display:none;}
 ui-cards .uic-pbody{line-height:1.7;}
 ui-cards .uic-pbody > :first-child{margin-top:0;}
 ui-cards .uic-pbody > :last-child{margin-bottom:0;}
-ui-cards .uic-ph{color:${PALETTE.indigo};font-size:0.95rem;text-align:center;border:1px dashed ${PALETTE.indigo};border-radius:8px;padding:24px 16px;}
+ui-cards .uic-ph{color:${PALETTE.brave};font-size:0.95rem;text-align:center;border:1px dashed ${PALETTE.brave};border-radius:8px;padding:24px 16px;}
 /* ══ 內容區主題 theme：外框 frame、底色 bg、標題 head、密度 size、特效 fx，各組各取一個 ══ */
 ui-cards .uic-panel{--uic-pac:var(--uic-head-c, ${PALETTE.violet});--uic-pac-on:#0C0D0C;--uic-pad-y:16px;--uic-pad-x:16px;}
 ui-cards .uic-panel .uic-head{color:var(--uic-pac);border-bottom-color:var(--uic-head-line, var(--uic-pac));}
@@ -1729,7 +1730,7 @@ ui-cards card-item[data-seq-on][data-seq-noframe]{border-color:var(--uic-accent)
 (function () {
   'use strict';
   if (typeof document === 'undefined' || document.getElementById('ui-color-tags')) return;
-  var COLORS = { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', indigo:'#778CE1', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A' };
+  var COLORS = { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', brave:'#4F8BFF', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', sage:'#96AE76', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A' };
   var css = [];
   Object.keys(COLORS).forEach(function (k) { css.push('c-' + k + '{color:' + COLORS[k] + '}'); });
   var s = document.createElement('style'); s.id = 'ui-color-tags'; s.textContent = css.join('\n');
@@ -1745,7 +1746,7 @@ ui-cards card-item[data-seq-on][data-seq-noframe]{border-color:var(--uic-accent)
 (function () {
   'use strict';
   if (typeof document === 'undefined') return;
-  const COLORS = (window.UiColorTags && window.UiColorTags.colors) || { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', indigo:'#778CE1', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A' };
+  const COLORS = (window.UiColorTags && window.UiColorTags.colors) || { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', brave:'#4F8BFF', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', sage:'#96AE76', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A' };
   const brandOf = (v) => {
     if (typeof v !== 'string') return v;
     const k = v.trim().toLowerCase();

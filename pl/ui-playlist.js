@@ -46,7 +46,7 @@
 
   if (customElements.get('ui-playlist')) return;
 
-  const PALETTE = { base:'#0C0D0C', shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', indigo:'#778CE1', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A', 'bg-alternative':'#2D2D2D' };
+  const PALETTE = { base:'#0C0D0C', shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', brave:'#4F8BFF', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', sage:'#96AE76', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A', 'bg-alternative':'#2D2D2D' };
   const color = v => { if (!v) return ''; const t = String(v).trim(); return PALETTE[t.toLowerCase()] || t; };
   const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -98,7 +98,7 @@
   const THEMES = {
     default: { accent: 'key',     accent2: 'violet',    icon: 'wave',    app: 'Listening Lab', lang: 'zh' },
     podcast: { accent: 'playful', accent2: 'salmon',    icon: 'mic',     app: 'Podcast Studio', lang: 'en', list: 'Episodes' },
-    lecture: { accent: 'indigo',  accent2: 'quiet',     icon: 'cap',     app: 'Lecture Hall',  lang: 'en', list: 'Lectures' },
+    lecture: { accent: 'brave',  accent2: 'quiet',     icon: 'cap',     app: 'Lecture Hall',  lang: 'en', list: 'Lectures' },
     radio:   { accent: 'yellow',  accent2: 'energetic', icon: 'radio',   app: 'City Radio',    lang: 'en', list: 'Programmes' },
     exam:    { accent: 'green',   accent2: 'calm',      icon: 'headset', app: 'Listening Test', lang: 'en', list: 'Sections' },
     music:   { accent: 'pink',    accent2: 'dreamy',    icon: 'music',   app: 'Tunes',         lang: 'en', list: 'Playlist' }

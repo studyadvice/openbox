@@ -87,7 +87,7 @@ h1{font-size:1.8rem;color:#51DBCF;margin:0 0 8px 0;}
       <p class="note">沒寫 <code>id</code> 時依順序對應 <code>{0}</code>、<code>{1}</code>；<code>&lt;cd-level&gt;</code> 內可用 <code>&lt;strong&gt;</code>、<code>&lt;em&gt;</code>。<code>border-style</code> 改變按鈕邊框樣式。</p>
       <div class="grid2"><div class="stage"></div><pre class="code-box"><code></code></pre></div>
       <script type="text/plain" class="demo-src">
-<chunk-demo theme="indigo" border-style="dashed" show-preview="true"
+<chunk-demo theme="brave" border-style="dashed" show-preview="true"
             sentence="The IELTS speaking test was {0}, but I {1}.">
   <cd-chunk icon="😅" label="Difficulty">
     <cd-level>hard</cd-level>
@@ -449,7 +449,7 @@ h1{font-size:1.8rem;color:#51DBCF;margin:0 0 8px 0;}
         <tr><td><code>mask-mode</code></td><td><code>true</code>、<code>false</code>（false）</td><td>意群先遮住，點開過才露出。</td></tr>
         <tr><td><code>long-chunk-threshold</code></td><td>0 到 1（0.52）</td><td>按鈕寬度超過句子框此比例時獨佔一行。</td></tr>
         <tr><td colspan="3"><h4>&lt;chunk-demo&gt; 外觀</h4></td></tr>
-        <tr><td><code>theme</code></td><td>主題名稱（green）</td><td>shell、violet、green、energetic、dreamy、blue、vanilla、yellow、indigo、pink、red、gray、key、calm、quiet、playful、urgent，不分大小寫。</td></tr>
+        <tr><td><code>theme</code></td><td>主題名稱（green）</td><td>shell、violet、green、energetic、dreamy、blue、vanilla、yellow、brave、pink、red、gray、key、calm、quiet、sage、playful、urgent，不分大小寫。</td></tr>
         <tr><td><code>level-colors</code></td><td>逗號分隔的顏色</td><td>依序覆寫第 1、2、3 級圓點顏色，可寫品牌色名稱。</td></tr>
         <tr><td><code>border-width</code>、<code>border-style</code></td><td>（1.5px、solid）</td><td>意群按鈕邊框。</td></tr>
         <tr><td><code>width</code>、<code>dropdown-width</code>、<code>button-width</code></td><td>長度</td><td>元件寬度、選單最小寬度、按鈕最小寬度。</td></tr>
@@ -500,7 +500,7 @@ h1{font-size:1.8rem;color:#51DBCF;margin:0 0 8px 0;}
   });
 
   /* 主題一覽 */
-  const COLORS = { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', indigo:'#778CE1', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#DE8EC9' };
+  const COLORS = { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', brave:'#4F8BFF', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', sage:'#96AE76', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#DE8EC9' };
   const grid = document.getElementById('theme-grid');
   Object.keys(COLORS).forEach(t => {
     grid.insertAdjacentHTML('beforeend',

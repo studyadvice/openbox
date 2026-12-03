@@ -161,8 +161,8 @@
 | `vanilla` | `#DBEDD8` | |
 | `green` | `#71CD76` | |
 | `focus` | `#DBEDD8` | |
-| `indigo` | `#778CE1` | |
-| `info` | `#778CE1` | |
+| `brave` | `#4F8BFF` | |
+| `info` | `#4F8BFF` | |
 | `gold` | `#C9973F` | 內建電流動畫 |
 
 ### 外觀
@@ -218,7 +218,7 @@ PopoverConfig.set({
 PopoverConfig.addTheme('brand', {
   bg: '#0e0a18',          // 背景色
   titleColor: '#B484E8',  // 標題文字與輪播按鈕色
-  borderColor: '#778CE1'  // 邊框、箭頭與分隔線色
+  borderColor: '#4F8BFF'  // 邊框、箭頭與分隔線色
 });
 ```
 
@@ -351,7 +351,7 @@ PopoverConfig.addTheme('emerald-volt', {
 
 預設圖示：`announcement` 為 `bi-megaphone-fill`，`promo` 為 `bi-tag-fill`，`sticky` 為 `bi-info-circle-fill`。
 
-`color` 可以填的名稱有 `violet`、`blue`、`green`、`yellow`、`energetic`、`dreamy`、`pink`、`vanilla`、`indigo`、`shell`、`red`、`gray`、`key`、`calm`、`quiet`、`playful`、`urgent` 以及 `gold`。`gold` 有深金底色與緩慢掃過的閃光。
+`color` 可以填的名稱有 `violet`、`blue`、`green`、`yellow`、`energetic`、`dreamy`、`pink`、`vanilla`、`brave`、`shell`、`red`、`gray`、`key`、`calm`、`quiet`、`sage`、`playful`、`urgent` 以及 `gold`。`gold` 有深金底色與緩慢掃過的閃光。
 
 ### 事件
 
@@ -401,7 +401,7 @@ BpNotice._reCSS();
 ### 2. 文法規則輪播
 
 ```html
-<span data-popover-theme="indigo" data-popover-color="indigo"
+<span data-popover-theme="brave" data-popover-color="brave"
       data-popover-title="現在完成式" data-popover-target="#tpl-pp"
       data-popover-interval="0">現在完成式</span>
 
@@ -516,13 +516,13 @@ function loadUnit(id) {
 
 ```js
 PopoverConfig.addTheme('member', {
-  bg: '#0e0a18', titleColor: '#B484E8', borderColor: '#778CE1',
+  bg: '#0e0a18', titleColor: '#B484E8', borderColor: '#4F8BFF',
   fx: 'electric', fxCore: '#FF91D7', fxDim: '#2A1850'
 });
 ```
 
 ```html
-<span data-popover-theme="member" data-popover-color="#778CE1"
+<span data-popover-theme="member" data-popover-color="#4F8BFF"
       data-popover-title="會員專屬" data-popover-content="登入後即可使用。">會員功能</span>
 ```
 

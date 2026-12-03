@@ -96,7 +96,7 @@
 | --- | --- | --- | --- | --- | --- |
 | `default` | key | 波形 | Listening Lab | 播放清單 | 中文 |
 | `podcast` | playful | 麥克風 | Podcast Studio | Episodes | 英文 |
-| `lecture` | indigo | 學士帽 | Lecture Hall | Lectures | 英文 |
+| `lecture` | brave | 學士帽 | Lecture Hall | Lectures | 英文 |
 | `radio` | yellow | 收音機 | City Radio | Programmes | 英文 |
 | `exam` | green | 耳機 | Listening Test | Sections | 英文 |
 | `music` | pink | 音符 | Tunes | Playlist | 英文 |

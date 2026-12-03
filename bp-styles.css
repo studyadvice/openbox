@@ -1,6 +1,6 @@
-/* ── 品牌色票（20 色）
+/* ── 品牌色票（21 色）
    底色 2 色：base（別名 background）、bg-alternative
-   品牌色 18 色：shell vanilla yellow pink red green blue indigo violet gray key calm quiet playful urgent energetic dreamy salmon
+   品牌色 19 色：shell vanilla yellow pink red green blue brave violet gray key calm quiet sage playful urgent energetic dreamy salmon
    輔助色（不屬於品牌色票，只用於元件內部深色底與滑過狀態）：fill、fill-hover ── */
 :root {
   --bp-base:       #0C0D0C;
@@ -19,13 +19,14 @@
   --bp-salmon:     #FFC88A;
   --bp-green:       #71CD76;
   --bp-blue:        #5DBAE8;
-  --bp-indigo:      #778CE1;
+  --bp-brave:       #4F8BFF;
   --bp-violet:      #B484E8;
   --bp-gray:        #86877F;
   --bp-key:           #51DBCF;
   --bp-bg-alternative:      #2D2D2D;
   --bp-calm:          #A3C4BC;
   --bp-quiet:         #8EA4DE;
+  --bp-sage:          #96AE76;
   --bp-playful:       #FFA987;
   --bp-urgent:        #FF2E63;
 }
@@ -45,13 +46,14 @@
 .bp-text-salmon  { color: var(--bp-salmon); }
 .bp-text-green    { color: var(--bp-green); }
 .bp-text-blue     { color: var(--bp-blue); }
-.bp-text-indigo   { color: var(--bp-indigo); }
+.bp-text-brave    { color: var(--bp-brave); }
 .bp-text-violet   { color: var(--bp-violet); }
 .bp-text-gray     { color: var(--bp-gray); }
 .bp-text-key      { color: var(--bp-key); }
 .bp-text-bg-alternative { color: var(--bp-bg-alternative); }
 .bp-text-calm     { color: var(--bp-calm); }
 .bp-text-quiet    { color: var(--bp-quiet); }
+.bp-text-sage    { color: var(--bp-sage); }
 .bp-text-playful  { color: var(--bp-playful); }
 .bp-text-urgent   { color: var(--bp-urgent); }
 
@@ -70,13 +72,14 @@
 .bp-bg-salmon  { background-color: var(--bp-salmon); }
 .bp-bg-green    { background-color: var(--bp-green); }
 .bp-bg-blue     { background-color: var(--bp-blue); }
-.bp-bg-indigo   { background-color: var(--bp-indigo); }
+.bp-bg-brave    { background-color: var(--bp-brave); }
 .bp-bg-violet   { background-color: var(--bp-violet); }
 .bp-bg-gray     { background-color: var(--bp-gray); }
 .bp-bg-key      { background-color: var(--bp-key); }
 .bp-bg-bg-alternative { background-color: var(--bp-bg-alternative); color: #FFFFFF; }
 .bp-bg-calm     { background-color: var(--bp-calm); }
 .bp-bg-quiet    { background-color: var(--bp-quiet); }
+.bp-bg-sage    { background-color: var(--bp-sage); }
 .bp-bg-playful  { background-color: var(--bp-playful); }
 .bp-bg-urgent   { background-color: var(--bp-urgent); }
 
@@ -95,13 +98,14 @@
 .bp-border-salmon  { border: 1px solid var(--bp-salmon); }
 .bp-border-green    { border: 1px solid var(--bp-green); }
 .bp-border-blue     { border: 1px solid var(--bp-blue); }
-.bp-border-indigo   { border: 1px solid var(--bp-indigo); }
+.bp-border-brave    { border: 1px solid var(--bp-brave); }
 .bp-border-violet   { border: 1px solid var(--bp-violet); }
 .bp-border-gray     { border: 1px solid var(--bp-gray); }
 .bp-border-key      { border: 1px solid var(--bp-key); }
 .bp-border-bg-alternative { border: 1px solid var(--bp-bg-alternative); }
 .bp-border-calm     { border: 1px solid var(--bp-calm); }
 .bp-border-quiet    { border: 1px solid var(--bp-quiet); }
+.bp-border-sage    { border: 1px solid var(--bp-sage); }
 .bp-border-playful  { border: 1px solid var(--bp-playful); }
 .bp-border-urgent   { border: 1px solid var(--bp-urgent); }
 
@@ -265,13 +269,14 @@ blockquote::before {
 .bp-hatch-salmon  { --hatch-color: var(--bp-salmon); }
 .bp-hatch-green    { --hatch-color: var(--bp-green); }
 .bp-hatch-blue     { --hatch-color: var(--bp-blue); }
-.bp-hatch-indigo   { --hatch-color: var(--bp-indigo); }
+.bp-hatch-brave    { --hatch-color: var(--bp-brave); }
 .bp-hatch-violet   { --hatch-color: var(--bp-violet); }
 .bp-hatch-gray     { --hatch-color: var(--bp-gray); }
 .bp-hatch-key      { --hatch-color: var(--bp-key); }
 .bp-hatch-bg-alternative { --hatch-color: var(--bp-bg-alternative); }
 .bp-hatch-calm     { --hatch-color: var(--bp-calm); }
 .bp-hatch-quiet    { --hatch-color: var(--bp-quiet); }
+.bp-hatch-sage    { --hatch-color: var(--bp-sage); }
 .bp-hatch-playful  { --hatch-color: var(--bp-playful); }
 .bp-hatch-urgent   { --hatch-color: var(--bp-urgent); }
 
@@ -430,19 +435,19 @@ blockquote::before {
   --bs-btn-disabled-color: #5DBAE8; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #5DBAE8;
   --bs-btn-focus-shadow-rgb: 93, 186, 232;
 }
-.btn-indigo {
-  --bs-btn-color: #0C0D0C; --bs-btn-bg: #778CE1; --bs-btn-border-color: #778CE1;
-  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #8B9DE6; --bs-btn-hover-border-color: #8B9DE6;
-  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #6577BF; --bs-btn-active-border-color: #6577BF;
-  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #778CE1; --bs-btn-disabled-border-color: #778CE1;
-  --bs-btn-focus-shadow-rgb: 119, 140, 225;
+.btn-brave {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #4F8BFF; --bs-btn-border-color: #4F8BFF;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #699CFF; --bs-btn-hover-border-color: #699CFF;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #4376D9; --bs-btn-active-border-color: #4376D9;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #4F8BFF; --bs-btn-disabled-border-color: #4F8BFF;
+  --bs-btn-focus-shadow-rgb: 79, 139, 255;
 }
-.btn-indigo-outline {
-  --bs-btn-color: #778CE1; --bs-btn-bg: transparent; --bs-btn-border-color: #778CE1;
-  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #778CE1; --bs-btn-hover-border-color: #778CE1;
-  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #6577BF; --bs-btn-active-border-color: #6577BF;
-  --bs-btn-disabled-color: #778CE1; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #778CE1;
-  --bs-btn-focus-shadow-rgb: 119, 140, 225;
+.btn-brave-outline {
+  --bs-btn-color: #4F8BFF; --bs-btn-bg: transparent; --bs-btn-border-color: #4F8BFF;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #4F8BFF; --bs-btn-hover-border-color: #4F8BFF;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #4376D9; --bs-btn-active-border-color: #4376D9;
+  --bs-btn-disabled-color: #4F8BFF; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #4F8BFF;
+  --bs-btn-focus-shadow-rgb: 79, 139, 255;
 }
 .btn-violet {
   --bs-btn-color: #0C0D0C; --bs-btn-bg: #B484E8; --bs-btn-border-color: #B484E8;
@@ -527,6 +532,20 @@ blockquote::before {
   --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #798BBD; --bs-btn-active-border-color: #798BBD;
   --bs-btn-disabled-color: #8EA4DE; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #8EA4DE;
   --bs-btn-focus-shadow-rgb: 142, 164, 222;
+}
+.btn-sage {
+  --bs-btn-color: #0C0D0C; --bs-btn-bg: #96AE76; --bs-btn-border-color: #96AE76;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #A6BA8B; --bs-btn-hover-border-color: #A6BA8B;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #809464; --bs-btn-active-border-color: #809464;
+  --bs-btn-disabled-color: #0C0D0C; --bs-btn-disabled-bg: #96AE76; --bs-btn-disabled-border-color: #96AE76;
+  --bs-btn-focus-shadow-rgb: 150, 174, 118;
+}
+.btn-sage-outline {
+  --bs-btn-color: #96AE76; --bs-btn-bg: transparent; --bs-btn-border-color: #96AE76;
+  --bs-btn-hover-color: #0C0D0C; --bs-btn-hover-bg: #96AE76; --bs-btn-hover-border-color: #96AE76;
+  --bs-btn-active-color: #0C0D0C; --bs-btn-active-bg: #809464; --bs-btn-active-border-color: #809464;
+  --bs-btn-disabled-color: #96AE76; --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: #96AE76;
+  --bs-btn-focus-shadow-rgb: 150, 174, 118;
 }
 .btn-playful {
   --bs-btn-color: #0C0D0C; --bs-btn-bg: #FFA987; --bs-btn-border-color: #FFA987;

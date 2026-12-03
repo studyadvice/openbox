@@ -5,9 +5,9 @@
   if (global.UiTablePhp) { global.UiTablePhp.init(); return; }
 
   var BRAND = {
-    shell: '#C6C7BD', vanilla: '#DBEDD8', yellow: '#E3D322', indigo: '#778CE1', pink: '#FF91D7',
+    shell: '#C6C7BD', vanilla: '#DBEDD8', yellow: '#E3D322', brave: '#4F8BFF', pink: '#FF91D7',
     red: '#EF6661', green: '#71CD76', blue: '#5DBAE8', violet: '#B484E8', gray: '#86877F',
-    key: '#51DBCF', calm: '#A3C4BC', quiet: '#8EA4DE', playful: '#FFA987', urgent: '#FF2E63',
+    key: '#51DBCF', calm: '#A3C4BC', quiet: '#8EA4DE', sage: '#96AE76', playful: '#FFA987', urgent: '#FF2E63',
     energetic: '#B6FF00', dreamy: '#C394CD', salmon: '#FFC88A', 'bg-alternative': '#2D2D2D'
   };
   var BG = '#0C0D0C';
@@ -555,7 +555,7 @@
   }
 
   /* ---------- 注意力動畫 ---------- */
-  var FLASH_COLORS = [BRAND.red, BRAND.playful, BRAND.yellow, BRAND.green, BRAND.blue, BRAND.indigo, BRAND.violet, BRAND.pink, BRAND.red];
+  var FLASH_COLORS = [BRAND.red, BRAND.playful, BRAND.yellow, BRAND.green, BRAND.blue, BRAND.brave, BRAND.violet, BRAND.pink, BRAND.red];
   function parsePx(v) { var m = String(v == null ? '' : v).trim().match(/^(\d*\.?\d+)(px)?$/); return m ? parseFloat(m[1]) : NaN; }
   function parseMs(v) { var m = String(v == null ? '' : v).trim().match(/^(\d*\.?\d+)(ms|s)?$/); if (!m) return NaN; return m[2] === 's' ? parseFloat(m[1]) * 1000 : parseFloat(m[1]); }
   function findCell(id) {

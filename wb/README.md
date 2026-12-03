@@ -90,7 +90,7 @@
 | `default` | green | 格線 | 試算表 | 中文 |
 | `finance` | yellow | 錢幣 | Ledger | 英文 |
 | `science` | blue | 燒瓶 | Lab Data | 英文 |
-| `report` | indigo | 長條圖 | Report Builder | 英文 |
+| `report` | brave | 長條圖 | Report Builder | 英文 |
 | `school` | key | 學士帽 | Gradebook | 英文 |
 
 每一組也包含一套圖表色組，可以用 `series-colors` 覆寫。

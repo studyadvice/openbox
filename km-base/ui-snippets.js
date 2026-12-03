@@ -13,7 +13,7 @@
 
   const C = {
     base: '#0C0D0C', alt: '#2D2D2D', shell: '#C6C7BD', vanilla: '#DBEDD8',
-    key: '#51DBCF', violet: '#B484E8', indigo: '#778CE1', quiet: '#8EA4DE',
+    key: '#51DBCF', violet: '#B484E8', brave: '#4F8BFF', quiet: '#8EA4DE', sage: '#96AE76',
     playful: '#FFA987', yellow: '#E3D322', red: '#EF6661', gray: '#86877F', line: '#3A3B38'
   };
 
@@ -29,7 +29,7 @@ ui-snippets .us-chip{font:inherit;font-size:0.85rem;line-height:1.5;background:$
 ui-snippets .us-chip[data-on]{background:${C.quiet};color:${C.base};}
 ui-snippets .us-chip-clear{border-style:dashed;color:${C.gray};border-color:${C.gray};}
 ui-snippets .us-list{display:flex;flex-direction:column;gap:20px;}
-ui-snippets .us-empty{color:${C.indigo};text-align:center;border:1px dashed ${C.indigo};border-radius:8px;padding:30px 16px;}
+ui-snippets .us-empty{color:${C.brave};text-align:center;border:1px dashed ${C.brave};border-radius:8px;padding:30px 16px;}
 ui-snippets .us-item{position:relative;background:${C.alt};border:1px solid ${C.line};border-radius:8px;padding:16px;}
 ui-snippets .us-item[data-hit]{border-color:${C.key};}
 ui-snippets .us-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:0 0 6px 0;}

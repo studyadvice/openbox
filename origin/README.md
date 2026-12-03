@@ -56,7 +56,7 @@
 
 - 寫了不認得的值時，改用 `doc`，主控台會提醒。
 - 紙張是 vanilla（`#DBEDD8`）、字是 `#0C0D0C`；視窗外框用 `#0C0D0C` 與 `bg-alternative`。
-- 各畫面預設的強調色（應用程式圖示、游標、作用中的儲存格框）：`doc` 是 `blue`、`sheet` 是 `green`、`db` 是 `violet`、`note` 是 `indigo`、`chat` 是 `quiet`、`ide` 是 `key`、`form` 是 `calm`、`vault` 是 `dreamy`，用 `accent` 換。
+- 各畫面預設的強調色（應用程式圖示、游標、作用中的儲存格框）：`doc` 是 `blue`、`sheet` 是 `green`、`db` 是 `violet`、`note` 是 `brave`、`chat` 是 `quiet`、`ide` 是 `key`、`form` 是 `calm`、`vault` 是 `dreamy`，用 `accent` 換。
 
 **資料庫的設計檢視**
 

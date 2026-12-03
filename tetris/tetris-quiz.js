@@ -110,13 +110,13 @@ ${H} .tq-btn[disabled],${H} .tq-btn[disabled]:hover{border-color:#86877F;color:#
     document.head.prepend(s);
   }
 
-  const CONFETTI_COLORS = ['#E3D322', '#FF91D7', '#EF6661', '#71CD76', '#5DBAE8', '#778CE1',
+  const CONFETTI_COLORS = ['#E3D322', '#FF91D7', '#EF6661', '#71CD76', '#5DBAE8', '#4F8BFF',
     '#B484E8', '#51DBCF', '#FFA987', '#B6FF00', '#C394CD', '#FF2E63'];
   const PALETTE = {
     'background': '#0C0D0C', 'bg-alternative': '#2D2D2D', 'shell': '#C6C7BD', 'vanilla': '#DBEDD8',
     'yellow': '#E3D322', 'pink': '#FF91D7', 'red': '#EF6661', 'green': '#71CD76', 'blue': '#5DBAE8',
-    'indigo': '#778CE1', 'violet': '#B484E8', 'gray': '#86877F', 'key': '#51DBCF', 'calm': '#A3C4BC',
-    'quiet': '#8EA4DE', 'playful': '#FFA987', 'urgent': '#FF2E63', 'energetic': '#B6FF00', 'dreamy': '#C394CD', 'salmon': '#FFC88A'
+    'brave': '#4F8BFF', 'violet': '#B484E8', 'gray': '#86877F', 'key': '#51DBCF', 'calm': '#A3C4BC',
+    'quiet': '#8EA4DE', 'sage': '#96AE76', 'playful': '#FFA987', 'urgent': '#FF2E63', 'energetic': '#B6FF00', 'dreamy': '#C394CD', 'salmon': '#FFC88A'
   };
   const BTN_SIZES = { sm: 0.875, md: 1, lg: 1.25, xl: 1.5 };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));

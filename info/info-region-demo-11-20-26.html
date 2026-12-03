@@ -56,7 +56,7 @@
 <style>
   :root {
     --bg: #0C0D0C; --shell: #C6C7BD; --vanilla: #DBEDD8; --yellow: #E3D322; --pink: #FF91D7;
-    --red: #EF6661; --energetic: #B6FF00; --green: #71CD76; --blue: #5DBAE8; --indigo: #778CE1;
+    --red: #EF6661; --energetic: #B6FF00; --green: #71CD76; --blue: #5DBAE8; --brave: #4F8BFF;
     --violet: #B484E8; --gray: #86877F; --line: #2A2B29;
   }
   *, *::before, *::after { box-sizing: border-box; }
@@ -132,7 +132,7 @@
 
 <template id="ex2">
 <info-region-group show-score global-progress show-percent progress-color="green">
-  <info-region id="m1" quiz quiz-item color="indigo" quiz-label="第 1 題" manual-next
+  <info-region id="m1" quiz quiz-item color="brave" quiz-label="第 1 題" manual-next
                answer="not much of a morning person" correct-next="m2" wrong-next="m1-help"
                explain="Part 1 回答偏好的常用語塊。">
     <p>Do you like mornings? Honestly, I'm ______.（我不太是早起的人）</p>
@@ -144,7 +144,7 @@
     <p><c-green>not much of a ...</c-green> 是委婉的「不太是……」，比 I don't like 更自然。</p>
   </info-region>
 
-  <info-region id="m2" quiz quiz-item color="indigo" quiz-label="第 2 題" answer="b"
+  <info-region id="m2" quiz quiz-item color="brave" quiz-label="第 2 題" answer="b"
                explain="用時間描述距離，比 near 更有畫面。">
     <p>哪一句比較好？</p>
     <ir-choices layout="column">
@@ -276,8 +276,8 @@ body .ir-choice-key                   { font-size: 1.125rem !important; }</style
   &lt;info-region color="vanilla"&gt;&lt;p&gt;vanilla&lt;/p&gt;&lt;/info-region&gt;
   &lt;info-region color="yellow"&gt;&lt;p&gt;yellow&lt;/p&gt;&lt;/info-region&gt;
   &lt;info-region color="vanilla"&gt;&lt;p&gt;focus&lt;/p&gt;&lt;/info-region&gt;
-  &lt;info-region color="indigo"&gt;&lt;p&gt;info&lt;/p&gt;&lt;/info-region&gt;
-  &lt;info-region color="indigo"&gt;&lt;p&gt;indigo&lt;/p&gt;&lt;/info-region&gt;
+  &lt;info-region color="brave"&gt;&lt;p&gt;info&lt;/p&gt;&lt;/info-region&gt;
+  &lt;info-region color="brave"&gt;&lt;p&gt;brave&lt;/p&gt;&lt;/info-region&gt;
   &lt;info-region color="pink"&gt;&lt;p&gt;pink&lt;/p&gt;&lt;/info-region&gt;
   &lt;info-region color="energetic"&gt;&lt;p&gt;energetic&lt;/p&gt;&lt;/info-region&gt;
   &lt;info-region color="green"&gt;&lt;p&gt;green&lt;/p&gt;&lt;/info-region&gt;
@@ -362,7 +362,7 @@ body .ir-choice-key                   { font-size: 1.125rem !important; }</style
 <details><summary>顯示原始碼</summary><pre><code>&lt;info-region-group cascade-interval="400" btn-width="140" start-width="220px"
                    start-font-size="1.25" start-color="green" reset-color="red"&gt;
   &lt;info-region color="green"&gt;&lt;p&gt;內容 A&lt;/p&gt;&lt;/info-region&gt;
-  &lt;info-region color="indigo"&gt;&lt;p&gt;內容 B&lt;/p&gt;&lt;/info-region&gt;
+  &lt;info-region color="brave"&gt;&lt;p&gt;內容 B&lt;/p&gt;&lt;/info-region&gt;
 &lt;/info-region-group&gt;</code></pre></details>
 </section>
 <section class="demo" id="d9">
@@ -426,8 +426,8 @@ InfoRegion.resetAll(&#x27;#stage-d9 info-region&#x27;);</code></pre></details>
   <info-region color="vanilla"><p>vanilla</p></info-region>
   <info-region color="yellow"><p>yellow</p></info-region>
   <info-region color="vanilla"><p>focus</p></info-region>
-  <info-region color="indigo"><p>info</p></info-region>
-  <info-region color="indigo"><p>indigo</p></info-region>
+  <info-region color="brave"><p>info</p></info-region>
+  <info-region color="brave"><p>brave</p></info-region>
   <info-region color="pink"><p>pink</p></info-region>
   <info-region color="energetic"><p>energetic</p></info-region>
   <info-region color="green"><p>green</p></info-region>
@@ -500,7 +500,7 @@ InfoRegion.resetAll(&#x27;#stage-d9 info-region&#x27;);</code></pre></details>
 <info-region-group cascade-interval="400" btn-width="140" start-width="220px"
                    start-font-size="1.25" start-color="green" reset-color="red">
   <info-region color="green"><p>內容 A</p></info-region>
-  <info-region color="indigo"><p>內容 B</p></info-region>
+  <info-region color="brave"><p>內容 B</p></info-region>
 </info-region-group>
 </template>
 
@@ -557,7 +557,7 @@ InfoRegion.resetAll(&#x27;#stage-d9 info-region&#x27;);</code></pre></details>
   :root {
     --bg: #0C0D0C; --shell: #C6C7BD; --violet: #B484E8; --blue: #5DBAE8;
     --blue: #5DBAE8; --green: #71CD76; --warning: #EF6661; --energetic: #B6FF00;
-    --green: #71CD76; --energetic: #B6FF00; --region: #333333; --indigo: #778CE1;
+    --green: #71CD76; --energetic: #B6FF00; --region: #333333; --brave: #4F8BFF;
   }
   body {
     background: var(--bg); color: var(--shell);

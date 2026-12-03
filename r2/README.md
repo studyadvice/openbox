@@ -41,7 +41,7 @@
 
 數字型的尺寸屬性單位為 px，字體大小屬性單位為 rem；也可以直接填任何 CSS 值。顏色屬性可填配色名稱或色碼。
 
-配色名稱：`shell`、`violet`、`blue`、`energetic`、`dreamy`、`green`、`vanilla`、`yellow`、`indigo`、`pink`、`red`、`gray`、`key`、`bg-alternative`、`calm`、`quiet`、`playful`、`urgent`。
+配色名稱：`shell`、`violet`、`blue`、`energetic`、`dreamy`、`green`、`vanilla`、`yellow`、`brave`、`pink`、`red`、`gray`、`key`、`bg-alternative`、`calm`、`quiet`、`sage`、`playful`、`urgent`。
 
 ### `<layer-switch>`
 

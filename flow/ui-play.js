@@ -63,9 +63,9 @@
   const COLORS = {
     base: '#0C0D0C', background: '#0C0D0C', 'bg-alternative': '#2D2D2D',
     shell: '#C6C7BD', vanilla: '#DBEDD8', yellow: '#E3D322', pink: '#FF91D7',
-    red: '#EF6661', green: '#71CD76', blue: '#5DBAE8', indigo: '#778CE1',
+    red: '#EF6661', green: '#71CD76', blue: '#5DBAE8', brave: '#4F8BFF',
     violet: '#B484E8', gray: '#86877F', key: '#51DBCF', calm: '#A3C4BC',
-    quiet: '#8EA4DE', playful: '#FFA987', urgent: '#FF2E63',
+    quiet: '#8EA4DE', sage: '#96AE76', playful: '#FFA987', urgent: '#FF2E63',
     energetic: '#B6FF00', dreamy: '#C394CD', salmon: '#FFC88A'
   };
 
@@ -268,7 +268,7 @@ ui-play .upl-canvas{transform-origin:0 0;}
     plain: {},
     mac: { bw: '2px' },
     win: { radius: '8px', bw: '2px' },
-    'win-classic': { bw: '2px', bs: 'outset', bc: '#DBEDD8', radius: '0px', bar: '#778CE1', barText: '#0C0D0C' },
+    'win-classic': { bw: '2px', bs: 'outset', bc: '#DBEDD8', radius: '0px', bar: '#4F8BFF', barText: '#0C0D0C' },
     browser: {},
     firefox: { bar: '#0C0D0C', radius: '10px' },
     phone: { width: '390px', bw: '10px', radius: '36px', minH: '640px' },
@@ -821,7 +821,7 @@ ui-play .upl-canvas{transform-origin:0 0;}
           ic('bi-fonts', 'text') + ic('bi-zoom-in', 'zoom') + '</div>';
         const brush = '<span class="upl-dic is-big' + (tool === 'brush' ? ' is-on' : '') + '"><i class="bi bi-brush"></i><small class="bi bi-chevron-down"></small></span>';
         const cur = color(this.getAttribute('draw-color')) || '#E3D322';
-        const sw = ['#DBEDD8', '#86877F', '#EF6661', '#FFA987', '#E3D322', '#71CD76', '#51DBCF', '#5DBAE8', '#778CE1', '#B484E8', '#FF91D7', '#0C0D0C']
+        const sw = ['#DBEDD8', '#86877F', '#EF6661', '#FFA987', '#E3D322', '#71CD76', '#51DBCF', '#5DBAE8', '#4F8BFF', '#B484E8', '#FF91D7', '#0C0D0C']
           .map((c) => '<i style="background:' + c + (c === '#0C0D0C' ? ';box-shadow:0 0 0 1px #86877F' : '') + '"></i>').join('');
         const colors = '<div style="display:flex;gap:14px;align-items:center;flex:1"><i class="upl-dcur" style="background:' + cur + '"></i><div class="upl-dsw">' + sw + '</div></div>';
         rb.innerHTML = grp('選取項目', sel) + grp('影像', img) + grp('工具', tools) + grp('筆刷', brush) + grp('色彩', colors);
@@ -1793,7 +1793,7 @@ ui-play .upl-canvas{transform-origin:0 0;}
 (function () {
   'use strict';
   if (typeof document === 'undefined' || document.getElementById('ui-color-tags')) return;
-  var COLORS = { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', indigo:'#778CE1', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A' };
+  var COLORS = { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', brave:'#4F8BFF', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', sage:'#96AE76', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A' };
   var css = [];
   Object.keys(COLORS).forEach(function (k) { css.push('c-' + k + '{color:' + COLORS[k] + '}'); });
   var s = document.createElement('style'); s.id = 'ui-color-tags'; s.textContent = css.join('\n');

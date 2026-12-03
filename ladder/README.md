@@ -260,7 +260,7 @@
 
 | 屬性 | 預設值 | 說明 |
 |---|---|---|
-| `theme` | `default` | 一次套用整組強調色，可用 `default`、`violet`、`blue`、`green`、`yellow`、`energetic`、`dreamy`、`pink`、`indigo`、`shell`、`vanilla`、`red`、`gray`、`key`、`calm`、`quiet`、`playful`、`urgent`。名稱不存在時退回 `default`。 |
+| `theme` | `default` | 一次套用整組強調色，可用 `default`、`violet`、`blue`、`green`、`yellow`、`energetic`、`dreamy`、`pink`、`brave`、`shell`、`vanilla`、`red`、`gray`、`key`、`calm`、`quiet`、`sage`、`playful`、`urgent`。名稱不存在時退回 `default`。 |
 | `margin` | `6px 12px` | 元件對外間距。 |
 | `padding` | `6px 12px` | 元件對內間距。 |
 | `bg` | `#0C0D0C` | 元件背景色。 |

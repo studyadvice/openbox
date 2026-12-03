@@ -190,7 +190,7 @@
 <p class="d"><code>step</code> 數字相同的卡片同一步揭開，外框也同時出現。每張卡片可以用自己的 <code>sequence-mask</code>、<code>sequence-mask-color</code>、<code>sequence-mask-text</code> 蓋過整組設定。第五張本身有 dots 相框，輪到它時暫時換成 active 外框，離開後換回。跨欄的第六張不加相框，改用 accent 色外框線標示。</p>
 <div class="cmp">
   <div>
-<ui-cards id="sq4" cols="5" sequence="mask" sequence-frame="cross" sequence-frame-color="pink" sequence-frame-width="10" accent="pink" sequence-mask-color="indigo">
+<ui-cards id="sq4" cols="5" sequence="mask" sequence-frame="cross" sequence-frame-color="pink" sequence-frame-width="10" accent="pink" sequence-mask-color="brave">
   <card-item step="1" label="solid" sequence-mask="solid">實心遮罩。</card-item>
   <card-item step="1" label="stripe" sequence-mask="stripe" sequence-mask-text="Q1">斜線遮罩，文字改成 Q1。</card-item>
   <card-item step="2" label="dots" sequence-mask="dots" sequence-mask-color="playful">圓點遮罩。</card-item>
@@ -203,7 +203,7 @@
   </div>
   <div><pre>&lt;ui-cards id="sq4" cols="5" sequence="mask" sequence-frame="cross"
           sequence-frame-color="pink" sequence-frame-width="10" accent="pink"
-          sequence-mask-color="indigo"&gt;
+          sequence-mask-color="brave"&gt;
   &lt;card-item step="1" label="solid" sequence-mask="solid"&gt;……&lt;/card-item&gt;
   &lt;card-item step="1" label="stripe" sequence-mask="stripe" sequence-mask-text="Q1"&gt;……&lt;/card-item&gt;
   &lt;card-item step="2" label="dots" sequence-mask="dots" sequence-mask-color="playful"&gt;……&lt;/card-item&gt;
@@ -1135,7 +1135,7 @@
   .old{color:#EF6661} .new{color:#71CD76}
   pre{background:#161816;color:#DBEDD8;border:1px solid #2a2b29;border-radius:8px;padding:16px;font-size:.8rem;margin:0;white-space:pre-wrap}
   code{color:#FF91D7}
-  .note{background:#161816;border:1px solid #778CE1;color:#C6C7BD;font-size:.9rem;padding:10px 16px;margin:12px 0 0 0}
+  .note{background:#161816;border:1px solid #4F8BFF;color:#C6C7BD;font-size:.9rem;padding:10px 16px;margin:12px 0 0 0}
   .tools{display:flex;gap:12px;align-items:center;margin:16px 0 0 0}
   #log{font-size:.85rem;margin:12px 0 0 0;padding:8px 16px}
 </style>
@@ -1143,7 +1143,7 @@
 <body>
 <div class="page">
 <h1>ui-cards：翻面牌組 <code>flip-deck</code></h1>
-<div class="alert note"><i class="bi bi-layers" style="color:#778CE1"></i>
+<div class="alert note"><i class="bi bi-layers" style="color:#4F8BFF"></i>
   有 <code>auto-flip</code> 的翻面卡片，可以把連續 N 張合成同一格：翻面後倒數結束（或點擊翻回），這一格直接換成下一張的正面，右下角顯示「目前 / 總數」。
   不寫 <code>flip-deck</code> 或寫 <code>flip-deck="false"</code> 時維持原狀，每張各佔一格。
   格子高度取組內最高的一張，換張時版面不會跳動。
@@ -1182,7 +1182,7 @@
 
 <h2>flip-deck="all"、deck-start 與 deck-loop="false"</h2>
 <div class="cmp">
-  <ui-cards cols="3" flip-deck="all" deck-loop="false" auto-flip="2000" flip-color="yellow" color="indigo">
+  <ui-cards cols="3" flip-deck="all" deck-loop="false" auto-flip="2000" flip-color="yellow" color="brave">
     <card-item label="Part 1：第一題" note="all：連續的卡片全部合成一格"><card-back>Do you work or study?</card-back></card-item>
     <card-item label="Part 1：第二題" note="all：連續的卡片全部合成一格"><card-back>What do you like about your job?</card-back></card-item>
     <card-item label="Part 1：第三題" note="all：連續的卡片全部合成一格"><card-back>Would you change jobs in the future?</card-back></card-item>

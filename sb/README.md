@@ -161,7 +161,7 @@
 **題庫隨機出題**
 
 ```html
-<sentence-build theme="indigo" pool-src="#bank-1" pool-select="random" show-progress next-on="done"></sentence-build>
+<sentence-build theme="brave" pool-src="#bank-1" pool-select="random" show-progress next-on="done"></sentence-build>
 
 <div id="bank-1" hidden>
   <div data-item data-hint="主詞是 traffic">

@@ -617,19 +617,19 @@ final class UiTableKit
 {
     public const BG = '#0C0D0C';
     public const BRAND = [
-        'shell' => '#C6C7BD', 'vanilla' => '#DBEDD8', 'yellow' => '#E3D322', 'indigo' => '#778CE1', 'pink' => '#FF91D7',
+        'shell' => '#C6C7BD', 'vanilla' => '#DBEDD8', 'yellow' => '#E3D322', 'brave' => '#4F8BFF', 'pink' => '#FF91D7',
         'red' => '#EF6661', 'green' => '#71CD76', 'blue' => '#5DBAE8', 'violet' => '#B484E8', 'gray' => '#86877F',
-        'key' => '#51DBCF', 'calm' => '#A3C4BC', 'quiet' => '#8EA4DE', 'playful' => '#FFA987', 'urgent' => '#FF2E63',
+        'key' => '#51DBCF', 'calm' => '#A3C4BC', 'quiet' => '#8EA4DE', 'sage' => '#96AE76', 'playful' => '#FFA987', 'urgent' => '#FF2E63',
         'energetic' => '#B6FF00', 'dreamy' => '#C394CD', 'salmon' => '#FFC88A', 'bg-alternative' => '#2D2D2D',
     ];
 
     public const MASK_GRADIENTS = [
-        '1' => 'linear-gradient(135deg,#0d0814 0%,#1e1040 45%,#778CE1 100%)',
+        '1' => 'linear-gradient(135deg,#0d0814 0%,#1e1040 45%,#4F8BFF 100%)',
         '2' => 'linear-gradient(135deg,#041418 0%,#073540 45%,#5DBAE8 100%)',
         '3' => 'linear-gradient(135deg,#1c0900 0%,#6b3000 50%,#FFA987 100%)',
         '4' => 'linear-gradient(135deg,#1a060e 0%,#5e1535 50%,#FF91D7 100%)',
         '5' => 'linear-gradient(135deg,#041208 0%,#083820 50%,#71CD76 100%)',
-        '6' => 'linear-gradient(135deg,#060c1e 0%,#162060 50%,#778CE1 80%,#778CE1 100%)',
+        '6' => 'linear-gradient(135deg,#060c1e 0%,#162060 50%,#4F8BFF 80%,#4F8BFF 100%)',
     ];
     public const MASK_GRAD_TEXT = '#DBEDD8';
 

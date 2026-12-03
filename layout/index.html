@@ -69,7 +69,7 @@ body{background:var(--bp-base);color:var(--bp-vanilla);font-family:system-ui,-ap
   h1{font-size:2rem;color:#5DBAE8;margin:0 0 8px 0;}
   h2{font-size:1.4rem;color:#B484E8;margin:48px 0 8px 0;padding:0 0 8px 0;border-bottom:1px solid #B484E8;}
   h3{font-size:1.1rem;color:#5DBAE8;margin:24px 0 8px 0;}
-  .lead-text{color:#778CE1;font-size:1rem;margin:0 0 16px 0;}
+  .lead-text{color:#4F8BFF;font-size:1rem;margin:0 0 16px 0;}
   .note{color:#DBEDD8;font-size:0.95rem;margin:0 0 16px 0;}
   .demo-live{margin:16px 0;}
   pre.demo-code{background:#0C0D0C;color:#DBEDD8;border:1px solid #5DBAE8;border-radius:8px;padding:16px;font-size:0.85rem;max-height:420px;overflow:auto;margin:0;}
@@ -264,7 +264,7 @@ body{background:var(--bp-base);color:var(--bp-vanilla);font-family:system-ui,-ap
   }
   h1 { font-size: 1.8rem; color: #DBEDD8; margin: 0 0 8px 0; }
   h2 { font-size: 1.35rem; color: #5DBAE8; margin: 0 0 16px 0; }
-  .lead-note { font-size: 1rem; color: #778CE1; margin: 0 0 32px 0; }
+  .lead-note { font-size: 1rem; color: #4F8BFF; margin: 0 0 32px 0; }
   .demo-block {
     border-top: 1px solid rgba(198, 199, 189, 0.78);
     padding: 32px 0 40px 0;
@@ -446,7 +446,7 @@ body{background:var(--bp-base);color:var(--bp-vanilla);font-family:system-ui,-ap
 <style>
   :root {
     --bg: #0C0D0C; --shell: #C6C7BD; --vanilla: #DBEDD8; --yellow: #E3D322; --pink: #FF91D7;
-    --red: #EF6661; --energetic: #B6FF00; --green: #71CD76; --blue: #5DBAE8; --indigo: #778CE1;
+    --red: #EF6661; --energetic: #B6FF00; --green: #71CD76; --blue: #5DBAE8; --brave: #4F8BFF;
     --violet: #B484E8; --gray: #86877F;
   }
   body { background: var(--bg); color: var(--shell); font-family: "微軟正黑體", "Inter", sans-serif; font-size: 1rem; }
@@ -493,7 +493,7 @@ body{background:var(--bp-base);color:var(--bp-vanilla);font-family:system-ui,-ap
         <tr><td><code>flip-animation</code></td><td>兩者皆可</td><td><code>fade</code>、<code>slide</code>、<code>none</code></td><td>翻面動畫，預設 <code>fade</code>。</td></tr>
         <tr><td><code>media-position="inline"</code></td><td>兩者皆可</td><td>值</td><td>圖示縮成方框，和標題排在同一行。</td></tr>
         <tr><td><code>meta</code></td><td><code>&lt;card-item&gt;</code></td><td>文字</td><td>標題列右側的灰色小字；有標題列時角標排在最右側。</td></tr>
-        <tr><td>文字色</td><td>自動</td><td></td><td>實心時依底色亮度自動選擇深色或淺色文字，深色底（例如元件色名 <code>indigo</code>、<code>warning</code>）會改用淺色字。</td></tr>
+        <tr><td>文字色</td><td>自動</td><td></td><td>實心時依底色亮度自動選擇深色或淺色文字，深色底（例如元件色名 <code>brave</code>、<code>warning</code>）會改用淺色字。</td></tr>
       </tbody>
     </table>
   </section>
@@ -708,7 +708,7 @@ body{background:var(--bp-base);color:var(--bp-vanilla);font-family:system-ui,-ap
 <template id="ex2">
 <ui-cards cols="3" card-style="filled" color="#71CD76">
   <card-item icon="1-circle" label="Part 1" note="兩三句即可"></card-item>
-  <card-item icon="2-circle" label="Part 2" note="一到兩分鐘" color="#778CE1"></card-item>
+  <card-item icon="2-circle" label="Part 2" note="一到兩分鐘" color="#4F8BFF"></card-item>
   <card-item icon="3-circle" label="Part 3" note="延伸討論" card-style="outline" color="#B6FF00"></card-item>
 </ui-cards>
 </template>
@@ -796,14 +796,14 @@ body{background:var(--bp-base);color:var(--bp-vanilla);font-family:system-ui,-ap
   .old{color:#EF6661} .new{color:#71CD76}
   pre{background:#161816;color:#DBEDD8;border:1px solid #2a2b29;border-radius:8px;padding:16px;font-size:.8rem;margin:0;white-space:pre-wrap}
   code{color:#FF91D7}
-  .note{background:#161816;border:1px solid #778CE1;color:#C6C7BD;font-size:.9rem;padding:10px 16px;margin:12px 0 0 0}
+  .note{background:#161816;border:1px solid #4F8BFF;color:#C6C7BD;font-size:.9rem;padding:10px 16px;margin:12px 0 0 0}
   .tools{display:flex;gap:12px;align-items:center;margin:16px 0 0 0}
   #log{font-size:.85rem;margin:12px 0 0 0;padding:8px 16px}
 </style>
 <!-- ===== body ===== -->
 <div class="page">
 <h1>ui-cards：翻面牌組 <code>flip-deck</code></h1>
-<div class="alert note"><i class="bi bi-layers" style="color:#778CE1"></i>
+<div class="alert note"><i class="bi bi-layers" style="color:#4F8BFF"></i>
   有 <code>auto-flip</code> 的翻面卡片，可以把連續 N 張合成同一格：翻面後倒數結束（或點擊翻回），這一格直接換成下一張的正面，右下角顯示「目前 / 總數」。
   不寫 <code>flip-deck</code> 或寫 <code>flip-deck="false"</code> 時維持原狀，每張各佔一格。
   格子高度取組內最高的一張，換張時版面不會跳動。
@@ -842,7 +842,7 @@ body{background:var(--bp-base);color:var(--bp-vanilla);font-family:system-ui,-ap
 
 <h2>flip-deck="all"、deck-start 與 deck-loop="false"</h2>
 <div class="cmp">
-  <ui-cards cols="3" flip-deck="all" deck-loop="false" auto-flip="2000" flip-color="yellow" color="indigo">
+  <ui-cards cols="3" flip-deck="all" deck-loop="false" auto-flip="2000" flip-color="yellow" color="brave">
     <card-item label="Part 1：第一題" note="all：連續的卡片全部合成一格"><card-back>Do you work or study?</card-back></card-item>
     <card-item label="Part 1：第二題" note="all：連續的卡片全部合成一格"><card-back>What do you like about your job?</card-back></card-item>
     <card-item label="Part 1：第三題" note="all：連續的卡片全部合成一格"><card-back>Would you change jobs in the future?</card-back></card-item>
@@ -924,7 +924,7 @@ uc.addEventListener('ui-cards:deck', e =&gt; e.detail); // { card, index, total,
   h1{font-size:2rem;color:#5DBAE8;margin:0 0 8px 0;}
   h2{font-size:1.4rem;color:#B484E8;margin:48px 0 8px 0;padding:0 0 8px 0;border-bottom:1px solid #B484E8;}
   h3{font-size:1.1rem;color:#5DBAE8;margin:24px 0 8px 0;}
-  .lead-text{color:#778CE1;font-size:1rem;margin:0 0 16px 0;}
+  .lead-text{color:#4F8BFF;font-size:1rem;margin:0 0 16px 0;}
   .note{color:#DBEDD8;font-size:0.95rem;margin:0 0 16px 0;}
   .demo-live{margin:16px 0;}
   pre.demo-code{background:#0C0D0C;color:#DBEDD8;border:1px solid #5DBAE8;border-radius:8px;padding:16px;font-size:0.85rem;max-height:420px;overflow:auto;margin:0;}

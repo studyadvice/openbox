@@ -29,7 +29,7 @@
     shell:    '#C6C7BD',
     vanilla:  '#DBEDD8',
     yellow:   '#E3D322',
-    indigo:   '#778CE1',
+    brave:    '#4F8BFF',
     pink:     '#FF91D7',
     /* 新色票 */
     red: '#EF6661',
@@ -41,6 +41,7 @@
     key: '#51DBCF',
     calm: '#A3C4BC',
     quiet: '#8EA4DE',
+    sage:  '#96AE76',
     playful: '#FFA987',
     urgent: '#FF2E63',
     energetic: '#B6FF00',
@@ -164,12 +165,12 @@
   }
 
   var MASK_GRADIENTS = {
-    '1': 'linear-gradient(135deg,#0d0814 0%,#1e1040 45%,#778CE1 100%)',
+    '1': 'linear-gradient(135deg,#0d0814 0%,#1e1040 45%,#4F8BFF 100%)',
     '2': 'linear-gradient(135deg,#041418 0%,#073540 45%,#5DBAE8 100%)',
     '3': 'linear-gradient(135deg,#1c0900 0%,#6b3000 50%,#FFA987 100%)',
     '4': 'linear-gradient(135deg,#1a060e 0%,#5e1535 50%,#FF91D7 100%)',
     '5': 'linear-gradient(135deg,#041208 0%,#083820 50%,#71CD76 100%)',
-    '6': 'linear-gradient(135deg,#060c1e 0%,#162060 50%,#778CE1 80%,#778CE1 100%)'
+    '6': 'linear-gradient(135deg,#060c1e 0%,#162060 50%,#4F8BFF 80%,#4F8BFF 100%)'
   };
 
   var MASK_GRAD_TEXT = '#DBEDD8';
@@ -2211,9 +2212,9 @@
 
   /* ---------- 注意力動畫（彩虹光帶繞格子） ---------- */
 
-  /* 彩虹順序用品牌色：red 紅、playful 橙、yellow 黃、green 綠、blue 青、indigo 藍、violet 紫、pink 粉，最後回到紅 */
+  /* 彩虹順序用品牌色：red 紅、playful 橙、yellow 黃、green 綠、blue 青、brave 藍、violet 紫、pink 粉，最後回到紅 */
   var FLASH_COLORS = [BRAND.red, BRAND.playful, BRAND.yellow, BRAND.green,
-                      BRAND.blue, BRAND.indigo, BRAND.violet, BRAND.pink, BRAND.red];
+                      BRAND.blue, BRAND.brave, BRAND.violet, BRAND.pink, BRAND.red];
 
   /* 粗細：純數字或 px */
   function parsePx(v) {
@@ -2938,7 +2939,7 @@
 (function () {
   'use strict';
   if (typeof document === 'undefined' || document.getElementById('ui-color-tags')) return;
-  var COLORS = { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', indigo:'#778CE1', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A' };
+  var COLORS = { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', brave:'#4F8BFF', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', sage:'#96AE76', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A' };
   var css = [];
   Object.keys(COLORS).forEach(function (k) { css.push('c-' + k + '{color:' + COLORS[k] + '}'); });
   var s = document.createElement('style'); s.id = 'ui-color-tags'; s.textContent = css.join('\n');

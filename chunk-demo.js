@@ -262,9 +262,9 @@ chunk-demo { display: block; }
   const BRAND = {
     base: '#0C0D0C', 'bg-alternative': '#2D2D2D',
     shell: '#C6C7BD', vanilla: '#DBEDD8', yellow: '#E3D322', pink: '#FF91D7',
-    red: '#EF6661', green: '#71CD76', blue: '#5DBAE8', indigo: '#778CE1',
+    red: '#EF6661', green: '#71CD76', blue: '#5DBAE8', brave: '#4F8BFF',
     violet: '#B484E8', gray: '#86877F', key: '#51DBCF', calm: '#A3C4BC',
-    quiet: '#8EA4DE', playful: '#FFA987', urgent: '#FF2E63',
+    quiet: '#8EA4DE', sage: '#96AE76', playful: '#FFA987', urgent: '#FF2E63',
     energetic: '#B6FF00', dreamy: '#C394CD', salmon: '#FFC88A'
   };
   const resolveColor = (v) => {
@@ -279,7 +279,7 @@ chunk-demo { display: block; }
       shell:    { border: '#C6C7BD', text: '#C6C7BD', bg: 'rgba(198,199,189,.09)' },
       vanilla:  { border: '#DBEDD8', text: '#DBEDD8', bg: 'rgba(219,237,216,.09)' },
       yellow:   { border: '#E3D322', text: '#E3D322', bg: 'rgba(227,211,34,.09)'  },
-      indigo:   { border: '#778CE1', text: '#778CE1', bg: 'rgba(119,140,225,.09)'  },
+      brave:    { border: '#4F8BFF', text: '#4F8BFF', bg: 'rgba(119,140,225,.09)'  },
       pink:     { border: '#FF91D7', text: '#FF91D7', bg: 'rgba(255,145,215,.09)' },
       /* 新色票 */
       red:      { border: '#EF6661', text: '#EF6661', bg: 'rgba(239,102,97,.09)'   },
@@ -307,7 +307,7 @@ chunk-demo { display: block; }
       5: '#EF6661',
       6: '#FFA987',
       7: '#FF91D7',
-      8: '#778CE1',
+      8: '#4F8BFF',
     },
 
     fixedTextColor:     '#C6C7BD',
@@ -1222,7 +1222,7 @@ chunk-demo { display: block; }
 (function () {
   'use strict';
   if (typeof document === 'undefined' || document.getElementById('ui-color-tags')) return;
-  var COLORS = { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', indigo:'#778CE1', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A' };
+  var COLORS = { shell:'#C6C7BD', vanilla:'#DBEDD8', yellow:'#E3D322', pink:'#FF91D7', red:'#EF6661', green:'#71CD76', blue:'#5DBAE8', brave:'#4F8BFF', violet:'#B484E8', gray:'#86877F', key:'#51DBCF', calm:'#A3C4BC', quiet:'#8EA4DE', sage:'#96AE76', playful:'#FFA987', urgent:'#FF2E63', energetic:'#B6FF00', dreamy:'#C394CD', salmon:'#FFC88A' };
   var css = [];
   Object.keys(COLORS).forEach(function (k) { css.push('c-' + k + '{color:' + COLORS[k] + '}'); });
   var s = document.createElement('style'); s.id = 'ui-color-tags'; s.textContent = css.join('\n');

@@ -228,7 +228,7 @@ pre.diff { margin: 0; background: var(--area); border: 1px solid var(--card-bord
           PopoverConfig.addTheme('violet-volt', {
             bg: '#0e0a18',
             titleColor: '#B484E8',
-            borderColor: '#778CE1',
+            borderColor: '#4F8BFF',
             fx: 'electric',
             fxCore: '#FF91D7',
             fxDim: '#2A1850'
@@ -242,7 +242,7 @@ pre.diff { margin: 0; background: var(--area); border: 1px solid var(--card-bord
           <div class="chips">
             <span data-popover-theme="emerald-volt" data-popover-color="#71CD76"
                   data-popover-title="綠色電流" data-popover-content="亮點是淺青色，暗部是深綠。">綠色電流</span>
-            <span data-popover-theme="violet-volt" data-popover-color="#778CE1"
+            <span data-popover-theme="violet-volt" data-popover-color="#4F8BFF"
                   data-popover-title="紫色電流" data-popover-content="亮點是粉紅，暗部是深紫。">紫色電流</span>
           </div>
         </script>
@@ -303,7 +303,7 @@ pre.diff { margin: 0; background: var(--area); border: 1px solid var(--card-bord
       <pre class="diff"><span class="hunk">--- bp-popnote.js（修改前）</span>
 <span class="hunk">+++ bp-popnote.js（修改後）</span>
 <span class="hunk">@@ -18,6 +18,7 @@</span>
-     info     : '#778CE1',
+     info     : '#4F8BFF',
      wrong    : '#EF6661',
      shell    : '#C6C7BD',
 <span class="add">+    gold     : '#C9973F',</span>
@@ -602,7 +602,7 @@ pre.diff { margin: 0; background: var(--area); border: 1px solid var(--card-bord
   });
 
   /* 與其他主題並排 */
-  var NAMES = ['dark', 'blue', 'blue', 'success', 'green', 'note', 'energetic', 'pink', 'energetic', 'green', 'focus', 'indigo', 'info', 'warning', 'gold'];
+  var NAMES = ['dark', 'blue', 'blue', 'success', 'green', 'note', 'energetic', 'pink', 'energetic', 'green', 'focus', 'brave', 'info', 'warning', 'gold'];
   var chips = document.getElementById('compareChips');
   NAMES.forEach(function (n) {
     var el = document.createElement('span');

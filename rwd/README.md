@@ -48,7 +48,7 @@
 
 ## 屬性
 
-顏色可寫色票名稱（`background`、`bg-alternative`、`shell`、`vanilla`、`yellow`、`pink`、`red`、`green`、`blue`、`indigo`、`violet`、`gray`、`key`、`calm`、`quiet`、`playful`、`urgent`、`energetic`、`dreamy`、`salmon`）或任何 CSS 顏色。
+顏色可寫色票名稱（`background`、`bg-alternative`、`shell`、`vanilla`、`yellow`、`pink`、`red`、`green`、`blue`、`brave`、`violet`、`gray`、`key`、`calm`、`quiet`、`sage`、`playful`、`urgent`、`energetic`、`dreamy`、`salmon`）或任何 CSS 顏色。
 
 | 屬性 | 預設 | 說明 |
 | --- | --- | --- |

@@ -374,7 +374,7 @@ $attrs = UiMotion::preset('slow');            // 只取陣列
 ## UiPalette 色票
 
 ```php
-UiPalette::COLORS;                         // 名稱 => 色碼，共 20 色
+UiPalette::COLORS;                         // 名稱 => 色碼，共 21 色
 UiPalette::hex('key');                     // '#51DBCF'
 UiPalette::isValid('#51DBCF');             // true
 UiPalette::normalize('background', 'cards'); // 'base'：ui-cards 認得的名稱

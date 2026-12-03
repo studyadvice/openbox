@@ -74,7 +74,7 @@
 | `icon-size` | 依 `tile` 計算 | 圖示字級，例如 `2.5rem`。 |
 | `bg` | `background` | 元件背景色，也是陰影漸層的終點色。 |
 
-顏色屬性接受 18 色色名（`background`、`bg-alternative`、`shell`、`vanilla`、`yellow`、`pink`、`red`、`green`、`blue`、`indigo`、`violet`、`key`、`calm`、`quiet`、`playful`、`urgent`、`energetic`、`dreamy`、`salmon`）或色碼。
+顏色屬性接受 19 色色名（`background`、`bg-alternative`、`shell`、`vanilla`、`yellow`、`pink`、`red`、`green`、`blue`、`brave`、`violet`、`key`、`calm`、`quiet`、`sage`、`playful`、`urgent`、`energetic`、`dreamy`、`salmon`）或色碼。
 
 ## `<iso-item>` 屬性
 
