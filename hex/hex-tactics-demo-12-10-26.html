@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="../bp-styles.css">
 <style>
   body{background:#0C0D0C;color:#DBEDD8;font-family:"Segoe UI","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:1rem}
-  .page{max-width:1680px;margin:0 auto;padding:36px 50px 80px}
+  .page{max-width:1880px;margin:0 auto;padding:36px 50px 80px}
   h1{font-size:2.25rem;font-weight:800;color:#DBEDD8;margin:0 0 8px}
   h2{font-size:1.375rem;font-weight:700;color:#51DBCF;margin:56px 0 12px}
   h3{font-size:1.125rem;font-weight:700;color:#E3D322;margin:28px 0 10px}
@@ -42,6 +42,20 @@
 <div class="page">
   <h1>&lt;hex-tactics&gt; 六角戰記</h1>
   <p class="lead-text">六角格的回合制團隊戰棋。帶三到五名隊員進場，依速度輪流行動，善用面向、背刺、合擊與元素相剋擊倒敵人。戰場、敵人與裝備全部可以在編輯器裡自訂，做好就能直接組隊試打。</p>
+
+  <h2>更新：放大遊戲區</h2>
+  <p class="lead-text">戰鬥時把右邊的「滑鼠指向」與「戰鬥紀錄」併到左欄，右欄整個收起來，中間的戰場因此變寬；六角格的最大半徑也從 38 像素提高到 60 像素。在 1920 × 1080 的螢幕上，16 × 11 的戰場大約放大一點四倍。按「全螢幕」還會再大一些。</p>
+  <div class="grid3">
+    <div class="card-m"><h4 class="c-key">編輯時</h4><p>版面不變，左邊是工具，右邊是戰場清單與設定。</p></div>
+    <div class="card-m"><h4 class="c-key">戰鬥時</h4><p>左欄依序是目前單位、行動、滑鼠指向、戰鬥紀錄，寬度縮成 300 像素；右欄收起。</p></div>
+    <div class="card-m"><h4 class="c-yellow">還嫌小</h4><p>用 <code>hex-max</code> 屬性把上限調高，最大可以到 90。</p></div>
+  </div>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改前：六角格最大半徑 38 像素</div><pre class="code"><span class="t">&lt;hex-tactics&gt;&lt;/hex-tactics&gt;</span>
+<span class="t">&lt;hex-tactics</span> <span class="a">hex-max</span>=<span class="s">"38"</span><span class="t">&gt;&lt;/hex-tactics&gt;</span></pre></div>
+    <div><div class="cmp-head new">修改後：預設 60 像素，可以設到 90</div><pre class="code"><span class="t">&lt;hex-tactics&gt;&lt;/hex-tactics&gt;</span>
+<span class="t">&lt;hex-tactics</span> <span class="a">hex-max</span>=<span class="s">"80"</span><span class="t">&gt;&lt;/hex-tactics&gt;</span></pre></div>
+  </div>
 
   <h2>範例一：完整編輯器</h2>
   <hex-tactics></hex-tactics>
@@ -131,7 +145,7 @@
     <thead><tr><th>屬性</th><th>預設值</th><th>說明</th></tr></thead>
     <tbody>
       <tr><td><code>save-key</code></td><td>hex-tactics-data</td><td>瀏覽器存檔的名稱。同一個網站放兩個編輯器又想分開存時，給它們不同的名稱。</td></tr>
-      <tr><td><code>hex-max</code></td><td>38</td><td>六角格最大的半徑（像素）。畫面會依視窗大小自動縮放，但不會超過這個值。</td></tr>
+      <tr><td><code>hex-max</code></td><td>60</td><td>六角格最大的半徑（像素），可以設 15 到 90。畫面會依視窗大小自動縮放，但不會超過這個值。</td></tr>
     </tbody>
   </table>
 
@@ -144,7 +158,7 @@
       <tr><td>右鍵</td><td>取消目前選的技能</td></tr>
       <tr><td><kbd>Enter</kbd></td><td>進入選面向；已在選面向時，保持目前面向結束</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>取消目前選的技能</td></tr>
-      <tr><td>滑鼠移到單位上</td><td>右邊顯示它的能力、抗性與狀態</td></tr>
+      <tr><td>滑鼠移到單位上</td><td>左欄的「滑鼠指向」顯示它的能力、抗性與狀態</td></tr>
     </tbody>
   </table>
 </div>

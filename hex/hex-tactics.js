@@ -1084,6 +1084,9 @@ hex-tactics .hx-msgs .alert-warning{border-color:#E3D322}
 hex-tactics .hx-msgs .alert-danger{border-color:#EF6661}
 hex-tactics .hx-msgs .alert-success{border-color:#71CD76}
 hex-tactics .hx-playing .hx-edit-only{display:none !important}
+hex-tactics .hx-playing .hx-right{display:none}
+hex-tactics .hx-playing .hx-left{flex-basis:300px}
+hex-tactics .hx-playing .hx-log{max-height:220px}
 hex-tactics .hx-shell:not(.hx-playing) .hx-play-only{display:none !important}
 hex-tactics input[type=file]{display:none}
 `;
@@ -1106,7 +1109,7 @@ hex-tactics input[type=file]{display:none}
       this._ready = true;
       injectCss();
       this.saveKey = this.getAttribute('save-key') || 'hex-tactics-data';
-      this.hexMax = clamp(parseInt(this.getAttribute('hex-max'), 10) || 38, 14, 70);
+      this.hexMax = clamp(parseInt(this.getAttribute('hex-max'), 10) || 60, 15, 90);
       this.tab = 'map';
       this.tool = '.'; this.foeTool = null; this.foeFace = 3;
       this.selEnemy = null; this.selItem = null;
@@ -1211,6 +1214,14 @@ hex-tactics input[type=file]{display:none}
       <div class="hx-acts"></div>
       <div class="hx-fcbox"></div>
     </div>
+    <div class="hx-card hx-play-only">
+      <h5>滑鼠指向</h5>
+      <div class="hx-hover hx-unit"><p class="hx-note" style="margin:0">把滑鼠移到任一單位上，可以看它的屬性、抗性與狀態。</p></div>
+    </div>
+    <div class="hx-card hx-play-only">
+      <h5>戰鬥紀錄</h5>
+      <div class="hx-log"></div>
+    </div>
   </div>
   <div class="hx-stage">
     <div class="hx-time hx-play-only"></div>
@@ -1237,14 +1248,6 @@ hex-tactics input[type=file]{display:none}
     <div class="hx-card hx-edit-only">
       <h5>檢查結果</h5>
       <ul class="hx-checklist"></ul>
-    </div>
-    <div class="hx-card hx-play-only">
-      <h5>滑鼠指向</h5>
-      <div class="hx-hover hx-unit"><p class="hx-note" style="margin:0">把滑鼠移到任一單位上，可以看它的屬性、抗性與狀態。</p></div>
-    </div>
-    <div class="hx-card hx-play-only">
-      <h5>戰鬥紀錄</h5>
-      <div class="hx-log"></div>
     </div>
   </div>
 </div>`;
@@ -1857,7 +1860,7 @@ hex-tactics input[type=file]{display:none}
     fit() {
       const W = this.playing && this.battle ? this.battle.w : this.map.w, H = this.playing && this.battle ? this.battle.h : this.map.h;
       const availW = Math.max(300, this.stageEl.clientWidth - 6);
-      const availH = Math.max(300, window.innerHeight - (this.playing ? 230 : 170));
+      const availH = Math.max(300, window.innerHeight - (this.playing ? (document.fullscreenElement ? 150 : 215) : 170));
       const s = clamp(Math.floor(Math.min(availW / (SQ3 * (W + 0.5) + 0.3), availH / (1.5 * H + 0.6))), 10, this.hexMax);
       this.hs = s;
       this.ox = s * SQ3 / 2 + 3; this.oy = s + 3;
