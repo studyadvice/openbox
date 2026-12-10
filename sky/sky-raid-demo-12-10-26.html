@@ -29,7 +29,13 @@
   .card-m h4{font-size:1.0625rem;font-weight:800;margin:0 0 6px}
   .card-m p{font-size:.9375rem;color:#C6C7BD;margin:0}
   .c-brave{color:#4F8BFF}.c-sage{color:#96AE76}.c-playful{color:#FFA987}.c-violet{color:#B484E8}
-  .c-key{color:#51DBCF}.c-blue{color:#5DBAE8}.c-lime{color:#B6FF00}.c-yellow{color:#E3D322}.c-red{color:#EF6661}.c-pink{color:#FF91D7}
+  .cmp{display:flex;gap:24px;align-items:stretch;margin:16px 0 0}
+  .cmp > div{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+  .cmp .cmp-head{font-size:.875rem;font-weight:700;margin:0 0 8px}
+  .cmp .cmp-head.old{color:#EF6661}
+  .cmp .cmp-head.new{color:#71CD76}
+  .cmp pre.code{flex:1 1 auto}
+  .c-key{color:#51DBCF}.c-dreamy{color:#C394CD}.c-blue{color:#5DBAE8}.c-lime{color:#B6FF00}.c-yellow{color:#E3D322}.c-red{color:#EF6661}.c-pink{color:#FF91D7}
 </style>
 </head>
 <body>
@@ -37,15 +43,71 @@
   <h1>&lt;sky-raid&gt; 烈空突擊關卡編輯器</h1>
   <p class="lead-text">向街機時代的縱向捲軸射擊遊戲致敬。在左邊排出航線，每一段選一種地形、長度和敵人密度，最後放上頭目。敵機的出場路線由亂數種子自動生成，同一個種子每次都一樣，換一個種子就是全新的關卡。關卡自動存在瀏覽器，也可以匯出匯入。</p>
 
+  <h2>更新：手繪地形</h2>
+  <p class="lead-text">航線新增第五種地形「手繪」。選取這種段落時，中間會換成格子畫板，可以一格一格決定哪裡是牆、哪裡是通道，還能在牆上放固定砲台。內建的第五關就是一段手繪迷宮。</p>
+  <div class="grid3">
+    <div class="card-m"><h4 class="c-key">格子畫板</h4><p>畫面橫向切成 13 格，每格 40 像素；直向格數依段落長度決定。下方是段落起點，往上捲動是終點，旁邊標有秒數刻度。</p></div>
+    <div class="card-m"><h4 class="c-key">畫法</h4><p>左鍵畫目前選的格子，右鍵擦回通道，可以拖曳連續畫。也可以開啟方框填滿或左右對稱，按亂數草稿先產生一份再修改。</p></div>
+    <div class="card-m"><h4 class="c-yellow">自動檢查</h4><p>飛機要兩格寬的通道才過得去。只有一格寬的通道會加紅框，整排堵住的列在左側標紅條，從起點飛不到終點也會提醒。</p></div>
+    <div class="card-m"><h4 class="c-red">牆是實心的</h4><p>飛機穿不過牆。被捲下來的牆推到畫面底部夾住時，會持續扣能量。</p></div>
+    <div class="card-m"><h4 class="c-red">子彈會被擋</h4><p>雙方的子彈都會被牆擋住，可以躲在牆後面；大砲彈撞到牆會直接爆炸。</p></div>
+    <div class="card-m"><h4 class="c-red">固定砲台與敵機</h4><p>砲台放在牆上，會朝主角開火，可以打掉。一般敵機照常依種子生成，只從通道上方出現。</p></div>
+  </div>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改前：段落只能選四種地形</div><pre class="code">{ "terrain": "canyon", "len": 25, "dens": 1, "narrow": "mid" }</pre></div>
+    <div><div class="cmp-head new">修改後：手繪段落多了背景與格子資料</div><pre class="code">{ "terrain": "draw", "len": 30, "dens": 0.8, "bg": "sea",
+  "cells": [
+    "#####...#####",
+    "####...######",
+    "###...T######",
+    "............." ] }</pre></div>
+  </div>
+  <p class="note">cells 由上到下排列，第一列是段落終點，最後一列是起點。# 是牆，T 是砲台，. 是通道。</p>
+
+  <h2>更新：頭目強度改為五級</h2>
+  <p class="lead-text">原本只有弱、標準、強三級，而且只差在血量和砲台數，玩起來感覺差不多。現在改成五級，每一級同時調整多個項目，高級數還會出現低級數看不到的招式。</p>
+  <table class="attr">
+    <thead><tr><th>級數</th><th>血量</th><th>砲台數</th><th>子彈速度</th><th>開火間隔</th><th>彈幕種類</th><th>階段數</th><th>分數加成</th></tr></thead>
+    <tbody>
+      <tr><td>見習</td><td>0.6 倍</td><td>5 座</td><td>慢</td><td>長</td><td>瞄準、三向</td><td>一階段</td><td>0.6 倍</td></tr>
+      <tr><td>普通</td><td>0.8 倍</td><td>6 座</td><td>稍慢</td><td>稍長</td><td>加上環狀</td><td>兩階段</td><td>0.8 倍</td></tr>
+      <tr><td>標準</td><td>1 倍</td><td>8 座</td><td>標準</td><td>標準</td><td>加上連射</td><td>三階段</td><td>1 倍</td></tr>
+      <tr><td>精英</td><td>1.3 倍</td><td>10 座</td><td>稍快</td><td>稍短</td><td>加上旋轉彈幕</td><td>三階段，轉換較早</td><td>1.5 倍</td></tr>
+      <tr><td>傳說</td><td>1.6 倍</td><td>12 座</td><td>快</td><td>短</td><td>全部，並會組合使用</td><td>三階段，轉換最早</td><td>2.2 倍</td></tr>
+    </tbody>
+  </table>
+  <h3>各頭目的專屬機制</h3>
+  <table class="attr">
+    <thead><tr><th>頭目</th><th>見習、普通</th><th>標準</th><th>精英、傳說</th></tr></thead>
+    <tbody>
+      <tr><td>巨型戰艦</td><td>拆掉一半砲台，弱點就露出</td><td>要拆光砲台</td><td>要拆光砲台，弱點還會每隔幾秒關閉一下；傳說級開啟的時間更短</td></tr>
+      <tr><td>航空母艦</td><td>護衛機八秒或七秒起飛一架，比較脆</td><td>六秒一架</td><td>五秒多一架，比較耐打，繞圈更快</td></tr>
+      <tr><td>巨型轟炸機</td><td>炸彈少，爆開的子彈少</td><td>炸彈爆開成一圈十發</td><td>炸彈更頻繁；傳說級爆開成兩圈</td></tr>
+      <tr><td>隕石母艦</td><td>每座吸引裝置一顆隕石，丟得慢</td><td>每座一到兩顆</td><td>精英兩顆、傳說三顆，丟得更頻繁，補得更快</td></tr>
+    </tbody>
+  </table>
+  <p class="note">子彈最快速度與畫面上的子彈總數都有上限，傳說級很難，但不會變成閃不過的牆。另外修正一個問題：戰艦弱點還沒露出時，子彈現在會穿過艦橋，打得到正後方的砲台。</p>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改前：關卡檔的強度欄位</div><pre class="code">"boss": "ship",
+"power": 1</pre></div>
+    <div><div class="cmp-head new">修改後：改用級數名稱，舊檔案會自動換算</div><pre class="code">"boss": "ship",
+"power": "standard"
+
+<span class="t">novice</span> 見習　<span class="t">normal</span> 普通　<span class="t">standard</span> 標準
+<span class="t">elite</span> 精英　<span class="t">legend</span> 傳說</pre></div>
+  </div>
+  <p class="note">舊關卡檔的弱會換成普通，標準維持標準，強會換成精英。</p>
+
   <h2>範例一：完整編輯器</h2>
   <sky-raid></sky-raid>
   <p class="note">試玩時按 <kbd>Esc</kbd> 回到編輯畫面。選取頭目卡片後按「從選取段落試玩」，可以直接練頭目戰。</p>
 
-  <h2>四種地形</h2>
+  <h2>地形</h2>
   <div class="grid2">
     <div class="card-m"><h4 class="c-brave">外海</h4><p>基本地形。小飛機、轟炸機與小船艦都會出現。</p></div>
     <div class="card-m"><h4 class="c-sage">群島</h4><p>海面散布島嶼，島上有會開火的固定砲台。島嶼數量可以設為少、標準、多。</p></div>
     <div class="card-m"><h4 class="c-playful">峽谷</h4><p>兩側岩壁會越收越窄，撞到岩壁會扣能量。可以設定最窄的程度。</p></div>
+    <div class="card-m"><h4 class="c-dreamy">手繪</h4><p>自己一格一格畫出牆壁、通道與砲台，背景可以選海面或星空。</p></div>
     <div class="card-m"><h4 class="c-violet">太空</h4><p>隕石從上方飛來，可以設定大小和速度。大隕石被打碎會分裂成小隕石。</p></div>
   </div>
 
@@ -56,7 +118,7 @@
     <div class="card-m"><h4 class="c-violet">巨型轟炸機</h4><p>機翼幾乎遮住整個畫面，會投下延遲爆炸的炸彈。先打掉四具引擎，駕駛艙才會受傷。</p></div>
     <div class="card-m"><h4 class="c-pink">隕石母艦</h4><p>三座吸引裝置抓著隕石當盾牌，還會把隕石丟向你。打掉吸引裝置後，隕石反過來撞向母艦。</p></div>
   </div>
-  <p class="note">頭目身上的砲台種類與位置依亂數種子組合，強度可以設為弱、標準、強。頭目戰不限時，一定要打倒才能過關。</p>
+  <p class="note">頭目身上的砲台種類與位置依亂數種子組合，強度分為見習、普通、標準、精英、傳說五級。頭目戰不限時，一定要打倒才能過關。</p>
 
   <h2>主角的系統</h2>
   <div class="grid3">

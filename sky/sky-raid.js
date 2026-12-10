@@ -51,12 +51,23 @@
   /* ── 常數 ── */
   const W = 520, H = 780;
   const SCROLL = 70;
-  const TERRAINS = { sea: '外海', isle: '群島', canyon: '峽谷', space: '太空' };
+  const TERRAINS = { sea: '外海', isle: '群島', canyon: '峽谷', space: '太空', draw: '手繪' };
+  const CELL = 40, COLS = 13, PW = 24, PH = 16;
+  const BG_OPT = [['sea', '海面'], ['space', '星空']];
   const BOSSES = { ship: '巨型戰艦', carrier: '航空母艦', bomber: '巨型轟炸機', mother: '隕石母艦' };
   const LENS = [10, 15, 20, 25, 30, 35, 50, 60];
   const DENS = [[0.6, '稀少'], [0.8, '少'], [1, '標準'], [1.3, '多'], [1.6, '很多']];
   const DRAINS = [[0.3, '慢'], [0.5, '標準'], [0.8, '快']];
-  const POWERS = [[0.7, '弱'], [1, '標準'], [1.3, '強']];
+  const POWERS = [['novice', '見習'], ['normal', '普通'], ['standard', '標準'], ['elite', '精英'], ['legend', '傳說']];
+  /* 頭目強度：血量、砲台數、子彈速度、開火間隔、彈幕種類、階段門檻，以及各頭目專屬機制 */
+  const TIERS = {
+    novice: { hp: 0.6, tur: 5, spd: 0.8, int: 1.35, pats: ['aim', 'fan3'], cuts: [], combo: 0, score: 0.6, ship: 'half', guardInt: 8, guardHp: 6, guardOrb: 1, bombCd: 5, bombRings: 1, bombN: 6, orbN: 1, throwCd: 4.5, orbRe: 6 },
+    normal: { hp: 0.8, tur: 6, spd: 0.9, int: 1.15, pats: ['aim', 'fan3', 'ring'], cuts: [0.5], combo: 0, score: 0.8, ship: 'half', guardInt: 7, guardHp: 8, guardOrb: 1.15, bombCd: 3.9, bombRings: 1, bombN: 8, orbN: 1, throwCd: 3.8, orbRe: 5.5 },
+    standard: { hp: 1, tur: 8, spd: 1, int: 1, pats: ['aim', 'fan3', 'ring', 'stream'], cuts: [0.66, 0.33], combo: 0, score: 1, ship: 'all', guardInt: 6, guardHp: 9, guardOrb: 1.3, bombCd: 3.5, bombRings: 1, bombN: 10, orbN: 0, throwCd: 3.2, orbRe: 5 },
+    elite: { hp: 1.3, tur: 10, spd: 1.1, int: 0.85, pats: ['aim', 'fan3', 'ring', 'stream', 'spiral'], cuts: [0.75, 0.39], combo: 0, score: 1.5, ship: 'blink', blinkOpen: 5, guardInt: 5.5, guardHp: 11, guardOrb: 1.5, bombCd: 3, bombRings: 1, bombN: 12, orbN: 2, throwCd: 2.6, orbRe: 3.5 },
+    legend: { hp: 1.6, tur: 12, spd: 1.2, int: 0.7, pats: ['aim', 'fan3', 'ring', 'stream', 'spiral'], cuts: [0.8, 0.5], combo: 0.35, score: 2.2, ship: 'blink', blinkOpen: 3, guardInt: 5, guardHp: 13, guardOrb: 1.7, bombCd: 2.5, bombRings: 2, bombN: 10, orbN: 3, throwCd: 2, orbRe: 2.5 }
+  };
+  const TIER_NAME = { novice: '見習', normal: '普通', standard: '標準', elite: '精英', legend: '傳說' };
   const ISLE_OPT = [['few', '少'], ['normal', '標準'], ['many', '多']];
   const NARROW_OPT = [['wide', '寬'], ['mid', '中'], ['narrow', '窄']];
   const ROCK_SIZE = [['s', '小'], ['m', '中'], ['l', '大'], ['mix', '混合']];
@@ -68,7 +79,7 @@
   /* ── 內建關卡 ── */
   const DEFAULT_LEVELS = [
     {
-      name: '第一關：外海突破', seed: 1987, boss: 'ship', power: 1, drain: 0.5,
+      name: '第一關：外海突破', seed: 1987, boss: 'ship', power: 'standard', drain: 0.5,
       segs: [
         { terrain: 'sea', len: 20, dens: 0.8 },
         { terrain: 'isle', len: 25, dens: 1, isle: 'normal' },
@@ -76,7 +87,7 @@
       ]
     },
     {
-      name: '第二關：群島航母', seed: 1943, boss: 'carrier', power: 1, drain: 0.5,
+      name: '第二關：群島航母', seed: 1943, boss: 'carrier', power: 'standard', drain: 0.5,
       segs: [
         { terrain: 'isle', len: 20, dens: 1, isle: 'many' },
         { terrain: 'sea', len: 15, dens: 1 },
@@ -84,7 +95,7 @@
       ]
     },
     {
-      name: '第三關：峽谷追擊', seed: 2718, boss: 'bomber', power: 1, drain: 0.5,
+      name: '第三關：峽谷追擊', seed: 2718, boss: 'bomber', power: 'standard', drain: 0.5,
       segs: [
         { terrain: 'sea', len: 15, dens: 1 },
         { terrain: 'canyon', len: 25, dens: 1, narrow: 'mid' },
@@ -92,11 +103,19 @@
       ]
     },
     {
-      name: '第四關：隕石星海', seed: 3141, boss: 'mother', power: 1, drain: 0.5,
+      name: '第四關：隕石星海', seed: 3141, boss: 'mother', power: 'standard', drain: 0.5,
       segs: [
         { terrain: 'space', len: 20, dens: 0.8, rock: 'm', speed: 'slow' },
         { terrain: 'space', len: 25, dens: 1, rock: 'mix', speed: 'mid' },
         { terrain: 'space', len: 15, dens: 1.3, rock: 's', speed: 'fast' }
+      ]
+    },
+    {
+      name: '第五關：手繪迷宮', seed: 5150, boss: 'ship', power: 'standard', drain: 0.5,
+      segs: [
+        { terrain: 'sea', len: 10, dens: 0.8 },
+        { terrain: 'draw', len: 30, dens: 0.8, bg: 'sea', draftSeed: 20261210 },
+        { terrain: 'sea', len: 10, dens: 1 }
       ]
     }
   ];
@@ -163,6 +182,17 @@ sky-raid .sr-play-only{display:none}
 sky-raid .sr-playing .sr-play-only{display:block}
 sky-raid .sr-playing .sr-top .sr-play-only{display:inline-block}
 sky-raid input[type=file]{display:none}
+sky-raid .sr-btn.sr-on{background:#51DBCF;border-color:#51DBCF;color:#0C0D0C}
+sky-raid .sr-gtools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;margin:0 0 8px}
+sky-raid .sr-gtools .sr-sep{height:22px}
+sky-raid .sr-gridwrap{overflow-y:auto;overflow-x:hidden;border:2px solid #2D2D2D;border-radius:8px;background:#0C0D0C}
+sky-raid canvas.sr-gcanvas{display:block;cursor:crosshair;touch-action:none}
+sky-raid .sr-gchecks{list-style:none;margin:8px 0 0;padding:0;font-size:.8125rem;color:#C6C7BD;width:100%;max-width:560px}
+sky-raid .sr-gchecks li{padding:2px 0 2px 16px;position:relative}
+sky-raid .sr-gchecks li::before{content:"";position:absolute;left:2px;top:8px;width:8px;height:8px;border-radius:50%;background:#71CD76}
+sky-raid .sr-gchecks li.sr-e::before{background:#EF6661}
+sky-raid .sr-gchecks li.sr-w::before{background:#E3D322}
+sky-raid .sr-gchecks li.sr-i::before{background:#5DBAE8}
 `;
   function injectCss() {
     if (document.getElementById(STYLE_ID)) return;
@@ -220,8 +250,92 @@ sky-raid input[type=file]{display:none}
       isle: inList(ISLE_OPT, s.isle, 'normal'),
       narrow: inList(NARROW_OPT, s.narrow, 'mid'),
       rock: inList(ROCK_SIZE, s.rock, 'mix'),
-      speed: inList(ROCK_SPEED, s.speed, 'mid')
+      speed: inList(ROCK_SPEED, s.speed, 'mid'),
+      bg: inList(BG_OPT, s.bg, 'sea'),
+      cells: fitCells(s.cells, inList(LENS, +s.len, 20), s.terrain === 'draw' ? (s.draftSeed || Math.floor(Math.random() * 1e9)) : 0)
     };
+  }
+  /* 手繪地形：cells 由上（段落終點）到下（段落起點），每列 13 格；# 牆、T 砲台、. 通道 */
+  function rowsFor(len) { return Math.ceil(len * SCROLL / CELL); }
+  function fitCells(cells, len, seed) {
+    const R = rowsFor(len);
+    if (!Array.isArray(cells) || !cells.length) return seed ? draftCells(R, seed) : null;
+    const rows = cells.map(r => {
+      let l = '';
+      for (let c = 0; c < COLS; c++) { const ch = String(r || '')[c] || '.'; l += '.#T'.indexOf(ch) >= 0 ? ch : '.'; }
+      return l;
+    });
+    while (rows.length < R) rows.unshift('.'.repeat(COLS));
+    while (rows.length > R) rows.shift();
+    return rows;
+  }
+  function draftCells(R, seed) {
+    for (let tries = 0; tries < 8; tries++) {
+      const r = mulberry((seed + tries * 7919) >>> 0);
+      const rows = [];
+      let cen = 6, w = 5, mode = 'corr', left = ri(r, 6, 10);
+      for (let k = 0; k < R; k++) {
+        if (--left <= 0) { mode = r() < 0.55 ? 'corr' : 'open'; left = ri(r, 6, 11); w = ri(r, 3, 5); }
+        const row = new Array(COLS).fill('.');
+        if (k >= 3 && k < R - 2) {
+          if (mode === 'corr') {
+            if (r() < 0.5) cen += r() < 0.5 ? -1 : 1;
+            cen = clamp(cen, Math.ceil(w / 2), COLS - 1 - Math.ceil(w / 2));
+            const a = cen - Math.floor(w / 2);
+            for (let c = 0; c < COLS; c++) if (c < a || c >= a + w) row[c] = '#';
+          } else {
+            if (r() < 0.6) row[0] = '#';
+            if (r() < 0.6) row[COLS - 1] = '#';
+            if (r() < 0.25) { const c = ri(r, 3, COLS - 5); row[c] = '#'; row[c + 1] = '#'; }
+          }
+        }
+        rows.push(row);
+      }
+      for (let k = 0; k < R; k++) for (let c = 0; c < COLS; c++) {
+        if (rows[k][c] !== '#') continue;
+        const nb = (rows[k][c - 1] === '.') || (rows[k][c + 1] === '.');
+        if (nb && r() < 0.05) rows[k][c] = 'T';
+      }
+      const out = rows.reverse().map(x => x.join(''));
+      if (gridIssues(out).reach) return out;
+    }
+    const blank = [];
+    for (let k = 0; k < R; k++) blank.push('.'.repeat(COLS));
+    return blank;
+  }
+  /* 檢查手繪地形：飛機要兩格寬才過得去 */
+  function gridIssues(cells) {
+    const R = cells.length;
+    const open = (i, c) => c >= 0 && c < COLS && cells[i][c] === '.';
+    const narrow = new Set(), blocked = [];
+    for (let i = 0; i < R; i++) {
+      let c = 0;
+      while (c < COLS) {
+        if (!open(i, c)) { c++; continue; }
+        const a = c;
+        while (c < COLS && open(i, c)) c++;
+        if (c - a < 2) for (let k = a; k < c; k++) narrow.add(i * COLS + k);
+      }
+    }
+    const node = (i, c) => c >= 0 && c < COLS - 1 && open(i, c) && open(i, c + 1);
+    const seen = new Uint8Array(R * COLS), q = [];
+    for (let i = 0; i < R; i++) {
+      let any = false;
+      for (let c = 0; c < COLS - 1; c++) if (node(i, c)) { any = true; break; }
+      if (!any) blocked.push(i);
+    }
+    for (let c = 0; c < COLS - 1; c++) if (node(R - 1, c)) { seen[(R - 1) * COLS + c] = 1; q.push([R - 1, c]); }
+    let reach = false;
+    for (let k = 0; k < q.length; k++) {
+      const [i, c] = q[k];
+      if (i === 0) reach = true;
+      for (const [a, b] of [[i, c - 1], [i, c + 1], [i - 1, c], [i + 1, c]]) {
+        if (a < 0 || a >= R || !node(a, b) || seen[a * COLS + b]) continue;
+        seen[a * COLS + b] = 1;
+        q.push([a, b]);
+      }
+    }
+    return { narrow: narrow, blocked: blocked, reach: reach };
   }
   function normLevel(o) {
     o = o || {};
@@ -231,7 +345,7 @@ sky-raid input[type=file]{display:none}
       name: String(o.name || '未命名關卡').slice(0, 30),
       seed: (parseInt(o.seed, 10) >>> 0) % 1000000 || 1,
       boss: BOSSES[o.boss] ? o.boss : 'ship',
-      power: inList(POWERS, +o.power, 1),
+      power: TIERS[o.power] ? o.power : ({ 0.7: 'normal', 1: 'standard', 1.3: 'elite' })[+o.power] || 'standard',
       drain: inList(DRAINS, +o.drain, 0.5),
       segs: segs.slice(0, 20)
     };
@@ -388,11 +502,96 @@ sky-raid input[type=file]{display:none}
       this.waveCd = this.segs.map(() => 1.2);
       this.rockCd = this.segs.map(() => 0.5);
       this.genIslands();
+      this.genDraw();
       this.stars = [];
       const sr = mulberry(L.seed + 17);
       for (let i = 0; i < 90; i++) this.stars.push({ x: sr() * W, y: sr() * H, z: 1 + Math.floor(sr() * 3) });
       this.curSeg = -1;
       if (this.previewBoss) { this.dist = this.total; this.spawnBoss(true); }
+    }
+    genDraw() {
+      this.hasDraw = false;
+      for (const s of this.segs) {
+        if (s.terrain !== 'draw' || !s.cells) continue;
+        this.hasDraw = true;
+        s.R = s.cells.length;
+        for (let i = 0; i < s.R; i++) for (let c = 0; c < COLS; c++) {
+          if (s.cells[i][c] !== 'T') continue;
+          this.islands.push({ wd: s.d0 + (s.R - 1 - i) * CELL + CELL / 2, x: c * CELL + CELL / 2, rx: 20, ry: 20, pts: [], tur: [{ ox: 0, oy: 0 }], palms: [], on: false, nodraw: true });
+        }
+      }
+      const p = this.player;
+      if (this.hasDraw && this.boxCells(p.x, p.y, PW, PH).length) {
+        let best = null;
+        for (let y = H - 110; y <= H - 30 && !best; y += 20) for (let k = 0; k <= W; k += 20) {
+          for (const x of [W / 2 - k, W / 2 + k]) if (!best && x >= 26 && x <= W - 26 && !this.boxCells(x, y, PW, PH).length) best = { x: x, y: y };
+        }
+        if (best) { p.x = best.x; p.y = best.y; }
+      }
+    }
+    drawSegAt(d) {
+      for (const s of this.segs) if (s.terrain === 'draw' && s.cells && d >= s.d0 && d < s.d1) return s;
+      return null;
+    }
+    cellAt(s, j, c) {
+      if (c < 0 || c >= COLS) return '.';
+      const i = s.R - 1 - j;
+      if (i < 0 || i >= s.R) return '.';
+      return s.cells[i][c];
+    }
+    wallPt(x, y) {
+      if (!this.hasDraw) return false;
+      const d = this.dist + (H - y);
+      const s = this.drawSegAt(d);
+      if (!s) return false;
+      const ch = this.cellAt(s, Math.floor((d - s.d0) / CELL), Math.floor(x / CELL));
+      return ch === '#' || ch === 'T';
+    }
+    boxCells(x, y, hw, hh) {
+      const out = [];
+      if (!this.hasDraw) return out;
+      const dBot = this.dist + (H - (y + hh)), dTop = this.dist + (H - (y - hh));
+      const c0 = Math.floor((x - hw) / CELL), c1 = Math.floor((x + hw - 0.01) / CELL);
+      for (const s of this.segs) {
+        if (s.terrain !== 'draw' || !s.cells || s.d1 <= dBot || s.d0 >= dTop) continue;
+        const a = Math.max(dBot, s.d0), b = Math.min(dTop, s.d1) - 0.01;
+        for (let j = Math.floor((a - s.d0) / CELL); j <= Math.floor((b - s.d0) / CELL); j++) {
+          for (let c = c0; c <= c1; c++) { const ch = this.cellAt(s, j, c); if (ch === '#' || ch === 'T') out.push({ s: s, j: j }); }
+        }
+      }
+      return out;
+    }
+    /* 被捲下來的牆往下推；推到畫面底部就是夾擠，持續扣能量 */
+    pushWalls(p, dt) {
+      p.crush = 0;
+      for (let k = 0; k < 3; k++) {
+        const hits = this.boxCells(p.x, p.y, PW, PH);
+        if (!hits.length) return;
+        let bottom = -1e9;
+        for (const h of hits) bottom = Math.max(bottom, this.sy(h.s.d0 + h.j * CELL));
+        const ny = bottom + PH + 0.5;
+        if (ny > H - 30) {
+          p.y = H - 30;
+          if (this.boxCells(p.x, p.y, PW, PH).length) {
+            p.energy -= 30 * dt;
+            p.crush = 1;
+            if (Math.random() < 0.3) this.spark(p.x + rr(Math.random, -20, 20), p.y - 16, COL.playful);
+          }
+          return;
+        }
+        if (ny <= p.y) return;
+        p.y = ny;
+      }
+    }
+    openX(s, d, x) {
+      const j = Math.floor((d - s.d0) / CELL);
+      let best = x, bd = 1e9;
+      for (let c = 0; c < COLS; c++) {
+        if (this.cellAt(s, j, c) !== '.') continue;
+        const cx = c * CELL + CELL / 2;
+        if (Math.abs(cx - x) < bd) { bd = Math.abs(cx - x); best = cx; }
+      }
+      return best;
     }
     get lastSeg() { return this.segs[this.segs.length - 1]; }
     segAt(d) {
@@ -519,8 +718,13 @@ sky-raid input[type=file]{display:none}
       let mx = (k.right ? 1 : 0) - (k.left ? 1 : 0), my = (k.down ? 1 : 0) - (k.up ? 1 : 0);
       if (mx && my) { mx *= 0.7071; my *= 0.7071; }
       const sp = k.slow ? 150 : 290;
-      p.x = clamp(p.x + mx * sp * dt, 26, W - 26);
-      p.y = clamp(p.y + my * sp * dt, 70, H - 30);
+      const nx = clamp(p.x + mx * sp * dt, 26, W - 26), ny = clamp(p.y + my * sp * dt, 70, H - 30);
+      if (this.hasDraw) {
+        this.pushWalls(p, dt);
+        const stuck = this.boxCells(p.x, p.y, PW, PH).length > 0;
+        if (stuck || !this.boxCells(nx, p.y, PW, PH).length) p.x = nx;
+        if (stuck || !this.boxCells(p.x, ny, PW, PH).length) p.y = ny;
+      } else { p.x = nx; p.y = ny; }
       const cy = this.canyonAt(this.dist + (H - p.y));
       if (cy) {
         let hit = false;
@@ -645,6 +849,10 @@ sky-raid input[type=file]{display:none}
       }[kind];
       const e = Object.assign({ kind: kind, x: x, y: y, vx: 0, vy: 0, t: 0, flash: 0, ang: Math.PI / 2, fireCd: rr(Math.random, 0.8, 2.2), seen: false }, base, o || {});
       e.max = e.hp;
+      if (this.hasDraw && y < 0 && kind !== 'turret') {
+        const d = this.dist + H + 20, sg = this.drawSegAt(d);
+        if (sg) { e.x = this.openX(sg, d, e.x); if (e.x0 !== undefined) e.x0 = e.x; }
+      }
       this.enemies.push(e);
       return e;
     }
@@ -653,7 +861,8 @@ sky-raid input[type=file]{display:none}
         sea: [['dive', 3], ['sine', 2], ['swoop', 3], ['cross', 2], ['loop', 2], ['hover', 2], ['turn', 2], ['rise', 1], ['boats', 2]],
         isle: [['dive', 3], ['sine', 2], ['swoop', 2], ['cross', 1], ['loop', 1], ['hover', 1], ['turn', 2], ['boats', 2]],
         canyon: [['dive', 3], ['sine', 2], ['turn', 2], ['hover', 2], ['rise', 1]],
-        space: [['dive', 2], ['swoop', 2], ['sine', 1], ['hover', 1], ['turn', 1]]
+        space: [['dive', 2], ['swoop', 2], ['sine', 1], ['hover', 1], ['turn', 1]],
+        draw: [['dive', 3], ['sine', 2], ['turn', 2], ['hover', 2]]
       };
       const tp = pickW(r, pools[s.terrain]);
       const red = r() < 0.25;
@@ -835,7 +1044,7 @@ sky-raid input[type=file]{display:none}
             if (!b) { e.gone = true; break; }
             if (e.t < 1) { e.y += 160 * dt; }
             else {
-              e.oa += dt * 1.3;
+              e.oa += dt * (e.orb || 1.3);
               const tx = b.x + Math.cos(e.oa) * 175, ty = b.y + 40 + Math.sin(e.oa) * 120;
               e.x += (tx - e.x) * Math.min(1, dt * 2.5);
               e.y += (ty - e.y) * Math.min(1, dt * 2.5);
@@ -917,9 +1126,15 @@ sky-raid input[type=file]{display:none}
         b.x += b.vx * dt; b.y += b.vy * dt;
         if (b.bomb) {
           b.t = (b.t || 0) + dt;
-          if (b.t > 1.2) { this.eb.splice(i, 1); this.ring(b.x, b.y, 10, 150, Math.random()); this.boom(b.x, b.y, 22, COL.urgent); continue; }
+          if (b.t > 1.2) { this.eb.splice(i, 1); const n = b.n || 10, ph = Math.random(); this.ring(b.x, b.y, n, 150, ph); if (b.rings > 1) this.ring(b.x, b.y, n, 105, ph + Math.PI / n); this.boom(b.x, b.y, 22, COL.urgent); continue; }
         }
         if (b.x < -20 || b.x > W + 20 || b.y < -20 || b.y > H + 20) { this.eb.splice(i, 1); continue; }
+        if (this.hasDraw) {
+          const inW = this.wallPt(b.x, b.y);
+          if (b.ws === undefined) b.ws = inW;
+          if (b.ws) { if (!inW) b.ws = false; }
+          else if (inW) { this.eb.splice(i, 1); this.spark(b.x, b.y, COL.calm); continue; }
+        }
         if (this.state === 'over' || this.state === 'win') continue;
         const d = Math.hypot(b.x - p.x, b.y - p.y);
         if (d < HIT_R + b.r) {
@@ -951,6 +1166,10 @@ sky-raid input[type=file]{display:none}
           this.pb.splice(i, 1); continue;
         }
         if (b.kind === 'shell' && b.y < 50) { this.explodeShell(b); this.pb.splice(i, 1); continue; }
+        if (this.hasDraw && this.wallPt(b.x, b.y)) {
+          if (b.kind === 'shell') this.explodeShell(b); else this.spark(b.x, b.y, COL.calm);
+          this.pb.splice(i, 1); continue;
+        }
         let used = false;
         for (const it of this.items) {
           if (it.type !== 'POW' && it.type !== 'SH' && it.cd <= 0 && Math.hypot(it.x - b.x, it.y - b.y) < 18) {
@@ -982,7 +1201,7 @@ sky-raid input[type=file]{display:none}
           if (o.alive && Math.hypot(o.x - b.x, o.y - b.y) < o.r + b.r) {
             if (b.kind === 'shell') return true;
             o.hp -= b.dmg; this.spark(b.x, b.y, COL.shell);
-            if (o.hp <= 0) { o.alive = false; o.respawn = 5; this.boom(o.x, o.y, 24, COL.shell); }
+            if (o.hp <= 0) { o.alive = false; o.respawn = bs.T.orbRe; this.boom(o.x, o.y, 24, COL.shell); }
             return !b.pierce;
           }
         }
@@ -991,6 +1210,10 @@ sky-raid input[type=file]{display:none}
           if (b.pierce && b.hit.indexOf(pt) >= 0) continue;
           const px = bs.x + pt.ox, py = bs.y + pt.oy;
           if (Math.hypot(px - b.x, py - b.y) < pt.r + b.r) {
+            if (pt.kind === 'core' && !bs.shield && !this.coreOpen(bs)) {
+              if (Math.random() < 0.15) this.spark(b.x, b.y, COL.dim);
+              continue;
+            }
             if (b.kind === 'shell') return true;
             this.hurtPart(pt, b.dmg);
             if (b.pierce) { b.hit.push(pt); return false; }
@@ -1013,7 +1236,7 @@ sky-raid input[type=file]{display:none}
       const bs = this.boss;
       if (bs && bs.state === 'fight') {
         for (const o of bs.orbits || []) {
-          if (o.alive && Math.hypot(o.x - b.x, o.y - b.y) < R + o.r) { o.alive = false; o.respawn = 5; this.boom(o.x, o.y, 24, COL.shell); }
+          if (o.alive && Math.hypot(o.x - b.x, o.y - b.y) < R + o.r) { o.alive = false; o.respawn = bs.T.orbRe; this.boom(o.x, o.y, 24, COL.shell); }
         }
         for (const pt of bs.parts) {
           if (pt.alive && Math.hypot(bs.x + pt.ox - b.x, bs.y + pt.oy - b.y) < R + pt.r) this.hurtPart(pt, b.dmg);
@@ -1079,22 +1302,20 @@ sky-raid input[type=file]{display:none}
     /* ══════════════ 頭目 ══════════════ */
     spawnBoss(preview) {
       const r = mulberry((this.level.seed * 13 + 7) >>> 0);
-      const k = this.level.power || 1;
+      const T = TIERS[this.level.power] || TIERS.standard;
       const type = this.level.boss;
-      const b = { type: type, x: W / 2, y: -260, t: 0, state: preview ? 'fight' : 'enter', parts: [], shield: false, guard: null, launchCd: 0.5, orbits: [], throwCd: 3, crashCd: 2.6, bombCd: 3.5 };
-      const pats = ['aim', 'fan3', 'ring', 'stream', 'spiral'];
-      const part = (kind, ox, oy, r0, hp, pat) => ({ kind: kind, ox: ox, oy: oy, r: r0, hp: hp * k, max: hp * k, alive: true, pat: pat, cd: rr(Math.random, 0.5, 1.6), ang: 0, sweep: 0 });
-      const ntur = Math.round({ 0.7: 6, 1: 8, 1.3: 10 }[k] || 8);
+      const b = { type: type, T: T, x: W / 2, y: -260, t: 0, state: preview ? 'fight' : 'enter', parts: [], shield: false, guard: null, launchCd: 0.5, orbits: [], throwCd: T.throwCd, crashCd: 2.6, bombCd: T.bombCd };
+      const pick = () => T.pats[Math.floor(r() * T.pats.length)];
+      const allow = (p) => T.pats.indexOf(p) >= 0 ? p : (T.pats.indexOf('fan3') >= 0 ? 'fan3' : 'aim');
+      const part = (kind, ox, oy, r0, hp, pat) => ({ kind: kind, ox: ox, oy: oy, r: r0, hp: hp * T.hp, max: hp * T.hp, alive: true, pat: pat, cd: rr(Math.random, 0.5, 1.6), ang: 0, sweep: 0 });
+      const ntur = T.tur;
       if (type === 'ship') {
         b.ty = 255;
         const slots = [];
         for (let row = 0; row < 7; row++) for (const sx of [-38, 38]) slots.push([sx, -150 + row * 50]);
         slots.push([0, 175], [0, -185]);
         shuffle(slots, r);
-        for (let i = 0; i < ntur; i++) {
-          if (slots[i][1] > -10 && slots[i][1] < 70 && Math.abs(slots[i][0]) < 10) continue;
-          b.parts.push(part('turret', slots[i][0], slots[i][1], 15, 26, pats[Math.floor(r() * 4)]));
-        }
+        for (let i = 0; i < Math.min(ntur, slots.length); i++) b.parts.push(part('turret', slots[i][0], slots[i][1], 15, 26, pick()));
         b.parts.push(part('core', 0, 30, 24, 130, 'core'));
       } else if (type === 'carrier') {
         b.ty = 250;
@@ -1102,15 +1323,15 @@ sky-raid input[type=file]{display:none}
         b.parts.push(part('catapult', 42, 150, 16, 30, 'none'));
         const slots = [[-78, -140], [-78, -60], [-78, 20], [-78, 100], [78, -160], [78, 100], [0, -175]];
         shuffle(slots, r);
-        const n = Math.max(3, ntur - 3);
-        for (let i = 0; i < Math.min(n, slots.length); i++) b.parts.push(part('turret', slots[i][0], slots[i][1], 14, 24, pats[Math.floor(r() * 4)]));
+        const n = Math.max(2, ntur - 3);
+        for (let i = 0; i < Math.min(n, slots.length); i++) b.parts.push(part('turret', slots[i][0], slots[i][1], 14, 24, pick()));
         b.parts.push(part('core', 70, -40, 24, 110, 'core'));
       } else if (type === 'bomber') {
         b.ty = 180;
-        for (const ex of [-170, -90, 90, 170]) b.parts.push(part('engine', ex, 6, 17, 28, pats[Math.floor(r() * 3)]));
+        for (const ex of [-170, -90, 90, 170]) b.parts.push(part('engine', ex, 6, 17, 28, allow(['aim', 'fan3', 'ring'][Math.floor(r() * 3)])));
         const extra = [[-130, 46, 'stream'], [130, 46, 'stream'], [0, -96, 'ring'], [-50, -30, 'fan3'], [50, -30, 'fan3']];
         shuffle(extra, r);
-        for (let i = 0; i < Math.max(1, ntur - 5); i++) b.parts.push(part('turret', extra[i][0], extra[i][1], 13, 22, extra[i][2]));
+        for (let i = 0; i < Math.min(extra.length, Math.max(1, ntur - 5)); i++) b.parts.push(part('turret', extra[i][0], extra[i][1], 13, 22, allow(extra[i][2])));
         b.parts.push(part('core', 0, 64, 22, 120, 'core'));
       } else {
         b.ty = 235;
@@ -1118,23 +1339,30 @@ sky-raid input[type=file]{display:none}
           const a = -Math.PI / 2 + i * Math.PI * 2 / 3 + Math.PI;
           const pt = part('attractor', Math.cos(a) * 118, Math.sin(a) * 100, 17, 34, 'aim');
           b.parts.push(pt);
-          const no = r() < 0.5 ? 1 : 2;
-          for (let j = 0; j < no; j++) b.orbits.push({ att: pt, ang: j * Math.PI, r: 15, hp: 5, alive: true, respawn: 0, x: 0, y: 0, shape: rockShape(15, r), rot: 0 });
+          const no = T.orbN === 0 ? (r() < 0.5 ? 1 : 2) : T.orbN;
+          for (let j = 0; j < no; j++) b.orbits.push({ att: pt, ang: j * Math.PI * 2 / no, r: 15, hp: 5, alive: true, respawn: 0, x: 0, y: 0, shape: rockShape(15, r), rot: 0 });
         }
         const slots = [[-60, 60], [60, 60], [0, -95], [-95, -10], [95, -10]];
         shuffle(slots, r);
-        for (let i = 0; i < Math.max(0, ntur - 7); i++) b.parts.push(part('turret', slots[i][0], slots[i][1], 13, 22, pats[Math.floor(r() * 4)]));
+        for (let i = 0; i < Math.min(slots.length, Math.max(0, ntur - 7)); i++) b.parts.push(part('turret', slots[i][0], slots[i][1], 13, 22, pick()));
         b.parts.push(part('core', 0, 0, 34, 130, 'core'));
       }
       b.interval = () => {
         const alive = b.parts.filter(q => q.kind === 'catapult' && q.alive).length;
-        return alive === 2 ? 6 : alive === 1 ? 9 : 13;
+        return T.guardInt + (alive === 2 ? 0 : alive === 1 ? 3 : 7);
       };
       if (preview) { b.y = b.ty; }
       this.boss = b;
     }
     coreOpen(b) {
-      if (b.type === 'ship') return !b.parts.some(q => q.kind === 'turret' && q.alive);
+      if (b.type === 'ship') {
+        const tur = b.parts.filter(q => q.kind === 'turret');
+        const alive = tur.filter(q => q.alive).length;
+        if (b.T.ship === 'half') return alive <= tur.length / 2;
+        if (alive > 0) return false;
+        if (b.T.ship === 'blink') return (b.t % (b.T.blinkOpen + 1.2)) < b.T.blinkOpen;
+        return true;
+      }
       if (b.type === 'bomber') return !b.parts.some(q => q.kind === 'engine' && q.alive);
       if (b.type === 'mother') return !b.parts.some(q => q.kind === 'attractor' && q.alive);
       return true;
@@ -1150,7 +1378,7 @@ sky-raid input[type=file]{display:none}
       pt.alive = false;
       this.boom(b.x + pt.ox, b.y + pt.oy, pt.r * 2.6, COL.playful);
       if (pt.kind === 'core') {
-        this.score += 5000;
+        this.score += Math.round(5000 * b.T.score);
         b.state = 'dying';
         this.state = 'dying';
         this.endT = 0;
@@ -1159,7 +1387,7 @@ sky-raid input[type=file]{display:none}
         for (const e of this.enemies.slice()) if (e.kind === 'guard' || e.beh === 'crash') this.hurt(e, 99);
         return;
       }
-      this.score += 800;
+      this.score += Math.round(800 * b.T.score);
       if (pt.kind === 'attractor') {
         for (const o of b.orbits) {
           if (o.att === pt && o.alive) {
@@ -1170,8 +1398,25 @@ sky-raid input[type=file]{display:none}
       }
       if (Math.random() < 0.35) this.drop(b.x + pt.ox, b.y + pt.oy, Math.random() < 0.6 ? 'POW' : 'W');
     }
+    /* 頭目子彈：依強度調整速度，並限制最快速度與畫面上的總數 */
+    bAim(x, y, spd, n, gap) {
+      if (this.eb.length > 220) return;
+      this.aim(x, y, Math.min(280, spd * this.boss.T.spd), n, gap);
+    }
+    bRing(x, y, n, spd, ph) {
+      if (this.eb.length > 220) return;
+      this.ring(x, y, n, Math.min(280, spd * this.boss.T.spd), ph);
+    }
+    bossPhase(b) {
+      const core = b.parts.find(q => q.kind === 'core');
+      const k = core.hp / core.max;
+      let ph = 1;
+      for (const c of b.T.cuts) if (k <= c) ph++;
+      return ph;
+    }
     updateBoss(dt) {
       const b = this.boss;
+      const T = b.T;
       b.t += dt;
       const p = this.player;
       if (b.state === 'enter') {
@@ -1188,8 +1433,8 @@ sky-raid input[type=file]{display:none}
         pt.ang = Math.atan2(p.y - (b.y + pt.oy), p.x - (b.x + pt.ox));
       }
       if (this.preview || b.state !== 'fight' || this.state === 'over') return;
-      const core = b.parts.find(q => q.kind === 'core');
-      const phase = core.hp / core.max > 0.66 ? 1 : core.hp / core.max > 0.33 ? 2 : 3;
+      const phase = this.bossPhase(b);
+      const iv = T.int;
       /* 砲台開火 */
       for (const pt of b.parts) {
         if (!pt.alive || pt.pat === 'none') continue;
@@ -1197,20 +1442,23 @@ sky-raid input[type=file]{display:none}
         if (pt.cd > 0) continue;
         const x = b.x + pt.ox, y = b.y + pt.oy;
         switch (pt.pat) {
-          case 'aim': this.aim(x, y, 190, 1, 0); pt.cd = rr(Math.random, 1.3, 1.9); break;
-          case 'fan3': this.aim(x, y, 180, 3, 0.25); pt.cd = rr(Math.random, 1.8, 2.5); break;
-          case 'ring': this.ring(x, y, 10, 140, b.t); pt.cd = rr(Math.random, 2.3, 3); break;
+          case 'aim': this.bAim(x, y, 190, 1, 0); pt.cd = rr(Math.random, 1.3, 1.9) * iv; break;
+          case 'fan3': this.bAim(x, y, 180, 3, 0.25); pt.cd = rr(Math.random, 1.8, 2.5) * iv; break;
+          case 'ring': this.bRing(x, y, 10, 140, b.t); pt.cd = rr(Math.random, 2.3, 3) * iv; break;
           case 'stream':
-            for (let i = 0; i < 3; i++) this.later(i * 0.12, () => { if (pt.alive && this.boss) this.aim(b.x + pt.ox, b.y + pt.oy, 230, 1, 0); });
-            pt.cd = rr(Math.random, 2, 2.6); break;
-          case 'spiral': this.ring(x, y, 3, 160, b.t * 2.5); pt.cd = 0.35; break;
+            for (let i = 0; i < 3; i++) this.later(i * 0.12, () => { if (pt.alive && this.boss) this.bAim(b.x + pt.ox, b.y + pt.oy, 230, 1, 0); });
+            pt.cd = rr(Math.random, 2, 2.6) * iv; break;
+          case 'spiral': this.bRing(x, y, 3, 160, b.t * 2.5); pt.cd = 0.35 * Math.max(1, iv); break;
           case 'core': {
             const open = this.coreOpen(b) && !b.shield;
-            if (phase === 1) { this.aim(x, y, 180, 5, 0.2); pt.cd = open ? 1.5 : 2.2; }
-            else if (phase === 2) { this.ring(x, y, 15, 150, b.t); this.aim(x, y, 210, 1, 0); pt.cd = 1.5; }
-            else { this.ring(x, y, 5, 170, b.t * 1.9); pt.cd = 0.3; }
+            if (phase === 1) { this.bAim(x, y, 180, 5, 0.2); pt.cd = (open ? 1.5 : 2.2) * iv; }
+            else if (phase === 2) { this.bRing(x, y, 15, 150, b.t); this.bAim(x, y, 210, 1, 0); pt.cd = 1.5 * iv; }
+            else { this.bRing(x, y, 5, 170, b.t * 1.9); pt.cd = 0.3 * Math.max(1, iv); }
             break;
           }
+        }
+        if (T.combo && pt.pat !== 'core' && pt.pat !== 'spiral' && Math.random() < T.combo) {
+          if (pt.pat === 'ring') this.bAim(x, y, 200, 3, 0.2); else this.bRing(x, y, 8, 130, b.t);
         }
       }
       /* 各頭目專屬 */
@@ -1221,15 +1469,16 @@ sky-raid input[type=file]{display:none}
           if (b.launchCd <= 0) {
             const cats = b.parts.filter(q => q.kind === 'catapult' && q.alive);
             const c = cats.length ? cats[Math.floor(Math.random() * cats.length)] : { ox: 0, oy: 150 };
-            b.guard = this.mk('guard', b.x + c.ox, b.y + c.oy, { beh: 'guard', oa: Math.PI / 2, fireCd: 1.5 });
+            b.guard = this.mk('guard', b.x + c.ox, b.y + c.oy, { beh: 'guard', oa: Math.PI / 2, fireCd: 1.5, hp: T.guardHp, orb: T.guardOrb });
+            b.guard.max = T.guardHp;
             this.popText(b.x, b.y + 200, '護衛機起飛', COL.energetic);
           }
         }
       } else if (b.type === 'bomber') {
         b.bombCd -= dt;
         if (b.bombCd <= 0) {
-          this.eb.push({ x: b.x, y: b.y + 40, vx: (p.x - b.x) * 0.3, vy: 120, r: 10, bomb: true });
-          b.bombCd = phase === 3 ? 2.2 : 3.5;
+          this.eb.push({ x: b.x, y: b.y + 40, vx: (p.x - b.x) * 0.3, vy: 120, r: 10, bomb: true, rings: T.bombRings, n: T.bombN });
+          b.bombCd = T.bombCd * (phase >= 3 ? 0.65 : 1);
         }
       } else if (b.type === 'mother') {
         for (const o of b.orbits) {
@@ -1242,7 +1491,7 @@ sky-raid input[type=file]{display:none}
           o.rot += dt * 2;
           o.x = b.x + o.att.ox + Math.cos(o.ang) * 36;
           o.y = b.y + o.att.oy + Math.sin(o.ang) * 36;
-          if (Math.hypot(o.x - p.x, o.y - p.y) < o.r + 12 && p.inv <= 0) { this.hitPlayer(15); o.alive = false; o.respawn = 5; }
+          if (Math.hypot(o.x - p.x, o.y - p.y) < o.r + 12 && p.inv <= 0) { this.hitPlayer(15); o.alive = false; o.respawn = T.orbRe; }
         }
         if (b.parts.some(q => q.kind === 'attractor' && q.alive)) {
           b.throwCd -= dt;
@@ -1250,11 +1499,12 @@ sky-raid input[type=file]{display:none}
             const cand = b.orbits.filter(o => o.alive && o.att.alive);
             if (cand.length) {
               const o = cand[Math.floor(Math.random() * cand.length)];
-              o.alive = false; o.respawn = 4;
+              o.alive = false; o.respawn = T.orbRe;
               const a = Math.atan2(p.y - o.y, p.x - o.x);
-              this.mk('rock', o.x, o.y, { beh: 'rock', r: 15, hp: 3, score: 80, vx: Math.cos(a) * 210, vy: Math.sin(a) * 210, rot: 0, spin: 3, shape: o.shape, noFire: true, size: 's', seen: true });
+              const sp = Math.min(280, 210 * T.spd);
+              this.mk('rock', o.x, o.y, { beh: 'rock', r: 15, hp: 3, score: 80, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, rot: 0, spin: 3, shape: o.shape, noFire: true, size: 's', seen: true });
             }
-            b.throwCd = phase === 3 ? 2 : 3.2;
+            b.throwCd = T.throwCd * (phase >= 3 ? 0.65 : 1);
           }
         } else {
           b.crashCd -= dt;
@@ -1359,6 +1609,7 @@ sky-raid input[type=file]{display:none}
       if (bY) this.drawBg(ctx, bY.next, 0, bY.y, t);
       this.drawIslands(ctx);
       this.drawCanyon(ctx);
+      this.drawWalls(ctx);
       for (const e of this.enemies) if (e.kind === 'boat' || e.kind === 'turret') this.drawEnemy(ctx, e, t);
       this.drawBoss(ctx, t);
       for (const it of this.items) this.drawItem(ctx, it, t);
@@ -1407,9 +1658,10 @@ sky-raid input[type=file]{display:none}
       const top = Math.max(0, y0);
       ctx.save();
       ctx.beginPath(); ctx.rect(0, top, W, y1 - top); ctx.clip();
-      ctx.fillStyle = s.terrain === 'space' ? COL.bg : COL.deep;
+      const spaceBg = s.terrain === 'space' || (s.terrain === 'draw' && s.bg === 'space');
+      ctx.fillStyle = spaceBg ? COL.bg : COL.deep;
       ctx.fillRect(0, top, W, y1 - top);
-      if (s.terrain === 'space') {
+      if (spaceBg) {
         for (const st of this.stars) {
           const yy = (st.y + this.dist * 0.2 * st.z) % H;
           ctx.fillStyle = st.z === 3 ? COL.vanilla : st.z === 2 ? COL.shell : COL.dim;
@@ -1436,8 +1688,37 @@ sky-raid input[type=file]{display:none}
       }
       ctx.restore();
     }
+    drawWalls(ctx) {
+      if (!this.hasDraw) return;
+      for (const s of this.segs) {
+        if (s.terrain !== 'draw' || !s.cells) continue;
+        const yTop = this.sy(s.d1), yBot = this.sy(s.d0);
+        if (yBot < 0 || yTop > H) continue;
+        const j0 = Math.max(0, Math.floor((this.dist - s.d0) / CELL)), j1 = Math.min(s.R - 1, Math.floor((this.dist + H - s.d0) / CELL));
+        const isW = (jj, cc) => { const q = this.cellAt(s, jj, cc); return q === '#' || q === 'T'; };
+        ctx.save();
+        ctx.beginPath(); ctx.rect(0, Math.max(0, yTop), W, Math.min(H, yBot) - Math.max(0, yTop)); ctx.clip();
+        for (let j = j0; j <= j1; j++) {
+          const yb = this.sy(s.d0 + j * CELL), yt = yb - CELL;
+          for (let c = 0; c < COLS; c++) {
+            if (!isW(j, c)) continue;
+            const x = c * CELL;
+            ctx.fillStyle = COL.alt; ctx.fillRect(x, yt, CELL, CELL);
+            ctx.fillStyle = COL.bg; ctx.fillRect(x + 8, yt + 8, 5, 5); ctx.fillRect(x + 27, yt + 27, 5, 5);
+            ctx.fillStyle = COL.calm;
+            if (!isW(j + 1, c)) ctx.fillRect(x, yt, CELL, 3);
+            if (!isW(j - 1, c)) ctx.fillRect(x, yb - 3, CELL, 3);
+            if (c > 0 && !isW(j, c - 1)) ctx.fillRect(x, yt, 3, CELL);
+            if (c < COLS - 1 && !isW(j, c + 1)) ctx.fillRect(x + CELL - 3, yt, 3, CELL);
+            if (this.cellAt(s, j, c) === 'T') { ctx.fillStyle = COL.bg; ctx.beginPath(); ctx.arc(x + 20, yt + 20, 10, 0, Math.PI * 2); ctx.fill(); }
+          }
+        }
+        ctx.restore();
+      }
+    }
     drawIslands(ctx) {
       for (const isl of this.islands) {
+        if (isl.nodraw) continue;
         const y = this.sy(isl.wd);
         if (y < -isl.ry - 20 || y > H + isl.ry + 20) continue;
         ctx.fillStyle = COL.salmon;
@@ -1587,7 +1868,7 @@ sky-raid input[type=file]{display:none}
       ctx.fillStyle = COL.alt;
       ctx.fillRect(W - 8, 60, 4, H - 80);
       for (const s of this.segs) {
-        ctx.fillStyle = { sea: COL.brave, isle: COL.sage, canyon: COL.playful, space: COL.violet }[s.terrain];
+        ctx.fillStyle = { sea: COL.brave, isle: COL.sage, canyon: COL.playful, space: COL.violet, draw: COL.dreamy }[s.terrain];
         const a = s.d0 / this.total, b = s.d1 / this.total;
         ctx.fillRect(W - 8, 60 + (H - 80) * (1 - b), 4, (H - 80) * (b - a) - 1);
       }
@@ -1598,14 +1879,14 @@ sky-raid input[type=file]{display:none}
       if (b && b.state !== 'enter') {
         const core = b.parts.find(q => q.kind === 'core');
         const tot = b.parts.reduce((s, q) => s + q.max, 0), left = b.parts.reduce((s, q) => s + (q.alive ? Math.max(0, q.hp) : 0), 0);
-        ctx.fillStyle = COL.alt; ctx.fillRect(60, 60, W - 130, 8);
-        ctx.fillStyle = COL.urgent; ctx.fillRect(60, 60, (W - 130) * left / tot, 8);
+        ctx.fillStyle = COL.alt; ctx.fillRect(118, 60, W - 138, 8);
+        ctx.fillStyle = COL.urgent; ctx.fillRect(118, 60, (W - 138) * left / tot, 8);
         ctx.textAlign = 'left'; ctx.fillStyle = COL.red; ctx.font = font(11);
-        ctx.fillText(BOSSES[b.type], 12, 64);
+        ctx.fillText(BOSSES[b.type] + '　' + TIER_NAME[this.level.power], 12, 64);
         if (core && b.state === 'fight') {
           ctx.fillStyle = b.shield ? COL.energetic : this.coreOpen(b) ? COL.yellow : COL.dim;
           const tip = b.shield ? '護盾展開中，先打掉護衛機' : this.coreOpen(b) ? '弱點露出了' :
-            b.type === 'ship' ? '先拆光砲台' : b.type === 'bomber' ? '先打掉四具引擎' : b.type === 'mother' ? '先打掉吸引裝置' : '';
+            b.type === 'ship' ? (b.T.ship === 'half' ? '先拆掉一半砲台' : '先拆光砲台') : b.type === 'bomber' ? '先打掉四具引擎' : b.type === 'mother' ? '先打掉吸引裝置' : '';
           ctx.textAlign = 'center';
           const tw = ctx.measureText(tip).width + 20;
           const col = ctx.fillStyle;
@@ -1710,6 +1991,20 @@ sky-raid input[type=file]{display:none}
     </div>
   </div>
   <div class="sr-stage">
+    <div class="sr-gtools sr-edit-only">
+      <button class="sr-btn sr-sm sr-on" data-g="#">畫牆</button>
+      <button class="sr-btn sr-sm" data-g="T">放砲台</button>
+      <button class="sr-btn sr-sm" data-g=".">擦成通道</button>
+      <span class="sr-sep"></span>
+      <button class="sr-btn sr-sm" data-gopt="rect">方框填滿</button>
+      <button class="sr-btn sr-sm" data-gopt="mirror">左右對稱</button>
+      <span class="sr-sep"></span>
+      <button class="sr-btn sr-sm" data-act="gUndo">復原</button>
+      <button class="sr-btn sr-sm" data-act="gDraft">亂數草稿</button>
+      <button class="sr-btn sr-sm sr-warn" data-act="gClear">清空</button>
+    </div>
+    <div class="sr-gridwrap"><canvas class="sr-gcanvas"></canvas></div>
+    <ul class="sr-gchecks"></ul>
     <canvas class="sr-canvas" tabindex="0"></canvas>
     <p class="sr-under"></p>
     <div class="sr-msgs"></div>
@@ -1765,6 +2060,29 @@ sky-raid input[type=file]{display:none}
       this.levelsEl = sh.querySelector('.sr-levels');
       this.fileEl = sh.querySelector('input[type=file]');
       this.totalEl = sh.querySelector('.sr-total');
+      this.gToolsEl = sh.querySelector('.sr-gtools');
+      this.gWrap = sh.querySelector('.sr-gridwrap');
+      this.gcv = sh.querySelector('canvas.sr-gcanvas');
+      this.gctx = this.gcv.getContext('2d');
+      this.gChecks = sh.querySelector('.sr-gchecks');
+      this.gTool = '#'; this.gRect = false; this.gMirror = false; this.gUndo = [];
+      uivHide(this.gToolsEl); uivHide(this.gWrap); uivHide(this.gChecks);
+      this.gToolsEl.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => {
+        this.gTool = b.getAttribute('data-g');
+        this.gToolsEl.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('sr-on', x === b));
+      }));
+      this.gToolsEl.querySelectorAll('[data-gopt]').forEach(b => b.addEventListener('click', () => {
+        const k = b.getAttribute('data-gopt');
+        if (k === 'rect') this.gRect = !this.gRect; else this.gMirror = !this.gMirror;
+        b.classList.toggle('sr-on', k === 'rect' ? this.gRect : this.gMirror);
+      }));
+      const g = this.gcv;
+      g.addEventListener('contextmenu', ev => ev.preventDefault());
+      g.addEventListener('pointerdown', ev => this.gDown(ev));
+      g.addEventListener('pointermove', ev => this.gMove(ev));
+      g.addEventListener('pointerup', () => this.gUp());
+      g.addEventListener('pointercancel', () => this.gUp());
+      g.addEventListener('pointerleave', () => { if (!this.gDrag) { this.gHover = null; this.renderGrid(); } });
       this._opts = opts;
       sh.addEventListener('click', (ev) => {
         const b = ev.target.closest('[data-act]');
@@ -1809,12 +2127,13 @@ sky-raid input[type=file]{display:none}
     }
     renderSegs() {
       const L = this.lv, o = this._opts;
-      const chip = { sea: COL.brave, isle: COL.sage, canyon: COL.playful, space: COL.violet };
+      const chip = { sea: COL.brave, isle: COL.sage, canyon: COL.playful, space: COL.violet, draw: COL.dreamy };
       let html = '';
       L.segs.forEach((s, i) => {
         let extra = '';
         if (s.terrain === 'isle') extra = '<label class="sr-field"><span>島嶼</span><select data-seg="isle">' + o(ISLE_OPT) + '</select></label>';
         else if (s.terrain === 'canyon') extra = '<label class="sr-field"><span>最窄</span><select data-seg="narrow">' + o(NARROW_OPT) + '</select></label>';
+        else if (s.terrain === 'draw') extra = '<label class="sr-field"><span>背景</span><select data-seg="bg">' + o(BG_OPT) + '</select></label>';
         else if (s.terrain === 'space') extra = '<label class="sr-field"><span>隕石</span><select data-seg="rock">' + o(ROCK_SIZE) + '</select></label><label class="sr-field"><span>速度</span><select data-seg="speed">' + o(ROCK_SPEED) + '</select></label>';
         html += '<div class="sr-seg' + (i === this.selSeg ? ' sr-sel' : '') + '" data-i="' + i + '">' +
           '<div class="sr-seg-head"><b>第 ' + (i + 1) + ' 段</b><span class="sr-chip" style="background:' + chip[s.terrain] + '">' + TERRAINS[s.terrain] + '</span>' +
@@ -1844,6 +2163,7 @@ sky-raid input[type=file]{display:none}
           sel.addEventListener('change', () => {
             const v = sel.value;
             L.segs[i][f] = (f === 'len' || f === 'dens') ? +v : v;
+            L.segs[i] = normSeg(L.segs[i]);
             this.selSeg = i;
             this.save();
             if (f === 'terrain') this.renderSegs(); else this.markSel();
@@ -1855,12 +2175,131 @@ sky-raid input[type=file]{display:none}
           const f = sel.getAttribute('data-boss');
           sel.value = String(L[f]);
           sel.addEventListener('change', () => {
-            L[f] = f === 'power' ? +sel.value : sel.value;
+            L[f] = sel.value;
             this.selSeg = -1; this.markSel(); this.save(); this.rebuildPreview();
           });
         });
       });
       this.renderTotal();
+    }
+    /* ── 手繪地形編輯 ── */
+    renderGrid(scrollBottom) {
+      const sg = this._gSeg;
+      if (!sg) return;
+      const R = sg.cells.length;
+      const w = this.viewW || 360, cs = w / COLS, h = R * cs;
+      const dpr = window.devicePixelRatio || 1;
+      this.gWrap.style.width = (w + 18) + 'px';
+      this.gWrap.style.height = (this.viewH || 560) + 'px';
+      if (this.gcv.width !== Math.round(w * dpr) || this.gcv.height !== Math.round(h * dpr)) {
+        this.gcv.style.width = w + 'px'; this.gcv.style.height = h + 'px';
+        this.gcv.width = Math.round(w * dpr); this.gcv.height = Math.round(h * dpr);
+      }
+      if (scrollBottom) this.gWrap.scrollTop = this.gWrap.scrollHeight;
+      const ctx = this.gctx;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = sg.bg === 'space' ? COL.bg : COL.deep;
+      ctx.fillRect(0, 0, w, h);
+      const iss = gridIssues(sg.cells);
+      for (let i = 0; i < R; i++) for (let c = 0; c < COLS; c++) {
+        const ch = sg.cells[i][c], x = c * cs, y = i * cs;
+        if (ch === '#' || ch === 'T') {
+          ctx.fillStyle = COL.calm; ctx.fillRect(x + 1, y + 1, cs - 2, cs - 2);
+          if (ch === 'T') drawTurret(ctx, x + cs / 2, y + cs / 2, Math.PI / 2, COL.shell);
+        } else if (iss.narrow.has(i * COLS + c)) {
+          ctx.strokeStyle = COL.red; ctx.lineWidth = 2; ctx.strokeRect(x + 3, y + 3, cs - 6, cs - 6);
+        }
+      }
+      ctx.strokeStyle = COL.alt; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let c = 1; c < COLS; c++) { ctx.moveTo(c * cs + 0.5, 0); ctx.lineTo(c * cs + 0.5, h); }
+      for (let i = 1; i < R; i++) { ctx.moveTo(0, i * cs + 0.5); ctx.lineTo(w, i * cs + 0.5); }
+      ctx.stroke();
+      ctx.fillStyle = COL.urgent;
+      for (const i of iss.blocked) ctx.fillRect(0, i * cs, 5, cs);
+      ctx.font = '700 11px "Noto Sans TC","Microsoft JhengHei",sans-serif';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+      for (let sec = 5; sec < sg.len; sec += 5) {
+        const y = h - sec * SCROLL / CELL * cs;
+        ctx.fillStyle = COL.yellow; ctx.fillRect(w - 26, y, 26, 2);
+        ctx.fillText(sec + ' 秒', w - 3, y - 1);
+      }
+      ctx.textAlign = 'center';
+      ctx.fillStyle = COL.green; ctx.fillText('起點', w / 2, h - 2);
+      ctx.textBaseline = 'top'; ctx.fillStyle = COL.yellow; ctx.fillText('終點', w / 2, 2);
+      const d = this.gDrag;
+      if (d && d.rect) {
+        const c0 = Math.min(d.sc, d.c), c1 = Math.max(d.sc, d.c), i0 = Math.min(d.si, d.i), i1 = Math.max(d.si, d.i);
+        ctx.strokeStyle = d.ch === '.' ? COL.red : COL.yellow; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+        ctx.strokeRect(c0 * cs + 1, i0 * cs + 1, (c1 - c0 + 1) * cs - 2, (i1 - i0 + 1) * cs - 2);
+        ctx.setLineDash([]);
+      } else if (this.gHover) {
+        ctx.strokeStyle = COL.yellow; ctx.lineWidth = 2;
+        ctx.strokeRect(this.gHover.c * cs + 1, this.gHover.i * cs + 1, cs - 2, cs - 2);
+        if (this.gMirror) ctx.strokeRect((COLS - 1 - this.gHover.c) * cs + 1, this.gHover.i * cs + 1, cs - 2, cs - 2);
+      }
+      const at = (i) => '約第 ' + Math.round((R - 1 - i) * CELL / SCROLL) + ' 秒';
+      const out = [];
+      let tur = 0;
+      for (const r of sg.cells) for (const ch of r) if (ch === 'T') tur++;
+      if (iss.blocked.length) out.push(['e', '有 ' + iss.blocked.length + ' 列整排堵住，飛機過不去（左側紅條），第一處在' + at(iss.blocked[iss.blocked.length - 1]) + '。']);
+      else if (!iss.reach) out.push(['e', '通道沒有連起來，從起點飛不到終點。']);
+      if (iss.narrow.size) out.push(['w', '有 ' + iss.narrow.size + ' 格通道只有一格寬，飛機鑽不過去（紅框）。']);
+      if (!out.length) out.push(['o', '通道都夠寬，可以從起點飛到終點。']);
+      out.push(['i', '砲台 ' + tur + ' 座。飛機要兩格寬的通道才過得去，被捲下來的牆夾在畫面底部會持續扣能量。']);
+      this.gChecks.innerHTML = out.map(o => '<li class="sr-' + o[0] + '">' + o[1] + '</li>').join('');
+    }
+    gCell(ev) {
+      const sg = this._gSeg;
+      const r = this.gcv.getBoundingClientRect();
+      const c = Math.floor((ev.clientX - r.left) / (r.width / COLS));
+      const i = Math.floor((ev.clientY - r.top) / (r.height / sg.cells.length));
+      if (c < 0 || c >= COLS || i < 0 || i >= sg.cells.length) return null;
+      return { i: i, c: c };
+    }
+    gSet(i, c, ch) {
+      const sg = this._gSeg;
+      const put = (cc) => { const r = sg.cells[i]; sg.cells[i] = r.slice(0, cc) + ch + r.slice(cc + 1); };
+      put(c);
+      if (this.gMirror) put(COLS - 1 - c);
+    }
+    gDown(ev) {
+      if (!this._gSeg) return;
+      const p = this.gCell(ev);
+      if (!p) return;
+      ev.preventDefault();
+      this.gcv.setPointerCapture(ev.pointerId);
+      this.gUndo.push(this._gSeg.cells.slice());
+      if (this.gUndo.length > 80) this.gUndo.shift();
+      const ch = ev.button === 2 ? '.' : this.gTool;
+      this.gDrag = { ch: ch, si: p.i, sc: p.c, i: p.i, c: p.c, rect: this.gRect };
+      if (!this.gRect) this.gSet(p.i, p.c, ch);
+      this.renderGrid(false);
+    }
+    gMove(ev) {
+      if (!this._gSeg) return;
+      const p = this.gCell(ev);
+      this.gHover = p;
+      const d = this.gDrag;
+      if (d && p) {
+        if (d.rect) { d.i = p.i; d.c = p.c; }
+        else if (p.i !== d.i || p.c !== d.c) {
+          const n = Math.max(Math.abs(p.i - d.i), Math.abs(p.c - d.c));
+          for (let k = 1; k <= n; k++) this.gSet(Math.round(d.i + (p.i - d.i) * k / n), Math.round(d.c + (p.c - d.c) * k / n), d.ch);
+          d.i = p.i; d.c = p.c;
+        }
+      }
+      this.renderGrid(false);
+    }
+    gUp() {
+      const d = this.gDrag;
+      if (!d) return;
+      this.gDrag = null;
+      if (d.rect) {
+        for (let i = Math.min(d.si, d.i); i <= Math.max(d.si, d.i); i++) for (let c = Math.min(d.sc, d.c); c <= Math.max(d.sc, d.c); c++) this.gSet(i, c, d.ch);
+      }
+      this.save();
+      this.renderGrid(false);
     }
     markSel() { this.segsEl.querySelectorAll('.sr-seg').forEach(c => c.classList.toggle('sr-sel', +c.getAttribute('data-i') === this.selSeg)); }
     renderTotal() {
@@ -1883,6 +2322,19 @@ sky-raid input[type=file]{display:none}
       const L = this.lv;
       if (this.selSeg >= L.segs.length) this.selSeg = L.segs.length - 1;
       this.game = this.selSeg === -1 ? new Game(L, { preview: true, previewBoss: true }) : new Game(L, { preview: true, startSeg: this.selSeg });
+      const sg = this.selSeg >= 0 ? L.segs[this.selSeg] : null;
+      const grid = !!(sg && sg.terrain === 'draw');
+      if (grid) {
+        const fresh = this._gSeg !== sg;
+        if (fresh) this.gUndo = [];
+        this._gSeg = sg;
+        uivHide(this.canvas); uivShow(this.gToolsEl); uivShow(this.gWrap); uivShow(this.gChecks);
+        this.renderGrid(fresh);
+        this.underEl.textContent = '編輯第 ' + (this.selSeg + 1) + ' 段手繪地形：下方是段落起點，往上捲動是終點';
+        return;
+      }
+      this._gSeg = null;
+      uivShow(this.canvas); uivHide(this.gToolsEl); uivHide(this.gWrap); uivHide(this.gChecks);
       this.underEl.textContent = this.selSeg === -1 ? '預覽：' + BOSSES[L.boss] + '（砲台配置依種子組合）' : '預覽：第 ' + (this.selSeg + 1) + ' 段　' + TERRAINS[L.segs[this.selSeg].terrain];
     }
     fit() {
@@ -1897,6 +2349,8 @@ sky-raid input[type=file]{display:none}
       this.canvas.width = Math.round(w * dpr);
       this.canvas.height = Math.round(h * dpr);
       this.scale = w / W * dpr;
+      this.viewW = w; this.viewH = h;
+      if (this._gSeg && !this.playing) this.renderGrid(false);
     }
     loop() {
       let last = performance.now();
@@ -1948,6 +2402,20 @@ sky-raid input[type=file]{display:none}
         case 'playSeg': this.startPlay(this.selSeg < 0 ? L.segs.length - 1 : this.selSeg, this.selSeg < 0); break;
         case 'restart': this.startPlay(this._lastStart || 0, this._lastBoss); break;
         case 'stop': this.stopPlay(); break;
+        case 'gUndo': {
+          const sg = this._gSeg;
+          if (sg && this.gUndo.length) { sg.cells = this.gUndo.pop(); this.save(); this.renderGrid(false); }
+          break;
+        }
+        case 'gDraft': case 'gClear': {
+          const sg = this._gSeg;
+          if (!sg) break;
+          this.gUndo.push(sg.cells.slice());
+          sg.cells = a === 'gDraft' ? draftCells(sg.cells.length, Math.floor(Math.random() * 1e9)) : sg.cells.map(() => '.'.repeat(COLS));
+          this.save(); this.renderGrid(false);
+          if (a === 'gClear') this.msg('已清空，可以按復原找回。', 'info');
+          break;
+        }
         case 'dice': L.seed = Math.floor(Math.random() * 999999) + 1; this.syncSettings(); this.save(); this.rebuildPreview(); break;
         case 'addSeg': {
           if (L.segs.length >= 20) { this.msg('最多二十段。', 'warning'); break; }
@@ -2045,6 +2513,8 @@ sky-raid input[type=file]{display:none}
       this.game = new Game(L, { startSeg: seg, autoFire: this.data.autoFire });
       if (boss) { this.game.dist = this.game.total; this.game.state = 'boss'; this.game.bossT = 1.5; }
       this.underEl.textContent = L.name;
+      this._gSeg = null;
+      uivShow(this.canvas); uivHide(this.gWrap); uivHide(this.gChecks);
       this.fit();
       this.canvas.focus({ preventScroll: true });
     }
@@ -2059,6 +2529,9 @@ sky-raid input[type=file]{display:none}
     onKey(ev, down) {
       const tag = (ev.target && ev.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (!this.playing && down && this._gSeg && (ev.ctrlKey || ev.metaKey) && (ev.key === 'z' || ev.key === 'Z') && this.gWrap.matches(':hover')) {
+        ev.preventDefault(); this.act('gUndo'); return;
+      }
       if (!this.playing || activePlayer !== this) return;
       const g = this.game;
       if (down && ev.key === 'Escape') { ev.preventDefault(); this.stopPlay(); return; }
