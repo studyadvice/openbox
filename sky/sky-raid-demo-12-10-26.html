@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sky-raid 烈空突擊關卡編輯器示範</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="../bp-styles.css">
+<style>
+  body{background:#0C0D0C;color:#DBEDD8;font-family:"Segoe UI","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:1rem}
+  .page{max-width:1680px;margin:0 auto;padding:36px 50px 80px}
+  h1{font-size:2.25rem;font-weight:800;color:#DBEDD8;margin:0 0 8px}
+  h2{font-size:1.375rem;font-weight:700;color:#51DBCF;margin:56px 0 12px}
+  h3{font-size:1.125rem;font-weight:700;color:#E3D322;margin:28px 0 10px}
+  .lead-text{font-size:1.0625rem;color:#C6C7BD;margin:0 0 20px}
+  .note{font-size:.9375rem;color:#86877F;margin:12px 0 0}
+  kbd{background:#C6C7BD;color:#0C0D0C;font-size:.875rem;font-weight:700;border-radius:6px;padding:2px 8px}
+  pre.code{background:#151615;border:1px solid #2D2D2D;border-radius:12px;color:#DBEDD8;font-size:.8125rem;padding:20px;margin:0;white-space:pre-wrap;word-break:break-word}
+  pre.code .t{color:#5DBAE8}
+  pre.code .a{color:#FFA987}
+  pre.code .s{color:#B6FF00}
+  table.attr{width:100%;border-collapse:collapse;font-size:.9375rem}
+  table.attr th,table.attr td{border-bottom:1px solid #2D2D2D;padding:10px 12px;text-align:left;vertical-align:top;color:#DBEDD8;background:transparent}
+  table.attr th{color:#A3C4BC;font-weight:700;background:#151615}
+  table.attr code{color:#FF91D7}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .card-m{background:#151615;border:2px solid #2D2D2D;border-radius:15px;padding:16px 20px}
+  .card-m h4{font-size:1.0625rem;font-weight:800;margin:0 0 6px}
+  .card-m p{font-size:.9375rem;color:#C6C7BD;margin:0}
+  .c-brave{color:#4F8BFF}.c-sage{color:#96AE76}.c-playful{color:#FFA987}.c-violet{color:#B484E8}
+  .c-key{color:#51DBCF}.c-blue{color:#5DBAE8}.c-lime{color:#B6FF00}.c-yellow{color:#E3D322}.c-red{color:#EF6661}.c-pink{color:#FF91D7}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>&lt;sky-raid&gt; 烈空突擊關卡編輯器</h1>
+  <p class="lead-text">向街機時代的縱向捲軸射擊遊戲致敬。在左邊排出航線，每一段選一種地形、長度和敵人密度，最後放上頭目。敵機的出場路線由亂數種子自動生成，同一個種子每次都一樣，換一個種子就是全新的關卡。關卡自動存在瀏覽器，也可以匯出匯入。</p>
+
+  <h2>範例一：完整編輯器</h2>
+  <sky-raid></sky-raid>
+  <p class="note">試玩時按 <kbd>Esc</kbd> 回到編輯畫面。選取頭目卡片後按「從選取段落試玩」，可以直接練頭目戰。</p>
+
+  <h2>四種地形</h2>
+  <div class="grid2">
+    <div class="card-m"><h4 class="c-brave">外海</h4><p>基本地形。小飛機、轟炸機與小船艦都會出現。</p></div>
+    <div class="card-m"><h4 class="c-sage">群島</h4><p>海面散布島嶼，島上有會開火的固定砲台。島嶼數量可以設為少、標準、多。</p></div>
+    <div class="card-m"><h4 class="c-playful">峽谷</h4><p>兩側岩壁會越收越窄，撞到岩壁會扣能量。可以設定最窄的程度。</p></div>
+    <div class="card-m"><h4 class="c-violet">太空</h4><p>隕石從上方飛來，可以設定大小和速度。大隕石被打碎會分裂成小隕石。</p></div>
+  </div>
+
+  <h2>四種頭目</h2>
+  <div class="grid2">
+    <div class="card-m"><h4 class="c-red">巨型戰艦</h4><p>甲板上排滿砲台，全部拆光後艦橋的弱點才會露出來。</p></div>
+    <div class="card-m"><h4 class="c-lime">航空母艦</h4><p>固定時間會放出一架護衛機。護衛機還在的時候，母艦有護盾不會受傷。打掉彈射器可以讓護衛機起飛的間隔變長。</p></div>
+    <div class="card-m"><h4 class="c-violet">巨型轟炸機</h4><p>機翼幾乎遮住整個畫面，會投下延遲爆炸的炸彈。先打掉四具引擎，駕駛艙才會受傷。</p></div>
+    <div class="card-m"><h4 class="c-pink">隕石母艦</h4><p>三座吸引裝置抓著隕石當盾牌，還會把隕石丟向你。打掉吸引裝置後，隕石反過來撞向母艦。</p></div>
+  </div>
+  <p class="note">頭目身上的砲台種類與位置依亂數種子組合，強度可以設為弱、標準、強。頭目戰不限時，一定要打倒才能過關。</p>
+
+  <h2>主角的系統</h2>
+  <div class="grid3">
+    <div class="card-m"><h4 class="c-key">能量條</h4><p>沒有生命數，只有一條能量。時間經過、被打中、撞到岩壁都會扣，撿「能」字道具回補，歸零就結束。</p></div>
+    <div class="card-m"><h4 class="c-key">受傷後反彈</h4><p>被打中後機身閃爍約一秒半，這段時間碰到的敵彈會反彈回去攻擊敵人。</p></div>
+    <div class="card-m"><h4 class="c-blue">防護罩</h4><p>撿到「盾」字道具後，外圍多一圈光環，可以擋三發子彈。</p></div>
+    <div class="card-m"><h4 class="c-lime">憤怒值與大砲彈</h4><p>按住射擊鍵時停火並累積憤怒值，放開時發射大砲彈。累積越多，爆炸範圍越大，還會順便清掉範圍內的敵彈。</p></div>
+    <div class="card-m"><h4 class="c-yellow">擦彈</h4><p>子彈擦過機身沒打中就加分。蓄力時擦彈，憤怒值會漲得特別快。按住 <kbd>Shift</kbd> 慢速移動比較好擦。</p></div>
+    <div class="card-m"><h4 class="c-yellow">特殊攻擊</h4><p>按 <kbd>X</kbd> 消耗二十點能量，清除全畫面敵彈並重創所有敵人。能量太低時不能用。</p></div>
+  </div>
+  <p class="note">打掉整隊紅色敵機會掉道具。武器道具被射中會切換成散彈、雷射、連射，撿同一種會升級，最高三級。</p>
+
+  <h2>快速開始</h2>
+  <pre class="code"><span class="t">&lt;sky-raid&gt;&lt;/sky-raid&gt;</span>
+
+<span class="t">&lt;script</span> <span class="a">src</span>=<span class="s">"https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/sky/sky-raid.js"</span><span class="t">&gt;&lt;/script&gt;</span></pre>
+
+  <h2>屬性</h2>
+  <table class="attr">
+    <thead><tr><th>屬性</th><th>預設值</th><th>說明</th></tr></thead>
+    <tbody>
+      <tr><td><code>save-key</code></td><td>sky-raid-levels</td><td>瀏覽器存檔的名稱。同一個網站放兩個編輯器又想分開存時，給它們不同的名稱。</td></tr>
+      <tr><td><code>view-max</code></td><td>780</td><td>遊戲畫面最大的顯示高度（像素）。畫面會依視窗大小自動縮放，但不會超過這個值。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>操作方式</h2>
+  <table class="attr">
+    <thead><tr><th>按鍵</th><th>動作</th></tr></thead>
+    <tbody>
+      <tr><td>方向鍵或 <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>移動</td></tr>
+      <tr><td><kbd>Shift</kbd></td><td>按住時慢速移動</td></tr>
+      <tr><td><kbd>Z</kbd> 或 <kbd>J</kbd></td><td>自動射擊模式：按住停火並蓄力，放開發射大砲彈。按鍵射擊模式：點按射擊，按住超過半秒改為蓄力。</td></tr>
+      <tr><td><kbd>X</kbd> 或 <kbd>K</kbd></td><td>特殊攻擊</td></tr>
+      <tr><td>空白鍵</td><td>暫停</td></tr>
+      <tr><td><kbd>R</kbd></td><td>重來</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>回編輯器</td></tr>
+    </tbody>
+  </table>
+</div>
+<script src="sky-raid.js"></script>
+</body>
+</html>

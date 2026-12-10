@@ -48,6 +48,7 @@
 | `sb` | sentence-build |
 | `scn` | ui-screen、ui-scroll-scene |
 | `shelf` | ui-shelf |
+| `sky` | sky-raid |
 | `sthd` | sticky-head |
 | `story` | ui-storyboard |
 | `sub` | ui-subtitle |
