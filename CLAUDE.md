@@ -16,6 +16,7 @@
 | 資料夾 | 元件 |
 | --- | --- |
 | `bd` | card-badge、badge-targets |
+| `btd` | block-td |
 | `charts` | ui-charts |
 | `cn` | ui-connect |
 | `dash` | ui-dashboard |

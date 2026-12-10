@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>block-td 方塊塔防示範</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="../bp-styles.css">
+<style>
+  body{background:#0C0D0C;color:#DBEDD8;font-family:"Segoe UI","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:1rem}
+  .page{max-width:1880px;margin:0 auto;padding:36px 50px 80px}
+  h1{font-size:2.25rem;font-weight:800;color:#DBEDD8;margin:0 0 8px}
+  h2{font-size:1.375rem;font-weight:700;color:#51DBCF;margin:56px 0 12px}
+  h3{font-size:1.125rem;font-weight:700;color:#E3D322;margin:28px 0 10px}
+  .lead-text{font-size:1.0625rem;color:#C6C7BD;margin:0 0 20px}
+  .note{font-size:.9375rem;color:#86877F;margin:12px 0 0}
+  kbd{background:#C6C7BD;color:#0C0D0C;font-size:.875rem;font-weight:700;border-radius:6px;padding:2px 8px}
+  pre.code{background:#151615;border:1px solid #2D2D2D;border-radius:12px;color:#DBEDD8;font-size:.8125rem;padding:20px;margin:0;white-space:pre-wrap;word-break:break-word}
+  pre.code .t{color:#5DBAE8}
+  pre.code .a{color:#FFA987}
+  pre.code .s{color:#B6FF00}
+  table.attr{width:100%;border-collapse:collapse;font-size:.9375rem}
+  table.attr th,table.attr td{border-bottom:1px solid #2D2D2D;padding:10px 12px;text-align:left;vertical-align:top;color:#DBEDD8;background:transparent}
+  table.attr th{color:#A3C4BC;font-weight:700;background:#151615}
+  table.attr code{color:#FF91D7}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card-m{background:#151615;border:2px solid #2D2D2D;border-radius:15px;padding:16px 20px}
+  .card-m h4{font-size:1.0625rem;font-weight:800;margin:0 0 6px;color:#E3D322}
+  .card-m p{font-size:.9375rem;color:#C6C7BD;margin:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>&lt;block-td&gt; 方塊塔防</h1>
+  <p class="lead-text">用俄羅斯方塊形狀的平台排迷宮，把砲塔蓋在平台上，擋住六波敵人與最後的鑽地巨獸。迷宮可以故意完全堵死，換來會掉零件的破牆者，這是整個遊戲的核心賭局。撐過六波後，帶著當時的地圖和資源進入無盡模式。</p>
+
+  <h2>範例一：完整編輯器與遊戲</h2>
+  <block-td></block-td>
+  <p class="note">編輯畫面可以畫地圖、排波次；按「開始遊戲」就能直接玩。遊戲中按「回編輯器」回到編輯畫面。</p>
+
+  <h2>一場遊戲的流程</h2>
+  <div class="grid3">
+    <div class="card-m"><h4>一、開局選牌</h4><p>亂數出兩張全局優勢，二選一，整場有效。可以花金幣重抽，越抽越貴。紅框的是附帶代價的牌，效果強但有副作用。</p></div>
+    <div class="card-m"><h4>二、建造階段</h4><p>每次從幾個方塊形狀挑一個放上地圖，可以旋轉，放下就不能拆。每波送幾塊，用完要花錢買。放下前會預覽敵人的新路線和長度。</p></div>
+    <div class="card-m"><h4>三、戰鬥階段</h4><p>平台只能在波與波之間蓋；砲塔、升級、零件隨時都能操作。提早開波可以多拿金幣。</p></div>
+    <div class="card-m"><h4>四、堵死的賭局</h4><p>開波時如果迷宮完全堵死，會額外派出破牆者，最多三隻，分頭找最少、最薄的牆打穿。打倒它會掉零件，越賭破牆者越強、掉寶越好。牆被打穿時，上面的砲塔和零件一起消失。</p></div>
+    <div class="card-m"><h4>五、第六波</h4><p>超級頭目鑽地巨獸登場。它會沿路線一段一段鑽地跳躍，出洞位置會提前三秒標示。走到終點會扣掉一半的基地生命。</p></div>
+    <div class="card-m"><h4>六、無盡模式</h4><p>撐過六波後可以繼續。敵人越來越強，每三波再選一張全局優勢，每六波鑽地巨獸再來一次。</p></div>
+  </div>
+
+  <h2>砲塔</h2>
+  <table class="attr">
+    <thead><tr><th>砲塔</th><th>對空</th><th>特色</th></tr></thead>
+    <tbody>
+      <tr><td>機關槍</td><td>可以</td><td>射速快、傷害低，升級時射速提升幅度大於傷害；遇到護甲效果差。</td></tr>
+      <tr><td>砲塔</td><td>不行</td><td>傷害高、射速慢，升級時傷害提升幅度大於射速；剋護甲。</td></tr>
+      <tr><td>落雷區</td><td>可以</td><td>範圍攻擊，一級一次三道雷，每升一級多兩道。</td></tr>
+      <tr><td>冰霜區</td><td>不行</td><td>範圍減速；滿級時每隔幾秒把範圍內的敵人凍住，解凍後短時間內不會再被凍。破牆者和頭目只會減速。</td></tr>
+      <tr><td>詛咒區</td><td>不行</td><td>削弱破牆者與頭目敲牆的速度，是堵死時的保險。</td></tr>
+      <tr><td>輔助塔</td><td>不適用</td><td>不攻擊，加強光環內其他砲塔的傷害與射速，同種光環不疊加。</td></tr>
+    </tbody>
+  </table>
+  <p class="note">每座砲塔各自升到三級，一級一個插槽，每升一級多一個。零件只能從破牆者身上拿到，有普通、稀有、傳說三種稀有度；同一種零件插越多，效果遞減。</p>
+
+  <h2>敵人</h2>
+  <table class="attr">
+    <thead><tr><th>敵人</th><th>特性</th><th>最有效的對策</th></tr></thead>
+    <tbody>
+      <tr><td>步兵</td><td>血量、速度都普通。</td><td>任何砲塔</td></tr>
+      <tr><td>疾行者</td><td>跑很快、血少。</td><td>冰霜區、機關槍</td></tr>
+      <tr><td>重甲兵</td><td>護甲高、走得慢。</td><td>砲塔</td></tr>
+      <tr><td>分裂者</td><td>死掉時分裂成三隻小的。</td><td>落雷區</td></tr>
+      <tr><td>治療兵</td><td>幫附近的敵人回血。</td><td>優先集火，可裝「獵醫」零件</td></tr>
+      <tr><td>掘洞者</td><td>走到全程大約三分之一時挖洞兩秒，之後最先走到洞口的三隻敵人會一起鑽進去，沿路線往前跳至少八格出洞。</td><td>在它挖好前打掉，或在出洞處埋伏</td></tr>
+      <tr><td>蜂群</td><td>飛行，不理迷宮，直線飛向出口。</td><td>機關槍、落雷區</td></tr>
+      <tr><td>重甲飛艇</td><td>飛行、護甲高。</td><td>落雷區</td></tr>
+      <tr><td>破牆者</td><td>只在堵死時出現，會打穿平台。</td><td>砲塔、詛咒區</td></tr>
+    </tbody>
+  </table>
+
+  <h2>操作方式</h2>
+  <table class="attr">
+    <thead><tr><th>操作</th><th>說明</th></tr></thead>
+    <tbody>
+      <tr><td><kbd>R</kbd>、滑鼠滾輪或右鍵</td><td>旋轉選取中的平台</td></tr>
+      <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd></td><td>快速選機關槍、砲塔、落雷區、冰霜區、詛咒區、輔助塔</td></tr>
+      <tr><td><kbd>Enter</kbd></td><td>開始下一波</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>取消選取</td></tr>
+      <tr><td>一倍速、二倍速、三倍速</td><td>調整遊戲速度</td></tr>
+    </tbody>
+  </table>
+
+  <h2>快速開始</h2>
+  <pre class="code"><span class="t">&lt;block-td&gt;&lt;/block-td&gt;</span>
+
+<span class="t">&lt;script</span> <span class="a">src</span>=<span class="s">"https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/btd/block-td.js"</span><span class="t">&gt;&lt;/script&gt;</span></pre>
+
+  <h2>屬性</h2>
+  <table class="attr">
+    <thead><tr><th>屬性</th><th>預設值</th><th>說明</th></tr></thead>
+    <tbody>
+      <tr><td><code>save-key</code></td><td>block-td-levels</td><td>瀏覽器存檔的名稱。同一個網站放兩個元件又想分開存時，給它們不同的名稱。</td></tr>
+      <tr><td><code>cell-max</code></td><td>32</td><td>每一格最大的像素寬度。地圖會依可用空間自動縮放，但不會超過這個值。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>地圖檔格式</h2>
+  <p class="lead-text">匯出的檔案是 JSON。地圖用一列一列的字元畫出，用文字編輯器也能直接修改。</p>
+  <table class="attr">
+    <thead><tr><th>字元</th><th>意義</th></tr></thead>
+    <tbody>
+      <tr><td><code>.</code></td><td>空地，可以放平台</td></tr>
+      <tr><td><code>#</code></td><td>岩石，不能通行也不能建造</td></tr>
+      <tr><td><code>x</code></td><td>禁建地，可以通行但不能建造</td></tr>
+      <tr><td><code>S</code></td><td>入口</td></tr>
+      <tr><td><code>E</code></td><td>出口</td></tr>
+    </tbody>
+  </table>
+</div>
+<script src="block-td.js"></script>
+</body>
+</html>
