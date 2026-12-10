@@ -31,6 +31,7 @@
 | `layout` | ui-cards、ui-steps |
 | `lens` | lens-read |
 | `lesson` | lesson-unit |
+| `lode` | lode-maker |
 | `lw` | link-when（元件串接，見下） |
 | `maze` | maze-quiz |
 | `mini` | mini-table |

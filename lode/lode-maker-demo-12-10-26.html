@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lode-maker 淘金者關卡編輯器示範</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="../bp-styles.css">
+<style>
+  body{background:#0C0D0C;color:#DBEDD8;font-family:"Segoe UI","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:1rem}
+  .page{max-width:1680px;margin:0 auto;padding:36px 50px 80px}
+  h1{font-size:2.25rem;font-weight:800;color:#DBEDD8;margin:0 0 8px}
+  h2{font-size:1.375rem;font-weight:700;color:#51DBCF;margin:56px 0 12px}
+  h3{font-size:1.125rem;font-weight:700;color:#E3D322;margin:32px 0 12px}
+  .lead-text{font-size:1.0625rem;color:#C6C7BD;margin:0 0 20px}
+  .note{font-size:.9375rem;color:#86877F;margin:12px 0 0}
+  kbd{background:#C6C7BD;color:#0C0D0C;font-size:.875rem;font-weight:700;border-radius:6px;padding:2px 8px}
+  pre.code{background:#151615;border:1px solid #2D2D2D;border-radius:12px;color:#DBEDD8;font-size:.8125rem;padding:20px;margin:0;white-space:pre-wrap;word-break:break-word}
+  pre.code .t{color:#5DBAE8}
+  pre.code .a{color:#FFA987}
+  pre.code .s{color:#B6FF00}
+  table.attr{width:100%;border-collapse:collapse;font-size:.9375rem}
+  table.attr th,table.attr td{border-bottom:1px solid #2D2D2D;padding:10px 12px;text-align:left;vertical-align:top;color:#DBEDD8;background:transparent}
+  table.attr th{color:#A3C4BC;font-weight:700;background:#151615}
+  table.attr code{color:#FF91D7}
+  .three-col{display:flex;gap:32px;align-items:flex-start}
+  .three-col > div{flex:1 1 0;min-width:0}
+  .mech{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .mech .card-m{background:#151615;border:2px solid #2D2D2D;border-radius:15px;padding:16px 20px}
+  .mech .card-m h4{font-size:1.0625rem;font-weight:800;margin:0 0 6px}
+  .mech .card-m p{font-size:.9375rem;color:#C6C7BD;margin:0}
+  .c-red{color:#EF6661}.c-pink{color:#FF91D7}.c-violet{color:#B484E8}.c-lime{color:#B6FF00}
+  .c-sage{color:#96AE76}.c-blue{color:#5DBAE8}.c-urgent{color:#FF2E63}.c-brave{color:#4F8BFF}.c-dreamy{color:#C394CD}.c-key{color:#51DBCF}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>&lt;lode-maker&gt; 淘金者關卡編輯器</h1>
+  <p class="lead-text">向紅白機時代的淘金者致敬。左邊選圖塊，在畫布上畫出關卡，按「試玩」立刻在同一個畫面測試。關卡自動存在瀏覽器，也可以匯出成檔案備份或分享給別人匯入。內建兩個範例關卡，第二關把新敵人和新機關都放進去了。</p>
+
+  <h2>範例一：完整編輯器</h2>
+  <lode-maker></lode-maker>
+  <p class="note">試玩時按 <kbd>Esc</kbd> 回到編輯畫面；在編輯畫面滑鼠停在元件上按 <kbd>Enter</kbd> 也能直接試玩。</p>
+
+  <h2>新敵人與新機關</h2>
+  <div class="mech">
+    <div class="card-m"><h4 class="c-red">追蹤鬼</h4><p>經典敵人，會找路繞過來追你，偶爾會走錯一步。</p></div>
+    <div class="card-m"><h4 class="c-pink">快腿鬼</h4><p>速度比一般的鬼快很多，幾乎跟主角一樣快，最好先把牠困進洞裡。</p></div>
+    <div class="card-m"><h4 class="c-violet">補洞鬼</h4><p>走到洞口旁邊會立刻把洞補起來。你如果正躲在洞裡，就會被埋住。</p></div>
+    <div class="card-m"><h4 class="c-lime">掙脫鬼</h4><p>掉進洞裡不到一秒就爬出來，挖洞擋牠只能爭取一點點時間。</p></div>
+    <div class="card-m"><h4 class="c-sage">崩塌磚</h4><p>有人站上去約半秒就崩掉，而且不會補回，常用來做只能走一次的路。</p></div>
+    <div class="card-m"><h4 class="c-blue">冰面</h4><p>主角在冰上會一路滑到冰面盡頭，按反方向才停得下來。</p></div>
+    <div class="card-m"><h4 class="c-urgent">岩漿磚</h4><p>落在岩漿上就死。鬼也會死，而且鬼找路時會刻意避開。</p></div>
+    <div class="card-m"><h4 class="c-brave">移動橋</h4><p>同一列相連的橋格是一座橋，會左右來回移動，碰到障礙物就掉頭。站在橋上會被載著走。</p></div>
+    <div class="card-m"><h4 class="c-dreamy">單向門</h4><p>只能朝箭頭方向穿過，上下通行不受影響。</p></div>
+    <div class="card-m"><h4 class="c-key">傳送門</h4><p>甲、乙、丙三組，同名的兩個互通。走進去立刻出現在另一個，離開後再走回來可以傳回去。</p></div>
+  </div>
+
+  <h2>基本規則</h2>
+  <div class="three-col">
+    <div>
+      <h3>過關</h3>
+      <p>撿光所有金塊後，逃生梯會閃爍出現。爬到最上排再按上就過關。關卡裡沒有金塊時，逃生梯一開始就在。</p>
+    </div>
+    <div>
+      <h3>挖洞</h3>
+      <p>按 <kbd>Z</kbd> 挖左下、<kbd>X</kbd> 挖右下，只有磚塊挖得動。洞口維持的秒數可以在關卡設定調整，時間到會慢慢補回，困在裡面的鬼或主角都會被埋住。</p>
+    </div>
+    <div>
+      <h3>鬼與金塊</h3>
+      <p>鬼經過金塊時有機會撿走，頭上會頂著一塊金磚。把牠困進洞裡，金塊就會掉在洞口上方。</p>
+    </div>
+  </div>
+
+  <h2>快速開始</h2>
+  <pre class="code"><span class="t">&lt;lode-maker&gt;&lt;/lode-maker&gt;</span>
+
+<span class="t">&lt;script</span> <span class="a">src</span>=<span class="s">"https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/lode/lode-maker.js"</span><span class="t">&gt;&lt;/script&gt;</span></pre>
+
+  <h2>屬性</h2>
+  <table class="attr">
+    <thead><tr><th>屬性</th><th>預設值</th><th>說明</th></tr></thead>
+    <tbody>
+      <tr><td><code>grid-w</code></td><td>28</td><td>新增關卡時的寬度（格數）。</td></tr>
+      <tr><td><code>grid-h</code></td><td>16</td><td>新增關卡時的高度（格數）。</td></tr>
+      <tr><td><code>tile-max</code></td><td>36</td><td>每一格最大的像素寬度。畫布會依可用寬度自動縮放，但不會超過這個值。</td></tr>
+      <tr><td><code>save-key</code></td><td>lode-maker-levels</td><td>瀏覽器存檔的名稱。同一個網站放兩個編輯器又想分開存時，給它們不同的名稱。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>關卡檔格式</h2>
+  <p class="lead-text">匯出的檔案是一般的 JSON，每一關用一列一列的字元畫出地圖，用文字編輯器也能直接改。</p>
+  <table class="attr">
+    <thead><tr><th>字元</th><th>圖塊</th><th>字元</th><th>圖塊</th><th>字元</th><th>圖塊</th></tr></thead>
+    <tbody>
+      <tr><td><code>.</code></td><td>空白</td><td><code>$</code></td><td>金塊</td><td><code>~</code></td><td>崩塌磚</td></tr>
+      <tr><td><code>#</code></td><td>磚塊</td><td><code>P</code></td><td>主角起點</td><td><code>I</code></td><td>冰面</td></tr>
+      <tr><td><code>=</code></td><td>石塊</td><td><code>E</code></td><td>追蹤鬼</td><td><code>L</code></td><td>岩漿磚</td></tr>
+      <tr><td><code>H</code></td><td>梯子</td><td><code>F</code></td><td>快腿鬼</td><td><code>M</code></td><td>移動橋</td></tr>
+      <tr><td><code>-</code></td><td>橫桿</td><td><code>R</code></td><td>補洞鬼</td><td><code>&lt;</code> <code>&gt;</code></td><td>單向門</td></tr>
+      <tr><td><code>S</code></td><td>逃生梯</td><td><code>J</code></td><td>掙脫鬼</td><td><code>a</code> <code>b</code> <code>c</code></td><td>傳送門甲、乙、丙</td></tr>
+    </tbody>
+  </table>
+</div>
+<script src="lode-maker.js"></script>
+</body>
+</html>
