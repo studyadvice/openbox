@@ -158,6 +158,7 @@
     { id: 'rare', cat: 'tower', name: '神秘零件', desc: '開局送一個稀有零件', fn: (m, g) => { g.addPart(g.rollPart(1)); } },
     { id: 'slot', cat: 'tower', name: '擴充插槽', desc: '每座砲塔多一個插槽', fn: m => { m.slot += 1; } },
     { id: 'aura', cat: 'tower', name: '廣域光環', desc: '輔助塔光環範圍 +1 格', fn: m => { m.aura += 1; } },
+    { id: 'mark', cat: 'tower', name: '祝福平台', desc: '每塊平台隨機出現一個標示，蓋在上面的砲塔直接升一級，或範圍直接增加一格', fn: (m, g) => { m.marks = true; g.offers.forEach(o => g.markOffer(o)); } },
     { id: 'loot', cat: 'gamble', name: '賭徒', desc: '破牆者多掉一個零件', fn: m => { m.lootPlus += 1; } },
     { id: 'slowbreak', cat: 'gamble', name: '堅固地基', desc: '破牆者敲牆速度 -25%', fn: m => { m.wallDps *= 0.75; } },
     { id: 'slow', cat: 'control', name: '泥濘', desc: '所有敵人速度 -10%', fn: m => { m.enemySpd *= 0.9; } },
@@ -475,7 +476,16 @@
     rollPieces() {
       const n = this.mod.offer;
       this.offers = [];
-      for (let i = 0; i < n; i++) this.offers.push({ key: SHAPE_KEYS[Math.floor(this.rngPiece() * 7)], rot: 0 });
+      for (let i = 0; i < n; i++) this.offers.push(this.newOffer());
+    }
+    newOffer() {
+      const o = { key: SHAPE_KEYS[Math.floor(this.rngPiece() * 7)], rot: 0 };
+      if (this.mod.marks) this.markOffer(o);
+      return o;
+    }
+    markOffer(o) {
+      if (o.mark) return;
+      o.mark = { i: Math.floor(this.rngPiece() * 4), type: this.rngPiece() < 0.5 ? 'lv' : 'rng' };
     }
     freeLeft() { return Math.max(0, this.mod.free - this.pieceUsed); }
     piecePrice() { return this.freeLeft() > 0 ? 0 : 30 + 15 * this.pieceBought; }
@@ -514,8 +524,10 @@
       this.pieceUsed++;
       const max = Math.round(100 * this.mod.platHp);
       const pid = uid();
-      for (const [x, y] of cells) this.plat[this.idx(x, y)] = { hp: max, max: max, base: max, color: SHAPES[o.key].color, pid: pid, tower: null, reinf: 0 };
-      this.offers.splice(i, 1, { key: SHAPE_KEYS[Math.floor(this.rngPiece() * 7)], rot: 0 });
+      cells.forEach(([x, y], ci) => {
+        this.plat[this.idx(x, y)] = { hp: max, max: max, base: max, color: SHAPES[o.key].color, pid: pid, tower: null, reinf: 0, mark: o.mark && o.mark.i === ci ? o.mark.type : null };
+      });
+      this.offers.splice(i, 1, this.newOffer());
       this.recompute();
       return true;
     }
@@ -537,8 +549,11 @@
       const c = this.towerPrice(type);
       if (this.gold < c) return false;
       this.gold -= c;
-      const lv = this.mod.lv2[type] ? 2 : 1;
-      const t = { type: type, k: k, lv: lv, slots: [], cd: 0.2, inv: c, ang: -Math.PI / 2, pulse: 0 };
+      let lv = this.mod.lv2[type] ? 2 : 1;
+      const t = { type: type, k: k, lv: lv, slots: [], cd: 0.2, inv: c, ang: -Math.PI / 2, pulse: 0, rangeBonus: 0, bless: null };
+      if (p.mark === 'lv') { t.lv = Math.min(3, lv + 1); t.bless = 'lv'; }
+      else if (p.mark === 'rng') { t.rangeBonus = 1; t.bless = 'rng'; }
+      p.mark = null;
       t.slots = new Array(this.slotCount(t)).fill(null);
       p.tower = t;
       this.towers.push(t);
@@ -615,7 +630,7 @@
       const T = TOWERS[t.type], i = t.lv - 1;
       const sb = t.type === 'support' ? { dmg: 0, rate: 0 } : this.supportBuff(t);
       const st = {
-        range: (T.range[i] + (t.type === 'support' ? this.mod.aura : 0)) * (1 + this.partSum(t, 'range')),
+        range: (T.range[i] + (t.type === 'support' ? this.mod.aura : 0) + (t.rangeBonus || 0)) * (1 + this.partSum(t, 'range')),
         dmg: (T.dmg ? T.dmg[i] : 0) * (1 + this.partSum(t, 'dmg') + sb.dmg),
         rate: (T.rate ? T.rate[i] : 0) * (1 + this.partSum(t, 'rate') + sb.rate),
         pierce: this.partSum(t, 'pierce'),
@@ -1677,9 +1692,14 @@ block-td input[type=file]{display:none}
         const ox = (72 - bw * s) / 2, oy = (52 - bh * s) / 2;
         c.fillStyle = SHAPES[o.key].color;
         for (const [x, y] of cells) c.fillRect(ox + x * s + 1, oy + y * s + 1, s - 2, s - 2);
+        if (o.mark) {
+          const [mx, my] = cells[o.mark.i];
+          c.fillStyle = COL.bg; c.beginPath(); c.arc(ox + (mx + 0.5) * s, oy + (my + 0.5) * s, s * 0.32, 0, Math.PI * 2); c.fill();
+          c.fillStyle = o.mark.type === 'lv' ? COL.yellow : COL.key; c.beginPath(); c.arc(ox + (mx + 0.5) * s, oy + (my + 0.5) * s, s * 0.18, 0, Math.PI * 2); c.fill();
+        }
         b.appendChild(cv);
         const sp = document.createElement('span');
-        sp.textContent = { I: '長條', O: '方塊', T: 'T 形', S: 'S 形', Z: 'Z 形', J: 'J 形', L: 'L 形' }[o.key];
+        sp.textContent = { I: '長條', O: '方塊', T: 'T 形', S: 'S 形', Z: 'Z 形', J: 'J 形', L: 'L 形' }[o.key] + (o.mark ? (o.mark.type === 'lv' ? '・升' : '・遠') : '');
         b.appendChild(sp);
         b.disabled = g.phase !== 'build';
         b.addEventListener('click', () => {
@@ -1709,6 +1729,7 @@ block-td input[type=file]{display:none}
         if (!p) { this.sel = null; html = '<p>這格平台已經被打穿了。</p>'; }
         else {
           html += '<p>平台耐久 <b style="color:#E3D322">' + Math.ceil(p.hp) + ' / ' + p.max + '</b>，補強 ' + p.reinf + ' / 3</p>';
+          if (p.mark && !p.tower) html += '<p>這格有<b style="color:' + (p.mark === 'lv' ? COL.yellow : COL.key) + '">' + (p.mark === 'lv' ? '升級標示：蓋在這裡的砲塔直接升一級' : '範圍標示：蓋在這裡的砲塔範圍加一格') + '</b>。</p>';
           html += '<div class="bt-row"><button class="bt-btn bt-xs" data-i="reinf"' + (p.reinf >= 3 || g.gold < 25 ? ' disabled' : '') + '>補強平台（25 金）</button></div>';
           const t = p.tower;
           if (t) {
@@ -1723,6 +1744,7 @@ block-td input[type=file]{display:none}
             if (t.type === 'support') line.push('傷害 +' + Math.round(T.buffDmg[t.lv - 1] * 100) + '%，射速 +' + Math.round(T.buffRate[t.lv - 1] * 100) + '%');
             line.push('範圍 ' + st.range.toFixed(1) + ' 格');
             html += '<p>' + line.join('，') + '</p>';
+            if (t.bless) html += '<p style="color:' + (t.bless === 'lv' ? COL.yellow : COL.key) + '">祝福平台：' + (t.bless === 'lv' ? '蓋好時直接升了一級' : '範圍永久加一格') + '</p>';
             const uc = Math.round(upCost(t.type, t.lv) * g.mod.towerCost);
             html += '<div class="bt-row">' + (t.lv < 3 ? '<button class="bt-btn bt-xs" data-i="up"' + (g.gold < uc ? ' disabled' : '') + '>升到 ' + (t.lv + 1) + ' 級（' + uc + ' 金）</button>' : '<span class="bt-note" style="margin:0">已滿級</span>') +
               '<button class="bt-btn bt-xs bt-warn" data-i="sell">賣掉（退 ' + Math.round(t.inv * 0.6) + ' 金）</button></div>';
@@ -1908,6 +1930,7 @@ block-td input[type=file]{display:none}
         ctx.fillStyle = p.color; ctx.fillRect(x + 1, y + 1, cs - 2, cs - 2);
         ctx.fillStyle = COL.bg;
         for (let i = 0; i < p.reinf; i++) ctx.fillRect(x + 3 + i * 6, y + 3, 4, 4);
+        if (p.mark && !p.tower) this.drawMark(ctx, p.mark, x + cs / 2, y + cs / 2, cs * 0.3);
         if (p.hp < p.max) {
           ctx.fillStyle = COL.bg; ctx.fillRect(x + 3, y + cs - 7, cs - 6, 4);
           ctx.fillStyle = p.hp / p.max > 0.5 ? COL.green : p.hp / p.max > 0.25 ? COL.yellow : COL.red;
@@ -1950,6 +1973,8 @@ block-td input[type=file]{display:none}
             ctx.strokeRect(x * cs + 2, y * cs + 2, cs - 4, cs - 4);
             if (ok) { ctx.fillStyle = SHAPES[g.offers[this.sel.i].key].color; ctx.fillRect(x * cs + 6, y * cs + 6, cs - 12, cs - 12); }
           }
+          const om = g.offers[this.sel.i].mark;
+          if (om && ghost[om.i] && g.inb(ghost[om.i][0], ghost[om.i][1])) this.drawMark(ctx, om.type, (ghost[om.i][0] + 0.5) * cs, (ghost[om.i][1] + 0.5) * cs, cs * 0.3);
         }
         let tip = '建造階段：選左邊的平台放到地圖上，再把砲塔蓋在平台上。準備好就按「開始」或 <b>Enter</b>。';
         if (ghost && ok) tip = pv.blocked ? '<b style="color:#EF6661">放下這塊會把路堵死</b>，開波時會派出破牆者。賭不賭由你決定。' : '放下後最長路線 <b>' + pv.len + '</b> 格（原本 ' + (this._baseLen || pv.len) + ' 格）。';
@@ -2013,6 +2038,16 @@ block-td input[type=file]{display:none}
         }
       }
     }
+    drawMark(ctx, type, x, y, r) {
+      ctx.fillStyle = COL.bg;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = type === 'lv' ? COL.yellow : COL.key; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = type === 'lv' ? COL.yellow : COL.key;
+      ctx.font = FONT(Math.max(9, Math.round(r * 1.2)));
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(type === 'lv' ? '升' : '遠', x, y + 1);
+    }
     drawTower(ctx, tw, x, y, cs, t) {
       const T = TOWERS[tw.type], r = cs * 0.38;
       ctx.fillStyle = COL.bg;
@@ -2038,6 +2073,7 @@ block-td input[type=file]{display:none}
       }
       ctx.fillStyle = T.color;
       for (let i = 0; i < tw.lv; i++) ctx.fillRect(x - cs * 0.3 + i * cs * 0.22, y + cs * 0.32, cs * 0.15, cs * 0.1);
+      if (tw.bless) { ctx.fillStyle = tw.bless === 'lv' ? COL.yellow : COL.key; ctx.beginPath(); ctx.arc(x - cs * 0.36, y - cs * 0.36, Math.max(2, cs * 0.08), 0, Math.PI * 2); ctx.fill(); }
       const filled = tw.slots.filter(Boolean);
       filled.forEach((s, i) => { ctx.fillStyle = RARITY_COL[s.r]; ctx.fillRect(x + cs * 0.3, y - cs * 0.42 + i * cs * 0.16, cs * 0.12, cs * 0.12); });
     }
