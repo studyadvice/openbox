@@ -25,6 +25,7 @@
 | `editor` | md-editor、md-editor-beyond |
 | `flow` | ui-play、ui-stream、ui-stream-beyond、play-maker、ui-contacts |
 | `guide` | ui-guide |
+| `hex` | hex-tactics |
 | `ibx` | ui-inbox |
 | `info` | info-region |
 | `km-base` | ui-snippets、snippets.json |

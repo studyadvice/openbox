@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hex-tactics 六角戰記示範</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="../bp-styles.css">
+<style>
+  body{background:#0C0D0C;color:#DBEDD8;font-family:"Segoe UI","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:1rem}
+  .page{max-width:1680px;margin:0 auto;padding:36px 50px 80px}
+  h1{font-size:2.25rem;font-weight:800;color:#DBEDD8;margin:0 0 8px}
+  h2{font-size:1.375rem;font-weight:700;color:#51DBCF;margin:56px 0 12px}
+  h3{font-size:1.125rem;font-weight:700;color:#E3D322;margin:28px 0 10px}
+  .lead-text{font-size:1.0625rem;color:#C6C7BD;margin:0 0 20px}
+  .note{font-size:.9375rem;color:#86877F;margin:12px 0 0}
+  kbd{background:#C6C7BD;color:#0C0D0C;font-size:.875rem;font-weight:700;border-radius:6px;padding:2px 8px}
+  pre.code{background:#151615;border:1px solid #2D2D2D;border-radius:12px;color:#DBEDD8;font-size:.8125rem;padding:20px;margin:0;white-space:pre-wrap;word-break:break-word}
+  pre.code .t{color:#5DBAE8}
+  pre.code .a{color:#FFA987}
+  pre.code .s{color:#B6FF00}
+  table.attr{width:100%;border-collapse:collapse;font-size:.9375rem}
+  table.attr th,table.attr td{border-bottom:1px solid #2D2D2D;padding:10px 12px;text-align:left;vertical-align:top;color:#DBEDD8;background:transparent}
+  table.attr th{color:#A3C4BC;font-weight:700;background:#151615}
+  table.attr td:first-child,table.attr th:first-child{white-space:nowrap}
+  table.attr code{color:#FF91D7}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .card-m{background:#151615;border:2px solid #2D2D2D;border-radius:15px;padding:16px 20px}
+  .card-m h4{font-size:1.0625rem;font-weight:800;margin:0 0 6px}
+  .card-m p{font-size:.9375rem;color:#C6C7BD;margin:0}
+  .c-brave{color:#4F8BFF}.c-sage{color:#96AE76}.c-playful{color:#FFA987}.c-violet{color:#B484E8}
+  .cmp{display:flex;gap:25px;align-items:stretch;margin:16px 0 0}
+  .cmp > div{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+  .cmp .cmp-head{font-size:.875rem;font-weight:700;margin:0 0 8px}
+  .cmp .cmp-head.old{color:#EF6661}
+  .cmp .cmp-head.new{color:#71CD76}
+  .cmp pre.code{flex:1 1 auto}
+  .c-key{color:#51DBCF}.c-green{color:#71CD76}.c-dreamy{color:#C394CD}.c-salmon{color:#FFC88A}.c-blue{color:#5DBAE8}.c-lime{color:#B6FF00}.c-yellow{color:#E3D322}.c-red{color:#EF6661}.c-pink{color:#FF91D7}
+</style>
+<body>
+<div class="page">
+  <h1>&lt;hex-tactics&gt; 六角戰記</h1>
+  <p class="lead-text">六角格的回合制團隊戰棋。帶三到五名隊員進場，依速度輪流行動，善用面向、背刺、合擊與元素相剋擊倒敵人。戰場、敵人與裝備全部可以在編輯器裡自訂，做好就能直接組隊試打。</p>
+
+  <h2>範例一：完整編輯器</h2>
+  <hex-tactics></hex-tactics>
+  <p class="note">按「開始戰鬥」組隊，部署完按「開戰」。輪到隊員時，藍框是可以移動的格子，左邊選行動，最後點周圍一格決定面向。按 <kbd>Enter</kbd> 直接進入選面向，按 <kbd>Esc</kbd> 取消目前選的技能。</p>
+
+  <h2>戰鬥規則</h2>
+  <div class="grid3">
+    <div class="card-m"><h4 class="c-key">速度決定順序</h4><p>所有單位依速度累積行動值，滿了就輪到它。上方的時間軸會列出接下來的行動順序。只移動不行動，或什麼都不做，下一次會更快輪到。</p></div>
+    <div class="card-m"><h4 class="c-key">面向與背刺</h4><p>每個單位都有面向。從側前方攻擊傷害稍高，側後方更高，從正後方攻擊傷害一點五倍，命中與暴擊也大幅提高。回合結束前記得把背後留給牆壁或隊友。</p></div>
+    <div class="card-m"><h4 class="c-key">合擊</h4><p>攻擊時，緊鄰目標的其他隊友有機會跟著補一刀，打背後時機會更高。敵人也會合擊，被包圍時要小心。</p></div>
+    <div class="card-m"><h4 class="c-yellow">命中與暴擊</h4><p>命中率由命中、閃避、面向與地形決定，最低百分之五，最高百分之九十九。暴擊造成一點五倍傷害。攻擊前會顯示預估傷害與命中率。</p></div>
+    <div class="card-m"><h4 class="c-yellow">魔力與冷卻</h4><p>技能消耗魔力，用過後還要等冷卻回合。每次輪到時會恢復三點魔力。</p></div>
+    <div class="card-m"><h4 class="c-yellow">視線</h4><p>遠程攻擊與大部分法術需要視線，牆壁會擋住。被擋住的目標不會出現在可選範圍裡。</p></div>
+  </div>
+
+  <h2>元素相剋</h2>
+  <div class="grid2">
+    <div class="card-m"><h4 class="c-red">火、冰、雷三角循環</h4><p>火剋冰，冰剋雷，雷剋火。打中弱點時傷害提高，畫面會跳出「弱點」字樣。</p></div>
+    <div class="card-m"><h4 class="c-violet">光與暗互剋</h4><p>光與暗彼此剋制。骷髏系怕光，暗影法師也怕光；站在暗影地上的單位受到光屬性攻擊會更痛。</p></div>
+  </div>
+  <p class="note">敵人與裝備都可以設定各元素的抗性，正值減傷，負值代表弱點，一百就是完全免疫。</p>
+
+  <h2>死亡模式</h2>
+  <div class="grid2">
+    <div class="card-m"><h4 class="c-green">休閒模式</h4><p>隊員倒下後進入瀕死，三次自己的行動內可以被僧侶的「復甦」救起；超過就陣亡。</p></div>
+    <div class="card-m"><h4 class="c-red">經典模式</h4><p>倒下就退出戰鬥。僧侶的「復甦」改成給隊友「不倒」狀態，下一次致命傷會保留一點生命。</p></div>
+  </div>
+
+  <h2>四種職業</h2>
+  <p class="lead-text">等級上限十級，每個職業六招，依等級自動解鎖。組隊時調整等級與裝備即可，不需要另外挑技能。</p>
+  <table class="attr">
+    <thead><tr><th>職業</th><th>1 級</th><th>3 級</th><th>5 級</th><th>6 級</th><th>8 級</th><th>10 級（被動）</th></tr></thead>
+    <tbody>
+      <tr><td class="c-salmon">戰士</td><td>重斬：單體強力攻擊</td><td>嘲諷：周圍兩格的敵人下次必須打自己</td><td>盾牆：兩回合內正面與斜前方傷害減半</td><td>衝鋒：沿直線衝到敵人面前攻擊並擊退</td><td>旋風斬：攻擊周圍六格</td><td>不屈：每場一次，致命傷保留一點生命</td></tr>
+      <tr><td class="c-green">弓兵</td><td>瞄準射擊：命中大幅提高</td><td>連射：同一目標射兩箭</td><td>穿透箭：直線貫穿五格</td><td>後撤步：射擊後往後跳兩格並提高閃避</td><td>箭雨：指定一格與周圍一圈</td><td>鷹眼：射程加一，背刺暴擊大增</td></tr>
+      <tr><td class="c-violet">咒師</td><td>火球：火屬性，可能燃燒</td><td>冰錐：冰屬性，附帶減速</td><td>連鎖閃電：雷屬性，跳三個敵人</td><td>弱化詛咒：降低防禦、魔防與抗性</td><td>隕石：火屬性範圍攻擊</td><td>元素共鳴：打中弱點時所有冷卻減一</td></tr>
+      <tr><td class="c-yellow">僧侶</td><td>治療：恢復單體生命</td><td>聖光：光屬性攻擊</td><td>淨化：解除負面狀態</td><td>守護：給隊友吸收傷害的護盾</td><td>群體治療：自己與周圍兩格隊友</td><td>復甦：救起瀕死隊友（主動技）</td></tr>
+    </tbody>
+  </table>
+
+  <h2>元素地形</h2>
+  <div class="grid3">
+    <div class="card-m"><h4 class="c-red">熔岩</h4><p>停在上面或在上面開始回合，受到火屬性傷害。</p></div>
+    <div class="card-m"><h4 class="c-blue">冰面</h4><p>移動停在冰面上，會順著方向再滑一格。</p></div>
+    <div class="card-m"><h4 class="c-sage">毒沼</h4><p>停在上面或在上面開始回合，會中毒。</p></div>
+    <div class="card-m"><h4 class="c-yellow">聖地</h4><p>在上面開始回合，恢復一成生命。</p></div>
+    <div class="card-m"><h4 class="c-violet">暗影地</h4><p>閃避提高，但受到光屬性攻擊更痛。</p></div>
+    <div class="card-m"><h4 class="c-key">牆壁與水面</h4><p>都不能通過。牆壁會擋住視線，水面不會。</p></div>
+  </div>
+  <p class="note">另有部署區（開戰前隊員可以站的位置）與目標格（勝利條件為「抵達目標格」時使用）。</p>
+
+  <h2>敵人與頭目</h2>
+  <p class="lead-text">內建十二種敵人，包含兩個頭目。在「敵人資料」分頁可以修改或新增，能力值、外形、顏色、行為模式、攻擊屬性、各元素抗性、可用技能都能調整。</p>
+  <div class="grid2">
+    <div class="card-m"><h4 class="c-dreamy">骷髏王</h4><p>多階段加召喚。生命剩一半時狂怒並回復一次；每三次行動召喚兩隻骷髏兵。怕光。</p></div>
+    <div class="card-m"><h4 class="c-red">炎龍</h4><p>多階段加元素轉換。進入第二階段時弱點與抗性互換，原本有效的冰屬性會突然失效。</p></div>
+  </div>
+  <table class="attr" style="margin-top:16px">
+    <thead><tr><th>頭目機制</th><th>效果</th></tr></thead>
+    <tbody>
+      <tr><td>多階段</td><td>生命剩一半時狂怒並回復一次。</td></tr>
+      <tr><td>召喚</td><td>每三次行動召喚兩隻手下，手下種類可以在編輯器指定。</td></tr>
+      <tr><td>元素轉換</td><td>進入第二階段時弱點與抗性互換。</td></tr>
+      <tr><td>反擊</td><td>被近戰攻擊時反擊。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>戰場設定</h2>
+  <table class="attr">
+    <thead><tr><th>項目</th><th>說明</th></tr></thead>
+    <tbody>
+      <tr><td>地圖大小</td><td>12 × 9、16 × 11、20 × 13 三種。</td></tr>
+      <tr><td>勝利條件</td><td>擊倒所有敵人、擊倒頭目、撐過指定回合、任一隊員抵達目標格。</td></tr>
+      <tr><td>敵人強度</td><td>簡單、標準、困難、地獄，會整體調整敵人的生命與攻擊。</td></tr>
+      <tr><td>建議等級</td><td>組隊時顯示給玩家參考。內建的古堡前庭建議 3 級，另外兩張建議 6 級。</td></tr>
+    </tbody>
+  </table>
+  <p class="note">戰場、敵人與裝備會自動存在瀏覽器，也可以匯出成 JSON 檔或匯入。</p>
+
+  <h2>快速開始</h2>
+  <pre class="code"><span class="t">&lt;hex-tactics&gt;&lt;/hex-tactics&gt;</span>
+
+<span class="t">&lt;script</span> <span class="a">src</span>=<span class="s">"https://cdn.jsdelivr.net/gh/studyadvice/openbox@main/hex/hex-tactics.js"</span><span class="t">&gt;&lt;/script&gt;</span></pre>
+
+  <h2>屬性</h2>
+  <table class="attr">
+    <thead><tr><th>屬性</th><th>預設值</th><th>說明</th></tr></thead>
+    <tbody>
+      <tr><td><code>save-key</code></td><td>hex-tactics-data</td><td>瀏覽器存檔的名稱。同一個網站放兩個編輯器又想分開存時，給它們不同的名稱。</td></tr>
+      <tr><td><code>hex-max</code></td><td>38</td><td>六角格最大的半徑（像素）。畫面會依視窗大小自動縮放，但不會超過這個值。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>操作方式</h2>
+  <table class="attr">
+    <thead><tr><th>操作</th><th>動作</th></tr></thead>
+    <tbody>
+      <tr><td>左鍵點藍框</td><td>移動</td></tr>
+      <tr><td>左邊行動清單</td><td>選攻擊、技能或防禦，再點目標</td></tr>
+      <tr><td>右鍵</td><td>取消目前選的技能</td></tr>
+      <tr><td><kbd>Enter</kbd></td><td>進入選面向；已在選面向時，保持目前面向結束</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>取消目前選的技能</td></tr>
+      <tr><td>滑鼠移到單位上</td><td>右邊顯示它的能力、抗性與狀態</td></tr>
+    </tbody>
+  </table>
+</div>
+<script src="hex-tactics.js"></script>
+</body>
+</html>
