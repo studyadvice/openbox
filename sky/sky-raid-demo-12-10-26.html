@@ -35,13 +35,22 @@
   .cmp .cmp-head.old{color:#EF6661}
   .cmp .cmp-head.new{color:#71CD76}
   .cmp pre.code{flex:1 1 auto}
-  .c-key{color:#51DBCF}.c-dreamy{color:#C394CD}.c-blue{color:#5DBAE8}.c-lime{color:#B6FF00}.c-yellow{color:#E3D322}.c-red{color:#EF6661}.c-pink{color:#FF91D7}
+  .c-key{color:#51DBCF}.c-dreamy{color:#C394CD}.c-salmon{color:#FFC88A}.c-blue{color:#5DBAE8}.c-lime{color:#B6FF00}.c-yellow{color:#E3D322}.c-red{color:#EF6661}.c-pink{color:#FF91D7}
 </style>
 </head>
 <body>
 <div class="page">
   <h1>&lt;sky-raid&gt; 烈空突擊關卡編輯器</h1>
   <p class="lead-text">向街機時代的縱向捲軸射擊遊戲致敬。在左邊排出航線，每一段選一種地形、長度和敵人密度，最後放上頭目。敵機的出場路線由亂數種子自動生成，同一個種子每次都一樣，換一個種子就是全新的關卡。關卡自動存在瀏覽器，也可以匯出匯入。</p>
+
+  <h2>更新：回馬槍敵機</h2>
+  <p class="lead-text">新增一種敵機行為。鮭魚色的「回馬槍」會先成排往下衝；沒被打死的話，飛出畫面底部後會繞回來，停在畫面下半部連續開火。</p>
+  <div class="grid3">
+    <div class="card-m"><h4 class="c-salmon">第一趟</h4><p>兩到三架並排往下俯衝，比一般敵機耐打一點。這時候最好打掉，不然它會回來。</p></div>
+    <div class="card-m"><h4 class="c-salmon">繞回來</h4><p>飛出底部後，畫面底部會先閃紅色三角警告，接著從底下飛回下半部的某個位置。停靠點會離主角夠遠，也不會停在手繪地形的牆裡。</p></div>
+    <div class="card-m"><h4 class="c-salmon">連續開火</h4><p>停靠後機頭轉向主角，每隔一秒多連發四顆子彈，大約六秒後往側邊飛走。主角貼太近時它不會開火。</p></div>
+  </div>
+  <p class="note">回馬槍會依種子亂數出現在所有地形，不需要另外設定；外海出現的機會比較高。</p>
 
   <h2>更新：手繪地形</h2>
   <p class="lead-text">航線新增第五種地形「手繪」。選取這種段落時，中間會換成格子畫板，可以一格一格決定哪裡是牆、哪裡是通道，還能在牆上放固定砲台。內建的第五關就是一段手繪迷宮。</p>

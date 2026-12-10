@@ -858,11 +858,11 @@ sky-raid .sr-gchecks li.sr-i::before{background:#5DBAE8}
     }
     spawnWave(s, r) {
       const pools = {
-        sea: [['dive', 3], ['sine', 2], ['swoop', 3], ['cross', 2], ['loop', 2], ['hover', 2], ['turn', 2], ['rise', 1], ['boats', 2]],
-        isle: [['dive', 3], ['sine', 2], ['swoop', 2], ['cross', 1], ['loop', 1], ['hover', 1], ['turn', 2], ['boats', 2]],
-        canyon: [['dive', 3], ['sine', 2], ['turn', 2], ['hover', 2], ['rise', 1]],
-        space: [['dive', 2], ['swoop', 2], ['sine', 1], ['hover', 1], ['turn', 1]],
-        draw: [['dive', 3], ['sine', 2], ['turn', 2], ['hover', 2]]
+        sea: [['dive', 3], ['sine', 2], ['swoop', 3], ['cross', 2], ['loop', 2], ['hover', 2], ['turn', 2], ['rise', 1], ['boats', 2], ['back', 2]],
+        isle: [['dive', 3], ['sine', 2], ['swoop', 2], ['cross', 1], ['loop', 1], ['hover', 1], ['turn', 2], ['boats', 2], ['back', 1]],
+        canyon: [['dive', 3], ['sine', 2], ['turn', 2], ['hover', 2], ['rise', 1], ['back', 1]],
+        space: [['dive', 2], ['swoop', 2], ['sine', 1], ['hover', 1], ['turn', 1], ['back', 1]],
+        draw: [['dive', 3], ['sine', 2], ['turn', 2], ['hover', 2], ['back', 1]]
       };
       const tp = pickW(r, pools[s.terrain]);
       const red = r() < 0.25;
@@ -932,6 +932,15 @@ sky-raid .sr-gchecks li.sr-i::before{background:#5DBAE8}
             const x = clamp(p.x + (i - (n - 1) / 2) * 70 + rr(r, -40, 40), cor[0] + 10, cor[1] - 10);
             this.fx.push({ kind: 'warn', x: x, y: H - 20, t: 0, life: 0.9 });
             this.later(0.9 + i * 0.1, () => this.mk('fighter', x, H + 20, { beh: 'rise', vy: -260, noFire: true, ang: -Math.PI / 2 }));
+          }
+          break;
+        }
+        case 'back': {
+          /* 回馬槍：先往下衝，沒被打死就從底部繞回來 */
+          const n = ri(r, 2, 3), x0 = cor[0] + span * rr(r, 0.25, 0.75), sp = rr(r, 190, 230);
+          for (let i = 0; i < n; i++) {
+            const x = clamp(x0 + (i - (n - 1) / 2) * 46, cor[0], cor[1]);
+            this.later(i * 0.25, () => this.mk('fighter', x, -20, { beh: 'dive', vy: sp, back: true, color: COL.salmon, hp: 2.5 }));
           }
           break;
         }
@@ -1018,6 +1027,24 @@ sky-raid .sr-gchecks li.sr-i::before{background:#5DBAE8}
             break;
           }
           case 'rise': e.y += e.vy * dt; break;
+          case 'back': {
+            if (e.wait > 0) { e.wait -= dt; break; }
+            if (e.leave) { e.x += e.vx * dt; e.y -= 40 * dt; e.ang = Math.atan2(-40, e.vx); break; }
+            if (!e.arrived) {
+              const dx = e.tx - e.x, dy = e.ty - e.y, dd = Math.hypot(dx, dy);
+              const v = Math.min(dd, Math.max(80, dd * 2.2) * dt);
+              e.x += dx / dd * v; e.y += dy / dd * v;
+              e.ang = -Math.PI / 2;
+              if (dd < 4) { e.arrived = true; e.ht = 0; e.fireCd = 0.5; }
+              break;
+            }
+            e.ht += dt;
+            e.x = e.tx + Math.sin(e.ht * 1.6) * 18;
+            e.ang = Math.atan2(p.y - e.y, p.x - e.x);
+            e.stay -= dt;
+            if (e.stay <= 0) { e.leave = true; e.vx = e.x < W / 2 ? -230 : 230; }
+            break;
+          }
           case 'boat': e.y += e.vy * dt; e.x += e.vx * dt; break;
           case 'rock': e.x += e.vx * dt; e.y += e.vy * dt; e.rot += e.spin * dt; break;
           case 'crash': {
@@ -1052,7 +1079,7 @@ sky-raid .sr-gchecks li.sr-i::before{background:#5DBAE8}
             break;
           }
         }
-        if (e.beh !== 'turret' && e.beh !== 'rock' && e.beh !== 'boat' && e.beh !== 'crash') {
+        if (e.beh !== 'turret' && e.beh !== 'rock' && e.beh !== 'boat' && e.beh !== 'crash' && e.beh !== 'back') {
           const dx = e.x - ox, dy = e.y - oy;
           if (Math.abs(dx) + Math.abs(dy) > 0.01) e.ang = Math.atan2(dy, dx);
         }
@@ -1065,7 +1092,8 @@ sky-raid .sr-gchecks li.sr-i::before{background:#5DBAE8}
             this.hurt(e, res === 'shield' ? 5 : 8);
           }
         }
-        const out = e.y > H + 80 || (e.seen && e.y < -80 && e.beh !== 'guard') || e.x < -90 || e.x > W + 90 || e.gone;
+        if (e.back && !e.returned && e.y > H + 80 && !this.preview && this.state !== 'over' && this.state !== 'win') this.comeBack(e);
+        const out = (e.y > H + 80 && e.beh !== 'back') || (e.seen && e.y < -80 && e.beh !== 'guard') || e.x < -90 || e.x > W + 90 || e.gone;
         const islGone = e.beh === 'turret' && this.sy(e.isl.wd) - e.isl.ry > H + 20;
         if ((out && e.beh !== 'turret') || islGone) {
           this.enemies.splice(i, 1);
@@ -1073,7 +1101,37 @@ sky-raid .sr-gchecks li.sr-i::before{background:#5DBAE8}
         }
       }
     }
+    comeBack(e) {
+      const p = this.player;
+      let best = null;
+      for (let k = 0; k < 12 && !best; k++) {
+        const cor = this.corridor(H * 0.7);
+        const x = rr(Math.random, cor[0] + 10, cor[1] - 10), y = rr(Math.random, H * 0.55, H * 0.8);
+        if (Math.hypot(x - p.x, y - p.y) < 160 && k < 11) continue;
+        if (this.wallPt(x, y)) continue;
+        best = { x: x, y: y };
+      }
+      if (!best) return;
+      e.returned = true;
+      e.beh = 'back';
+      e.tx = best.x; e.ty = best.y;
+      e.x = best.x; e.y = H + 40;
+      e.wait = 0.8; e.stay = 6; e.arrived = false; e.leave = false;
+      e.noFire = false;
+      this.fx.push({ kind: 'warn', x: best.x, y: H - 20, t: 0, life: 0.8 });
+    }
     enemyFire(e, dt) {
+      if (e.beh === 'back') {
+        if (!e.arrived || e.leave || this.state === 'win' || this.state === 'over') return;
+        e.fireCd -= dt;
+        if (e.fireCd > 0) return;
+        const p = this.player;
+        if (Math.hypot(p.x - e.x, p.y - e.y) > 110) {
+          for (let i = 0; i < 4; i++) this.later(i * 0.11, () => { if (!e.dead && !e.leave && this.enemies.indexOf(e) >= 0) this.aim(e.x, e.y, 210, 1, 0); });
+        }
+        e.fireCd = 1.2;
+        return;
+      }
       if (e.noFire || this.state === 'win' || this.state === 'over') return;
       e.fireCd -= dt;
       if (e.fireCd > 0) return;
