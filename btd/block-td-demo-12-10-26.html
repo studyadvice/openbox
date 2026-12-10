@@ -25,6 +25,12 @@
   table.attr code{color:#FF91D7}
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
   .card-m{background:#151615;border:2px solid #2D2D2D;border-radius:15px;padding:16px 20px}
+  .cmp{display:flex;gap:24px;align-items:stretch;margin:16px 0 0}
+  .cmp > div{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+  .cmp .cmp-head{font-size:.875rem;font-weight:700;margin:0 0 8px}
+  .cmp .cmp-head.old{color:#EF6661}
+  .cmp .cmp-head.new{color:#71CD76}
+  .cmp pre.code{flex:1 1 auto}
   .card-m h4{font-size:1.0625rem;font-weight:800;margin:0 0 6px;color:#E3D322}
   .card-m p{font-size:.9375rem;color:#C6C7BD;margin:0}
 </style>
@@ -33,6 +39,20 @@
 <div class="page">
   <h1>&lt;block-td&gt; 方塊塔防</h1>
   <p class="lead-text">用俄羅斯方塊形狀的平台排迷宮，把砲塔蓋在平台上，擋住六波敵人與最後的鑽地巨獸。迷宮可以故意完全堵死，換來會掉零件的破牆者，這是整個遊戲的核心賭局。撐過六波後，帶著當時的地圖和資源進入無盡模式。</p>
+
+  <h2>更新：遊戲畫面放大</h2>
+  <p class="lead-text">遊戲時把右側欄收起來，戰況和開波按鈕改成地圖上方的一條狀態列，全局優勢列在地圖下方，零件倉庫移到左欄。每格最大尺寸也從 32 像素放寬到 60 像素，並新增「全螢幕」按鈕。</p>
+  <table class="attr">
+    <thead><tr><th>螢幕</th><th>修改前每格</th><th>修改後每格</th></tr></thead>
+    <tbody>
+      <tr><td>1920 × 1080</td><td>32 像素</td><td>38 像素，全螢幕時更大</td></tr>
+      <tr><td>1600 × 900</td><td>約 22 像素</td><td>30 像素</td></tr>
+    </tbody>
+  </table>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改前：每格最大 32 像素</div><pre class="code"><span class="t">&lt;block-td&gt;&lt;/block-td&gt;</span></pre></div>
+    <div><div class="cmp-head new">修改後：預設最大 60 像素，可用屬性調整</div><pre class="code"><span class="t">&lt;block-td</span> <span class="a">cell-max</span>=<span class="s">"60"</span><span class="t">&gt;&lt;/block-td&gt;</span></pre></div>
+  </div>
 
   <h2>範例一：完整編輯器與遊戲</h2>
   <block-td></block-td>
@@ -87,6 +107,7 @@
       <tr><td><kbd>Enter</kbd></td><td>開始下一波</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>取消選取</td></tr>
       <tr><td>一倍速、二倍速、三倍速</td><td>調整遊戲速度</td></tr>
+      <tr><td>全螢幕</td><td>讓遊戲佔滿整個螢幕，地圖會跟著放大</td></tr>
     </tbody>
   </table>
 
@@ -100,7 +121,7 @@
     <thead><tr><th>屬性</th><th>預設值</th><th>說明</th></tr></thead>
     <tbody>
       <tr><td><code>save-key</code></td><td>block-td-levels</td><td>瀏覽器存檔的名稱。同一個網站放兩個元件又想分開存時，給它們不同的名稱。</td></tr>
-      <tr><td><code>cell-max</code></td><td>32</td><td>每一格最大的像素寬度。地圖會依可用空間自動縮放，但不會超過這個值。</td></tr>
+      <tr><td><code>cell-max</code></td><td>60</td><td>每一格最大的像素寬度。地圖會依可用空間自動縮放，但不會超過這個值。</td></tr>
     </tbody>
   </table>
 

@@ -1105,6 +1105,7 @@ block-td .bt-stat b{color:#E3D322;font-weight:800}
 block-td .bt-life{height:10px;background:#2D2D2D;border-radius:5px;overflow:hidden;margin:2px 0 8px}
 block-td .bt-life i{display:block;height:100%;background:#71CD76}
 block-td .bt-advs{list-style:none;margin:0;padding:0;font-size:.8125rem;color:#C6C7BD}
+block-td .bt-advs:empty{display:none}
 block-td .bt-advs li{padding:3px 0}
 block-td .bt-advs li b{color:#DBEDD8}
 block-td .bt-advs li em{font-style:normal;color:#EF6661}
@@ -1127,12 +1128,20 @@ block-td .bt-adv em{display:block;font-style:normal;font-size:.875rem;color:#EF6
 block-td .bt-adv small{display:block;font-size:.75rem;color:#86877F;margin:8px 0 0}
 block-td .bt-adv.bt-cost{border-color:#EF6661}
 block-td .bt-adv.bt-cost b{color:#EF6661}
-block-td .bt-msgs{position:absolute;right:12px;top:12px;width:300px;z-index:7;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+block-td .bt-msgs{position:absolute;right:20px;top:80px;width:300px;z-index:7;display:flex;flex-direction:column;gap:8px;pointer-events:none}
 block-td .bt-msgs .alert{margin:0;font-size:.875rem;padding:10px 15px;border-radius:10px;background:#2D2D2D;color:#DBEDD8;border:2px solid #51DBCF}
 block-td .bt-msgs .alert-warning{border-color:#E3D322}
 block-td .bt-msgs .alert-danger{border-color:#EF6661}
 block-td .bt-msgs .alert-success{border-color:#71CD76}
 block-td .bt-playing .bt-edit-only{display:none !important}
+block-td .bt-playing .bt-right{display:none}
+block-td .bt-hud{display:flex;align-items:center;gap:16px;background:#151615;border:2px solid #2D2D2D;border-radius:12px;padding:8px 15px;margin:0 0 10px;max-width:100%}
+block-td .bt-hud .bt-status{flex:1 1 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;font-size:.9375rem;color:#C6C7BD}
+block-td .bt-hud .bt-status b{color:#E3D322;font-weight:800;margin-left:6px}
+block-td .bt-hud .bt-life{display:inline-block;width:110px;height:10px;margin:0 0 0 8px;vertical-align:middle}
+block-td .bt-hud .bt-btn{flex:0 0 auto}
+block-td ul.bt-advs{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 20px;margin:0;max-width:100%}
+block-td .bt-shell:fullscreen{border:0;border-radius:0;overflow:auto;padding:16px 20px}
 block-td .bt-shell:not(.bt-playing) .bt-play-only{display:none !important}
 block-td input[type=file]{display:none}
 `;
@@ -1159,7 +1168,7 @@ block-td input[type=file]{display:none}
       this._ready = true;
       injectCss();
       this.saveKey = this.getAttribute('save-key') || 'block-td-levels';
-      this.cellMax = clamp(parseInt(this.getAttribute('cell-max'), 10) || 32, 12, 60);
+      this.cellMax = clamp(parseInt(this.getAttribute('cell-max'), 10) || 60, 12, 90);
       this.tool = '#'; this.rectMode = false;
       this.waveTab = 0;
       this.playing = false;
@@ -1170,6 +1179,12 @@ block-td input[type=file]{display:none}
       this.selectLevel(this.data.current);
       this._onKey = (ev) => this.onKey(ev);
       this._onResize = () => this.fit();
+      this._onFull = () => {
+        const b = this.shell.querySelector('[data-act="full"]');
+        if (b) b.textContent = document.fullscreenElement === this.shell ? '離開全螢幕' : '全螢幕';
+        setTimeout(() => this.fit(), 60);
+      };
+      document.addEventListener('fullscreenchange', this._onFull);
       window.addEventListener('keydown', this._onKey);
       window.addEventListener('resize', this._onResize);
       this._ro = new ResizeObserver(() => this.fit());
@@ -1179,6 +1194,7 @@ block-td input[type=file]{display:none}
     disconnectedCallback() {
       window.removeEventListener('keydown', this._onKey);
       window.removeEventListener('resize', this._onResize);
+      document.removeEventListener('fullscreenchange', this._onFull);
       if (this._ro) this._ro.disconnect();
       cancelAnimationFrame(this._raf);
       if (activePlayer === this) activePlayer = null;
@@ -1210,6 +1226,7 @@ block-td input[type=file]{display:none}
   <button class="bt-btn bt-edit-only" data-act="import">匯入</button>
   <button class="bt-btn bt-play-only" data-act="stop">回編輯器</button>
   <button class="bt-btn bt-play-only" data-act="restart">重新開始</button>
+  <button class="bt-btn bt-play-only" data-act="full">全螢幕</button>
   <span class="bt-sep bt-play-only"></span>
   <button class="bt-btn bt-play-only bt-on" data-act="spd" data-v="1">一倍速</button>
   <button class="bt-btn bt-play-only" data-act="spd" data-v="2">二倍速</button>
@@ -1251,10 +1268,20 @@ block-td input[type=file]{display:none}
       <h5>選取</h5>
       <div class="bt-info"></div>
     </div>
+    <div class="bt-card bt-play-only">
+      <h5>零件倉庫</h5>
+      <div class="bt-parts"></div>
+      <p class="bt-note">選取砲塔後點空插槽，再點這裡的零件就能裝上。平台被打穿時，上面的零件會一起消失。</p>
+    </div>
   </div>
   <div class="bt-stage">
+    <div class="bt-hud bt-play-only">
+      <div class="bt-status"></div>
+      <button class="bt-btn bt-go" data-act="wave"></button>
+    </div>
     <canvas class="bt-canvas" tabindex="0"></canvas>
     <p class="bt-tip"></p>
+    <ul class="bt-advs bt-play-only"></ul>
     <div class="bt-over" hidden></div>
     <div class="bt-msgs"></div>
   </div>
@@ -1281,20 +1308,6 @@ block-td input[type=file]{display:none}
     <div class="bt-card bt-edit-only">
       <h5>檢查結果</h5>
       <ul class="bt-checks"></ul>
-    </div>
-    <div class="bt-card bt-play-only">
-      <h5>戰況</h5>
-      <div class="bt-status"></div>
-      <button class="bt-btn bt-go" data-act="wave" style="width:100%;margin-top:6px"></button>
-    </div>
-    <div class="bt-card bt-play-only">
-      <h5>全局優勢</h5>
-      <ul class="bt-advs"></ul>
-    </div>
-    <div class="bt-card bt-play-only">
-      <h5>零件倉庫</h5>
-      <div class="bt-parts"></div>
-      <p class="bt-note">選取砲塔後點空插槽，再點這裡的零件就能裝上。平台被打穿時，上面的零件會一起消失。</p>
     </div>
   </div>
 </div>`;
@@ -1495,7 +1508,11 @@ block-td input[type=file]{display:none}
       if (a !== 'delLv') this.disarm();
       switch (a) {
         case 'play': if (this.canPlay) this.startPlay(); break;
-        case 'stop': this.stopPlay(); break;
+        case 'stop': if (document.fullscreenElement) document.exitFullscreen(); this.stopPlay(); break;
+        case 'full':
+          if (document.fullscreenElement) document.exitFullscreen();
+          else if (this.shell.requestFullscreen) this.shell.requestFullscreen().catch(() => this.msg('這個瀏覽器不允許全螢幕。', 'warning'));
+          break;
         case 'restart': this.startPlay(); break;
         case 'spd':
           this.speed = +btn.getAttribute('data-v');
@@ -1738,18 +1755,17 @@ block-td input[type=file]{display:none}
       const g = this.game;
       const remain = g.phase === 'wave' ? g.enemies.length + g.spawnList.length : 0;
       const wtxt = g.wave === 0 ? '尚未開始' : g.wave <= 6 ? '第 ' + g.wave + ' / 6 波' : '無盡模式第 ' + g.wave + ' 波';
-      const html = '<div class="bt-stat"><span>基地生命</span><b>' + g.lives + ' / ' + g.maxLives + '</b></div>' +
-        '<div class="bt-life"><i style="width:' + Math.max(0, g.lives / g.maxLives * 100) + '%;background:' + (g.lives / g.maxLives > 0.5 ? COL.green : g.lives / g.maxLives > 0.25 ? COL.yellow : COL.red) + '"></i></div>' +
-        '<div class="bt-stat"><span>金幣</span><b>' + g.gold + '</b><span>波次</span><b>' + wtxt + '</b>' +
-        (g.phase === 'wave' ? '<span>剩餘敵人</span><b>' + remain + '</b>' : '') +
-        '<span>擊殺</span><b>' + g.kills + '</b><span>賭局等級</span><b>' + g.gamble + '</b>' +
-        '<span>迷宮</span><b style="color:' + (g.blocked ? COL.red : COL.green) + '">' + (g.blocked ? '已堵死' : '暢通') + '</b></div>';
+      const html = '<span>生命<b>' + g.lives + ' / ' + g.maxLives + '</b><span class="bt-life"><i style="width:' + Math.max(0, g.lives / g.maxLives * 100) + '%;background:' + (g.lives / g.maxLives > 0.5 ? COL.green : g.lives / g.maxLives > 0.25 ? COL.yellow : COL.red) + '"></i></span></span>' +
+        '<span>金幣<b>' + g.gold + '</b></span><span>波次<b>' + wtxt + '</b></span>' +
+        (g.phase === 'wave' ? '<span>剩餘敵人<b>' + remain + '</b></span>' : '') +
+        '<span>擊殺<b>' + g.kills + '</b></span><span>賭局等級<b>' + g.gamble + '</b></span>' +
+        '<span>迷宮<b style="color:' + (g.blocked ? COL.red : COL.green) + '">' + (g.blocked ? '已堵死' : '暢通') + '</b></span>';
       if (html !== this._stKey) { this._stKey = html; this.statusEl.innerHTML = html; }
       const wb = this.shell.querySelector('[data-act="wave"]');
       const nb = g.phase === 'build' ? '開始第 ' + (g.wave + 1) + ' 波' + (Math.round(g.buildT) > 0 ? '（提早 +' + Math.round(g.buildT) + ' 金）' : '') : g.phase === 'wave' ? '戰鬥中' : '等待中';
       if (wb.textContent !== nb) wb.textContent = nb;
       wb.disabled = g.phase !== 'build';
-      const ah = g.advs.length ? g.advs.map(a => '<li><b>' + a.name + '</b>：' + a.desc + (a.cost ? '<em>，代價：' + a.cost + '</em>' : '') + '</li>').join('') : '<li>還沒有</li>';
+      const ah = g.advs.length ? '<li>全局優勢</li>' + g.advs.map(a => '<li><b>' + a.name + '</b>：' + a.desc + (a.cost ? '<em>，代價：' + a.cost + '</em>' : '') + '</li>').join('') : '';
       if (ah !== this._advKey) { this._advKey = ah; this.advsEl.innerHTML = ah; }
       const ph = g.parts.length ? g.parts.slice().sort((a, b) => b.r - a.r).map(p => '<button class="bt-part" data-pid="' + p.id + '" style="border-color:' + RARITY_COL[p.r] + '">' + RARITY[p.r] + '　' + PARTS[p.kind].fmt(PARTS[p.kind].v[p.r]) + '</button>').join('') : '<span class="bt-note" style="margin:0">空的。打倒破牆者會掉零件。</span>';
       if (ph + this.slotPick !== this._ptKey) {
@@ -1801,7 +1817,7 @@ block-td input[type=file]{display:none}
     fit() {
       const W = this.playing && this.game ? this.game.w : this.lv.w, H = this.playing && this.game ? this.game.h : this.lv.h;
       const availW = Math.max(300, this.stageEl.clientWidth - 6);
-      const availH = Math.max(300, window.innerHeight - 170);
+      const availH = Math.max(300, window.innerHeight - (this.playing ? 230 : 170));
       const cs = clamp(Math.floor(Math.min(availW / W, availH / H)), 10, this.cellMax);
       this.cs = cs;
       const dpr = window.devicePixelRatio || 1;
@@ -1810,6 +1826,9 @@ block-td input[type=file]{display:none}
       this.canvas.width = Math.round(cs * W * dpr);
       this.canvas.height = Math.round(cs * H * dpr);
       this.dpr = dpr;
+      const hud = this.shell.querySelector('.bt-hud'), adv = this.shell.querySelector('ul.bt-advs');
+      if (hud) hud.style.width = (cs * W + 4) + 'px';
+      if (adv) adv.style.width = (cs * W) + 'px';
     }
     loop() {
       let last = performance.now(), uiT = 0;
