@@ -140,9 +140,34 @@
     swarm: { name: '蜂群', hp: 20, spd: 2, armor: 0, lives: 1, gold: 3, r: 0.2, color: COL.pink, air: true },
     ship: { name: '重甲飛艇', hp: 220, spd: 0.9, armor: 8, lives: 2, gold: 18, r: 0.38, color: COL.violet, air: true },
     breaker: { name: '破牆者', hp: 600, spd: 0.9, armor: 5, lives: 5, gold: 60, r: 0.42, color: COL.red },
-    boss: { name: '鑽地巨獸', hp: 3000, spd: 0.6, armor: 6, lives: 0, gold: 300, r: 0.6, color: COL.urgent }
+    guard: { name: '盾衛兵', hp: 75, spd: 1.3, armor: 0, lives: 1, gold: 10, r: 0.3, color: COL.brave },
+    drum: { name: '戰鼓手', hp: 90, spd: 1.5, armor: 0, lives: 1, gold: 10, r: 0.28, color: COL.playful },
+    lurk: { name: '潛伏者', hp: 70, spd: 1.8, armor: 0, lives: 1, gold: 9, r: 0.28, color: COL.quiet },
+    larva: { name: '幼蟲', hp: 30, spd: 1.8, armor: 0, lives: 1, gold: 1, r: 0.18, color: COL.pink },
+    boss: { name: '鑽地巨獸', hp: 3000, spd: 0.6, armor: 6, lives: 0, gold: 300, r: 0.6, color: COL.urgent, wall: 120 },
+    queen: { name: '蟲后', hp: 2600, spd: 0.65, armor: 3, lives: 0, gold: 300, r: 0.6, color: COL.pink, wall: 100 },
+    golem: { name: '雷霆巨像', hp: 3200, spd: 0.5, armor: 9, lives: 0, gold: 300, r: 0.6, color: COL.yellow, wall: 150 },
+    warden: { name: '晶盾守衛', hp: 2300, spd: 0.6, armor: 5, lives: 0, gold: 300, r: 0.6, color: COL.key, wall: 100 },
+    dragon: { name: '風暴飛龍', hp: 1700, spd: 0.7, armor: 3, lives: 0, gold: 300, r: 0.6, color: COL.violet, air: true }
   };
-  const WAVE_TYPES = ['inf', 'run', 'heavy', 'split', 'heal', 'dig', 'swarm', 'ship'];
+  const WAVE_TYPES = ['inf', 'run', 'heavy', 'split', 'heal', 'dig', 'guard', 'drum', 'lurk', 'swarm', 'ship'];
+  const BOSS_TYPES = ['boss', 'queen', 'golem', 'warden', 'dragon'];
+  const isBoss = type => BOSS_TYPES.indexOf(type) >= 0;
+  /* 會打牆的敵人：破牆者與走地面的首領 */
+  const hitsWall = type => type === 'breaker' || (isBoss(type) && !ENEMIES[type].air);
+
+  /* ── 首領能力的數值 ──
+     first：第一次施放前的秒數；every：之後的間隔；cast：停下來準備的秒數（飛龍不會停）。 */
+  const SKILL = {
+    queen: { first: 5, every: 8, cast: 1.5, eggs: 3, rageEggs: 5, cap: 25 },
+    golem: { first: 6, every: 10, cast: 1.5, radius: 3.2, rageRadius: 5, stun: 3 },
+    warden: { first: 3, every: 13, cast: 1, radius: 3.5, self: 30, ally: 5, last: 8 },
+    dragon: { first: 5, every: 6, cast: 0, drop: 2, dash: 2, dashMul: 2.6 }
+  };
+  const GUARD_HITS = 8;
+  const DRUM = { radius: 2.5, haste: 0.35 };
+  /* 潛伏者：出現前倒數 wait 秒，出現的格子離每個出口都超過 away 格 */
+  const LURK = { wait: 3, away: 10 };
 
   /* ── 全局優勢 ── */
   const ADVS = [
@@ -211,16 +236,16 @@
     return [
       [{ type: 'inf', n: v(8, 10), gap: 1, gate: -1, at: 0 }],
       [{ type: 'inf', n: v(8, 10), gap: 0.8, gate: -1, at: 0 }, { type: 'run', n: v(5, 7), gap: 0.5, gate: -1, at: 6 }],
-      [{ type: 'heavy', n: v(3, 5), gap: 1.5, gate: -1, at: 0 }, { type: 'inf', n: v(6, 8), gap: 0.8, gate: -1, at: 2 }, { type: 'swarm', n: v(6, 8), gap: 0.3, gate: -1, at: 10 }],
-      [{ type: 'split', n: v(3, 5), gap: 1.5, gate: -1, at: 0 }, { type: 'heal', n: 2, gap: 2, gate: -1, at: 2 }, { type: 'run', n: v(6, 8), gap: 0.5, gate: -1, at: 8 }, { type: 'dig', n: 2, gap: 3, gate: -1, at: 5 }],
-      [{ type: 'heavy', n: v(3, 5), gap: 1.5, gate: -1, at: 0 }, { type: 'heal', n: 2, gap: 2, gate: -1, at: 3 }, { type: 'dig', n: 3, gap: 2, gate: -1, at: 6 }, { type: 'ship', n: 2, gap: 3, gate: -1, at: 10 }, { type: 'swarm', n: v(8, 10), gap: 0.3, gate: -1, at: 15 }],
-      [{ type: 'inf', n: v(6, 8), gap: 0.8, gate: -1, at: 0 }, { type: 'run', n: v(5, 7), gap: 0.5, gate: -1, at: 8 }, { type: 'heal', n: 2, gap: 2, gate: -1, at: 10 }]
+      [{ type: 'heavy', n: v(3, 5), gap: 1.5, gate: -1, at: 0 }, { type: 'inf', n: v(6, 8), gap: 0.8, gate: -1, at: 2 }, { type: 'swarm', n: v(6, 8), gap: 0.3, gate: -1, at: 10 }, { type: 'guard', n: 2, gap: 2, gate: -1, at: 5 }],
+      [{ type: 'split', n: v(3, 5), gap: 1.5, gate: -1, at: 0 }, { type: 'heal', n: 2, gap: 2, gate: -1, at: 2 }, { type: 'run', n: v(6, 8), gap: 0.5, gate: -1, at: 8 }, { type: 'dig', n: 2, gap: 3, gate: -1, at: 5 }, { type: 'lurk', n: 2, gap: 5, gate: -1, at: 6 }],
+      [{ type: 'heavy', n: v(3, 5), gap: 1.5, gate: -1, at: 0 }, { type: 'heal', n: 2, gap: 2, gate: -1, at: 3 }, { type: 'dig', n: 3, gap: 2, gate: -1, at: 6 }, { type: 'ship', n: 2, gap: 3, gate: -1, at: 10 }, { type: 'swarm', n: v(8, 10), gap: 0.3, gate: -1, at: 15 }, { type: 'drum', n: 1, gap: 2, gate: -1, at: 2 }, { type: 'lurk', n: 3, gap: 3, gate: -1, at: 8 }],
+      [{ type: 'inf', n: v(6, 8), gap: 0.8, gate: -1, at: 0 }, { type: 'run', n: v(5, 7), gap: 0.5, gate: -1, at: 8 }, { type: 'heal', n: 2, gap: 2, gate: -1, at: 10 }, { type: 'guard', n: 3, gap: 1.5, gate: -1, at: 5 }, { type: 'lurk', n: 3, gap: 5, gate: -1, at: 12 }]
     ];
   }
   function normGroup(g) {
     g = g || {};
     return {
-      type: WAVE_TYPES.indexOf(g.type) >= 0 ? g.type : 'inf',
+      type: WAVE_TYPES.indexOf(g.type) >= 0 || isBoss(g.type) ? g.type : 'inf',
       n: clamp(parseInt(g.n, 10) || 5, 1, 60),
       gap: clamp(+g.gap || 1, 0.1, 10),
       gate: parseInt(g.gate, 10) >= 0 ? parseInt(g.gate, 10) : -1,
@@ -244,6 +269,7 @@
       gold: [200, 300, 500, 800].indexOf(+o.gold) >= 0 ? +o.gold : 300,
       free: [2, 3, 5].indexOf(+o.free) >= 0 ? +o.free : 3,
       dig: ['s', 'm', 'l'].indexOf(o.dig) >= 0 ? o.dig : 'm',
+      boss: isBoss(o.boss) ? o.boss : 'auto',
       waves: waves
     };
   }
@@ -299,6 +325,7 @@
       this.shots = [];
       this.fx = [];
       this.marks = [];
+      this.lurks = [];
       this.parts = [];
       this.advs = [];
       this.rng = mulberry(level.seed * 7 + 3);
@@ -373,7 +400,7 @@
     assignBreakerFields() {
       const claim = new Set();
       for (const e of this.enemies) {
-        if (e.type !== 'breaker' && e.type !== 'boss') continue;
+        if (!hitsWall(e.type)) continue;
         e.field = this.dijkstra(claim);
         let k = this.idx(Math.floor(e.x), Math.floor(e.y));
         for (let i = 0; i < 400 && this.terr[k] !== 'E'; i++) {
@@ -616,7 +643,7 @@
       let d = 0, r = 0;
       const [tx, ty] = this.towerXY(t);
       for (const s of this.towers) {
-        if (s.type !== 'support' || s === t) continue;
+        if (s.type !== 'support' || s === t || s.stun > 0) continue;
         const [sx, sy] = this.towerXY(s);
         const rad = TOWERS.support.range[s.lv - 1] + this.mod.aura;
         if (Math.hypot(sx - tx, sy - ty) <= rad + 0.01) {
@@ -652,10 +679,17 @@
       const g = [];
       for (let i = 0; i < n; i++) {
         const type = pick(r, WAVE_TYPES);
-        const base = { inf: 10, run: 8, heavy: 5, split: 4, heal: 2, dig: 2, swarm: 10, ship: 2 }[type];
+        const base = { inf: 10, run: 8, heavy: 5, split: 4, heal: 2, dig: 2, swarm: 10, ship: 2, guard: 5, drum: 2, lurk: 3 }[type];
         g.push({ type: type, n: Math.round(base * (1 + (w - 6) * 0.12)), gap: type === 'swarm' ? 0.3 : 0.8, gate: -1, at: i * 4 });
       }
       return g;
+    }
+    /* 第 w 波的首領：第六波依地圖設定，無盡模式輪流出場，五種都出過才會重複 */
+    bossFor(w) {
+      const r = mulberry((this.L.seed * 37 + 29) >>> 0), list = BOSS_TYPES.slice();
+      for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)), x = list[i]; list[i] = list[j]; list[j] = x; }
+      if (isBoss(this.L.boss)) { list.splice(list.indexOf(this.L.boss), 1); list.unshift(this.L.boss); }
+      return list[Math.max(0, Math.floor((w - 6) / 6)) % list.length];
     }
     startWave() {
       if (this.phase !== 'build') return false;
@@ -674,7 +708,8 @@
         }
       }
       const superW = w === 6 || (w > 6 && (w - 6) % 6 === 0);
-      if (superW) this.spawnList.push({ t: 2, type: 'boss', gate: this.gates[0] });
+      const bossType = superW ? this.bossFor(w) : '';
+      if (superW) { this.lastBoss = bossType; this.spawnList.push({ t: 2, type: bossType, gate: this.gates[0] }); }
       if (this.blocked) {
         this.gamble++;
         this.calm = 0;
@@ -685,9 +720,10 @@
         this.calm++;
         if (this.calm >= 2 && this.gamble > 0) { this.gamble--; this.calm = 0; }
       }
-      if (superW) this.marks.push({ kind: 'banner', text: '鑽地巨獸來襲', t: 0, life: 3, color: COL.urgent });
+      if (superW) this.marks.push({ kind: 'banner', text: ENEMIES[bossType].name + '來襲', t: 0, life: 3, color: COL.urgent });
       this.spawnList.sort((a, b) => a.t - b.t);
       this.holes = [];
+      this.lurks = [];
       this.waveT = 0;
       return true;
     }
@@ -696,19 +732,21 @@
       const [gx, gy] = this.xy(gate);
       const w = this.wave;
       let hp = D.hp * this.waveMult(w) * this.mod.enemyHp;
-      const e = { type: type, x: gx + 0.5, y: gy + 0.5, hp: 0, max: 0, armor: D.armor, spd: D.spd * this.mod.enemySpd, air: !!D.air, r: D.r, walked: 0, tk: -1, slow: 0, slowT: 0, freeze: 0, immune: 0, curse: 0, under: 0, flash: 0, id: Math.random() };
+      const e = { type: type, x: gx + 0.5, y: gy + 0.5, hp: 0, max: 0, armor: D.armor, spd: D.spd * this.mod.enemySpd, air: !!D.air, r: D.r, walked: 0, tk: -1, slow: 0, slowT: 0, freeze: 0, immune: 0, curse: 0, under: 0, flash: 0, sh: 0, shT: 0, haste: 0, id: Math.random() };
       if (type === 'breaker') {
         const g = this.gamble;
         hp = D.hp * (1 + 0.4 * (g - 1)) * (1 + 0.12 * (w - 1)) * this.mod.enemyHp;
         e.wallDps = 35 * (1 + 0.2 * (g - 1));
         e.tier = g;
       }
-      if (type === 'boss') {
+      if (isBoss(type)) {
         const rep = w <= 6 ? 0 : (w - 6) / 6;
         hp = D.hp * Math.pow(1.6, rep) * this.mod.enemyHp;
-        e.wallDps = 120;
+        e.wallDps = D.wall || 0;
         e.burrowAt = 8;
+        if (SKILL[type]) e.abT = SKILL[type].first;
       }
+      if (type === 'guard') { e.sh = GUARD_HITS; e.shT = INF; }
       if (type === 'dig') {
         const rg = { s: [0.29, 0.37], m: [0.25, 0.39], l: [0.2, 0.5] }[this.L.dig];
         const k0 = gate;
@@ -718,7 +756,7 @@
       e.hp = e.max = hp;
       if (opt) Object.assign(e, opt);
       this.enemies.push(e);
-      if (type === 'breaker' || type === 'boss') this.assignBreakerFields();
+      if (hitsWall(type)) this.assignBreakerFields();
       return e;
     }
 
@@ -732,8 +770,10 @@
       this.waveT += dt;
       while (this.spawnList.length && this.spawnList[0].t <= this.waveT) {
         const s = this.spawnList.shift();
-        this.spawn(s.type, s.gate);
+        if (s.type === 'lurk') this.startLurk(s.gate);
+        else this.spawn(s.type, s.gate);
       }
+      this.updateLurks(dt);
       if (this.holes) {
         for (const h of this.holes) h.t -= dt;
         this.holes = this.holes.filter(h => h.t > 0 && h.left > 0);
@@ -742,7 +782,7 @@
       this.updateTowers(dt);
       this.updateShots(dt);
       if (this.lives <= 0) { this.lives = 0; this.phase = 'over'; return; }
-      if (!this.spawnList.length && !this.enemies.length) this.endWave();
+      if (!this.spawnList.length && !this.enemies.length && !this.lurks.length) this.endWave();
     }
     endWave() {
       const w = this.wave;
@@ -760,28 +800,141 @@
     }
     enterEndless() { this.phase = 'build'; this.endlessAck = true; this.rollAdvOffer(); this.phase = 'pick'; }
 
+    /* ── 潛伏者：先在隨機格子倒數，數完才現身 ── */
+    lurkCells() {
+      const out = [];
+      for (let k = 0; k < this.terr.length; k++) {
+        const c = this.terr[k];
+        if ((c !== '.' && c !== 'x') || this.plat[k] || this.open[k] >= INF) continue;
+        const [x, y] = this.xy(k);
+        if (this.exits.some(o => { const [ex, ey] = this.xy(o); return Math.hypot(ex - x, ey - y) <= LURK.away; })) continue;
+        if (this.lurks.some(l => l.k === k)) continue;
+        out.push(k);
+      }
+      return out;
+    }
+    startLurk(gate) {
+      /* 沒有合適的格子時（例如地圖太小），改從入口倒數後出現 */
+      const cells = this.lurkCells();
+      this.lurks.push({ k: cells.length ? pick(Math.random, cells) : gate, t: LURK.wait });
+    }
+    updateLurks(dt) {
+      for (let i = this.lurks.length - 1; i >= 0; i--) {
+        const l = this.lurks[i];
+        l.t -= dt;
+        if (l.t > 0) continue;
+        this.lurks.splice(i, 1);
+        const e = this.spawn('lurk', l.k);
+        this.fx.push({ kind: 'pop', x: e.x, y: e.y, t: 0, life: 0.5 });
+      }
+    }
+
+    /* ── 首領能力 ── */
+    /* 回傳 true 代表正在準備施放，這段時間停在原地 */
+    bossSkill(e, dt) {
+      const S = SKILL[e.type];
+      if (!S) return false;
+      if (e.castT > 0) {
+        e.castT -= dt;
+        if (e.castT > 0) return true;
+        this.castSkill(e, S);
+        return false;
+      }
+      if (e.type === 'dragon') {
+        if (e.dashT > 0) e.dashT -= dt;
+        const lost = e.hp / e.max <= 1 / 3 ? 2 : e.hp / e.max <= 2 / 3 ? 1 : 0;
+        if (lost > (e.dashes || 0)) {
+          e.dashes = lost; e.dashT = S.dash;
+          this.marks.push({ kind: 'float', text: '衝刺', x: e.x, y: e.y - 0.8, t: 0, life: 1.2, color: COL.violet });
+        }
+      }
+      e.abT -= dt;
+      if (e.abT > 0) return false;
+      e.abT = S.every;
+      /* 準備開始時就決定強化與否，畫面上的預告範圍和實際範圍才會一致 */
+      e.rage = e.hp / e.max < 0.5;
+      if (S.cast) { e.castT = e.castMax = S.cast; return true; }
+      this.castSkill(e, S);
+      return false;
+    }
+    castSkill(e, S) {
+      const rage = e.rage;
+      const say = (text, color) => this.marks.push({ kind: 'float', text: text, x: e.x, y: e.y - 0.8, t: 0, life: 1.5, color: color });
+      if (e.type === 'queen') {
+        const have = this.enemies.filter(o => o.type === 'larva').length;
+        const n = Math.min(rage ? S.rageEggs : S.eggs, S.cap - have);
+        const k = this.idx(Math.floor(e.x), Math.floor(e.y));
+        for (let i = 0; i < n; i++) {
+          const a = i / n * Math.PI * 2;
+          this.spawn('larva', k, { x: e.x + Math.cos(a) * 0.25, y: e.y + Math.sin(a) * 0.25 });
+        }
+        if (n > 0) say('產下 ' + n + ' 隻幼蟲', COL.pink);
+      } else if (e.type === 'golem') {
+        const rad = rage ? S.rageRadius : S.radius;
+        let n = 0;
+        for (const t of this.towers) {
+          const [tx, ty] = this.towerXY(t);
+          if (Math.hypot(tx - e.x, ty - e.y) > rad) continue;
+          t.stun = Math.max(t.stun || 0, S.stun); n++;
+        }
+        this.fx.push({ kind: 'quake', x: e.x, y: e.y, r: rad, t: 0, life: 0.5 });
+        say(n ? '震波癱瘓 ' + n + ' 座砲塔' : '震波落空', COL.yellow);
+      } else if (e.type === 'warden') {
+        e.sh = e.shMax = S.self; e.shT = S.last;
+        for (const o of this.enemies) {
+          if (o === e || o.under > 0 || isBoss(o.type) || Math.hypot(o.x - e.x, o.y - e.y) > S.radius) continue;
+          if (o.sh < S.ally) { o.sh = S.ally; o.shT = S.last; }
+        }
+        this.fx.push({ kind: 'shield', x: e.x, y: e.y, r: S.radius, t: 0, life: 0.5 });
+        say('展開晶盾', COL.key);
+      } else if (e.type === 'dragon') {
+        const k = this.landingNear(e);
+        if (k < 0) return;
+        const [x, y] = this.xy(k);
+        for (let i = 0; i < S.drop; i++) this.spawn('inf', k, { x: x + 0.35 + i * 0.3 });
+        this.fx.push({ kind: 'pop', x: x + 0.5, y: y + 0.5, t: 0, life: 0.5 });
+        say('空投步兵', COL.violet);
+      }
+    }
+    /* 飛龍附近三格內，最近一格走得到出口的空地；沒有就不空投 */
+    landingNear(e) {
+      const cx = Math.floor(e.x), cy = Math.floor(e.y);
+      let best = -1, bd = INF;
+      for (let y = cy - 3; y <= cy + 3; y++) for (let x = cx - 3; x <= cx + 3; x++) {
+        if (!this.inb(x, y)) continue;
+        const k = this.idx(x, y), d = Math.hypot(x + 0.5 - e.x, y + 0.5 - e.y);
+        if (d < bd && this.passable(k) && this.terr[k] !== 'E' && this.open[k] < INF) { bd = d; best = k; }
+      }
+      return best;
+    }
+
     /* ── 敵人 ── */
     updateEnemies(dt) {
-      for (const e of this.enemies) { e.slowAura = 0; e.curse = 0; }
+      for (const e of this.enemies) { e.slowAura = 0; e.curse = 0; e.haste = 0; }
+      for (const d of this.enemies) {
+        if (d.type !== 'drum' || d.under > 0 || d.freeze > 0) continue;
+        for (const e of this.enemies) if (e !== d && !isBoss(e.type) && Math.hypot(e.x - d.x, e.y - d.y) <= DRUM.radius) e.haste = DRUM.haste;
+      }
       for (const t of this.towers) {
-        if (t.type !== 'frost' && t.type !== 'curse') continue;
+        if ((t.type !== 'frost' && t.type !== 'curse') || t.stun > 0) continue;
         const st = this.stats(t), [tx, ty] = this.towerXY(t);
         for (const e of this.enemies) {
           if (e.air || e.under) continue;
           if (Math.hypot(e.x - tx, e.y - ty) > st.range) continue;
           if (t.type === 'frost') e.slowAura = Math.max(e.slowAura, st.slow);
-          else if (e.type === 'breaker' || e.type === 'boss') e.curse = Math.max(e.curse, st.curse);
+          else if (hitsWall(e.type)) e.curse = Math.max(e.curse, st.curse);
         }
       }
       for (let i = this.enemies.length - 1; i >= 0; i--) {
         const e = this.enemies[i];
         if (e.flash > 0) e.flash -= dt;
+        if (e.sh > 0) { e.shT -= dt; if (e.shT <= 0) e.sh = 0; }
         if (e.freeze > 0) { e.freeze -= dt; if (e.freeze <= 0) e.immune = 3; continue; }
         if (e.immune > 0) e.immune -= dt;
         if (e.slowT > 0) e.slowT -= dt;
         if (e.type === 'heal') this.healAround(e, dt);
         const slow = Math.max(e.slowAura || 0, e.slowT > 0 ? e.slow : 0);
-        let spd = e.spd * (1 - slow);
+        let spd = e.spd * (1 - slow) * (1 + e.haste);
         if (e.under > 0) {
           e.under -= dt;
           if (e.under <= 0) {
@@ -796,6 +949,8 @@
           if (e.digT <= 0) this.openHole(e);
           continue;
         }
+        if (isBoss(e.type) && this.bossSkill(e, dt)) continue;
+        if (e.dashT > 0) spd *= SKILL.dragon.dashMul;
         if (e.air) {
           let best = null, bd = INF;
           for (const x of this.exits) { const [ex, ey] = this.xy(x); const d = Math.hypot(ex + 0.5 - e.x, ey + 0.5 - e.y); if (d < bd) { bd = d; best = [ex + 0.5, ey + 0.5]; } }
@@ -806,7 +961,7 @@
         }
         const ck = this.idx(clamp(Math.floor(e.x), 0, this.w - 1), clamp(Math.floor(e.y), 0, this.h - 1));
         if (this.terr[ck] === 'E') { this.leak(e, i); continue; }
-        if (this.holes && this.holes.length && e.type !== 'boss' && e.type !== 'breaker') {
+        if (this.holes && this.holes.length && !isBoss(e.type) && e.type !== 'breaker') {
           const h = this.holes.find(o => o.left > 0 && Math.hypot(o.x - e.x, o.y - e.y) < 0.4);
           if (h) {
             h.left--;
@@ -820,7 +975,7 @@
           if (e.tk < 0) continue;
         }
         if (this.plat[e.tk]) {
-          if (e.type === 'breaker' || e.type === 'boss') {
+          if (hitsWall(e.type)) {
             const p = this.plat[e.tk];
             const dps = e.wallDps * this.mod.wallDps * (1 - (e.curse || 0));
             p.hp -= dps * dt;
@@ -849,7 +1004,7 @@
     }
     healAround(h, dt) {
       for (const e of this.enemies) {
-        if (e === h || e.under || e.type === 'boss' || e.hp >= e.max) continue;
+        if (e === h || e.under || isBoss(e.type) || e.hp >= e.max) continue;
         if (Math.hypot(e.x - h.x, e.y - h.y) <= 2.5) e.hp = Math.min(e.max, e.hp + 15 * dt);
       }
       h.healFx = (h.healFx || 0) + dt;
@@ -894,19 +1049,25 @@
     }
     leak(e, i) {
       this.enemies.splice(i, 1);
-      const loss = e.type === 'boss' ? Math.ceil(this.maxLives / 2) : ENEMIES[e.type].lives;
+      const loss = isBoss(e.type) ? Math.ceil(this.maxLives / 2) : ENEMIES[e.type].lives;
       this.lives -= loss;
       this.marks.push({ kind: 'banner', text: ENEMIES[e.type].name + '突破防線，生命 -' + loss, t: 0, life: 1.6, color: COL.red });
     }
     hit(e, dmg, st) {
       if (!e || e.under || e.dead) return;
+      /* 護盾只算命中次數，不看傷害高低 */
+      if (e.sh > 0) {
+        e.sh--;
+        if (e.sh <= 0) this.fx.push({ kind: 'pop', x: e.x, y: e.y, t: 0, life: 0.3 });
+        return;
+      }
       let d = dmg;
-      if (st && st.slayer && (e.type === 'breaker' || e.type === 'boss')) d *= 1 + st.slayer;
+      if (st && st.slayer && (e.type === 'breaker' || isBoss(e.type))) d *= 1 + st.slayer;
       const armor = Math.max(0, e.armor - (st ? st.pierce : 0));
       d = Math.max(d * 0.15, d - armor);
       e.hp -= d;
       e.flash = 0.06;
-      if (st && st.chill && e.type !== 'boss') { e.slow = Math.max(e.slowT > 0 ? e.slow : 0, st.chill); e.slowT = 1; }
+      if (st && st.chill && !isBoss(e.type)) { e.slow = Math.max(e.slowT > 0 ? e.slow : 0, st.chill); e.slowT = 1; }
       if (e.hp <= 0) this.kill(e);
     }
     kill(e) {
@@ -936,7 +1097,7 @@
         }
         this.marks.push({ kind: 'float', text: '掉寶：' + got.map(p => RARITY[p.r] + PARTS[p.kind].name).join('、'), x: e.x, y: e.y - 0.6, t: 0, life: 2.5, color: COL.yellow });
       }
-      if (e.type === 'boss') this.marks.push({ kind: 'banner', text: '擊倒鑽地巨獸！', t: 0, life: 2.5, color: COL.green });
+      if (isBoss(e.type)) this.marks.push({ kind: 'banner', text: '擊倒' + ENEMIES[e.type].name + '！', t: 0, life: 2.5, color: COL.green });
     }
 
     /* ── 砲塔運作 ── */
@@ -959,6 +1120,7 @@
     }
     updateTowers(dt) {
       for (const t of this.towers) {
+        if (t.stun > 0) { t.stun -= dt; continue; }
         if (t.type === 'support' || t.type === 'curse') continue;
         const T = TOWERS[t.type], st = this.stats(t);
         t.cd -= dt;
@@ -970,7 +1132,7 @@
               const [tx, ty] = this.towerXY(t);
               this.fx.push({ kind: 'frost', x: tx, y: ty, r: st.range, t: 0, life: 0.5 });
               for (const e of this.targets(t, st, false)) {
-                if (e.type === 'boss' || e.type === 'breaker' || e.immune > 0 || e.freeze > 0) continue;
+                if (isBoss(e.type) || e.type === 'breaker' || e.immune > 0 || e.freeze > 0) continue;
                 e.freeze = 1.6;
               }
             }
@@ -1319,6 +1481,7 @@ block-td input[type=file]{display:none}
       <label class="bt-field"><span>起始金幣</span><select data-set="gold">${sel([200, 300, 500, 800], v => v + ' 金')}</select></label>
       <label class="bt-field"><span>每波送平台</span><select data-set="free">${sel([2, 3, 5], v => v + ' 塊')}</select></label>
       <label class="bt-field"><span>掘洞浮動</span><select data-set="dig"><option value="s">小</option><option value="m">中</option><option value="l">大</option></select></label>
+      <label class="bt-field"><span>第六波首領</span><select data-set="boss"><option value="auto">依種子決定</option>${sel(BOSS_TYPES, v => ENEMIES[v].name)}</select></label>
     </div>
     <div class="bt-card bt-edit-only">
       <h5>檢查結果</h5>
@@ -1385,9 +1548,10 @@ block-td input[type=file]{display:none}
     setField(f, v) {
       const L = this.lv;
       if (f === 'name') { L.name = v.trim() || '未命名地圖'; this.renderList(); }
-      else if (f === 'seed') { const n = parseInt(v, 10); if (n >= 0) L.seed = n % 1000000; }
+      else if (f === 'seed') { const n = parseInt(v, 10); if (n >= 0) L.seed = n % 1000000; this.renderWaves(); this.check(); }
       else if (f === 'lives' || f === 'gold' || f === 'free') L[f] = +v;
       else if (f === 'dig') L.dig = v;
+      else if (f === 'boss') { L.boss = v; this.renderWaves(); this.check(); }
       else if (f === 'size') {
         const [w, h] = v.split('x').map(Number);
         const rows = [];
@@ -1405,6 +1569,7 @@ block-td input[type=file]{display:none}
       sh.querySelector('[data-set="gold"]').value = String(L.gold);
       sh.querySelector('[data-set="free"]').value = String(L.free);
       sh.querySelector('[data-set="dig"]').value = L.dig;
+      sh.querySelector('[data-set="boss"]').value = L.boss;
       const sz = sh.querySelector('[data-set="size"]'), key = L.w + 'x' + L.h;
       if (![].some.call(sz.options, o => o.value === key)) { const o = document.createElement('option'); o.value = key; o.textContent = L.w + ' × ' + L.h; sz.appendChild(o); }
       sz.value = key;
@@ -1438,11 +1603,11 @@ block-td input[type=file]{display:none}
       wv.forEach((g, i) => {
         const gateOpts = [-1].concat(Array.from({ length: Math.max(1, gates) }, (_, k) => k));
         html += '<div class="bt-grp" data-g="' + i + '">' +
-          '<select data-f="type">' + o(WAVE_TYPES, g.type, v => ENEMIES[v].name) + '</select>' +
+          '<select data-f="type"><optgroup label="一般敵人">' + o(WAVE_TYPES, g.type, v => ENEMIES[v].name) + '</optgroup><optgroup label="首領">' + o(BOSS_TYPES, g.type, v => ENEMIES[v].name) + '</optgroup></select>' +
           '<select data-f="n">' + o(OPT.n.indexOf(g.n) >= 0 ? OPT.n : OPT.n.concat([g.n]), g.n, v => v + ' 隻') + '</select>' +
           '<select data-f="gap">' + o(OPT.gap.indexOf(g.gap) >= 0 ? OPT.gap : OPT.gap.concat([g.gap]), g.gap, v => '每 ' + v + ' 秒') + '</select>' +
           '<select data-f="at">' + o(OPT.at.indexOf(g.at) >= 0 ? OPT.at : OPT.at.concat([g.at]), g.at, v => '第 ' + v + ' 秒') + '</select>' +
-          '<select data-f="gate">' + o(gateOpts, g.gate, v => v < 0 ? '輪流' : '入口 ' + (v + 1)) + '</select>' +
+          (g.type === 'lurk' ? '<select disabled><option>隨機格子</option></select>' : '<select data-f="gate">' + o(gateOpts, g.gate, v => v < 0 ? '輪流' : '入口 ' + (v + 1)) + '</select>') +
           '<button class="bt-btn bt-xs bt-warn" data-del="' + i + '">刪除這組</button></div>';
       });
       this.grpsEl.innerHTML = html;
@@ -1451,11 +1616,12 @@ block-td input[type=file]{display:none}
         row.querySelectorAll('select').forEach(s => s.addEventListener('change', () => {
           const f = s.getAttribute('data-f');
           wv[i][f] = f === 'type' ? s.value : +s.value;
+          if (f === 'type') { if (isBoss(s.value)) wv[i].n = 1; this.renderWaves(); }
           this.save();
         }));
       });
       this.grpsEl.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { wv.splice(+b.getAttribute('data-del'), 1); this.renderWaves(); this.save(); }));
-      this.w6El.innerHTML = this.waveTab === 5 ? '這一波會出現超級頭目<b>鑽地巨獸</b>，上面設定的是陪它一起來的敵人。' : '每一波結束都會進入建造階段。堵死迷宮時，開波會額外派出破牆者。';
+      this.w6El.innerHTML = this.waveTab === 5 ? '這一波會出現首領<b>' + ENEMIES[new TD(L).bossFor(6)].name + '</b>（在地圖設定更換），上面設定的是陪它一起來的敵人。' : '每一波結束都會進入建造階段。堵死迷宮時，開波會額外派出破牆者。';
     }
     check() {
       const L = this.lv;
@@ -1472,7 +1638,7 @@ block-td input[type=file]{display:none}
         out.push(['o', '可建造的格子 ' + build + ' 格。']);
       }
       const total = L.waves.reduce((s, w) => s + w.reduce((a, gg) => a + gg.n, 0), 0);
-      out.push(['o', '六波共 ' + total + ' 隻敵人，第六波加上鑽地巨獸。']);
+      out.push(['o', '六波共 ' + total + ' 隻敵人，第六波加上首領' + ENEMIES[g.bossFor(6)].name + '。']);
       this.canPlay = !!(g.gates.length && g.exits.length && !g.gates.some(k => g.open[k] >= INF));
       this.checksEl.innerHTML = out.map(o => '<li class="bt-' + o[0] + '">' + o[1] + '</li>').join('');
       const pb = this.shell.querySelector('[data-act="play"]');
@@ -1553,7 +1719,7 @@ block-td input[type=file]{display:none}
       }
     }
     disarm() { this.delArm = false; const b = this.shell && this.shell.querySelector('[data-act="delLv"]'); if (b) b.textContent = '刪除'; }
-    pack(l) { return { name: l.name, seed: l.seed, w: l.w, h: l.h, rows: l.rows.slice(), lives: l.lives, gold: l.gold, free: l.free, dig: l.dig, waves: l.waves.map(w => w.map(g => Object.assign({}, g))) }; }
+    pack(l) { return { name: l.name, seed: l.seed, w: l.w, h: l.h, rows: l.rows.slice(), lives: l.lives, gold: l.gold, free: l.free, dig: l.dig, boss: l.boss, waves: l.waves.map(w => w.map(g => Object.assign({}, g))) }; }
     importFile() {
       const f = this.fileEl.files && this.fileEl.files[0];
       if (!f) return;
@@ -1744,6 +1910,7 @@ block-td input[type=file]{display:none}
             if (t.type === 'support') line.push('傷害 +' + Math.round(T.buffDmg[t.lv - 1] * 100) + '%，射速 +' + Math.round(T.buffRate[t.lv - 1] * 100) + '%');
             line.push('範圍 ' + st.range.toFixed(1) + ' 格');
             html += '<p>' + line.join('，') + '</p>';
+            if (t.stun > 0) html += '<p style="color:' + COL.yellow + '">被震波癱瘓，暫時停擺</p>';
             if (t.bless) html += '<p style="color:' + (t.bless === 'lv' ? COL.yellow : COL.key) + '">祝福平台：' + (t.bless === 'lv' ? '蓋好時直接升了一級' : '範圍永久加一格') + '</p>';
             const uc = Math.round(upCost(t.type, t.lv) * g.mod.towerCost);
             html += '<div class="bt-row">' + (t.lv < 3 ? '<button class="bt-btn bt-xs" data-i="up"' + (g.gold < uc ? ' disabled' : '') + '>升到 ' + (t.lv + 1) + ' 級（' + uc + ' 金）</button>' : '<span class="bt-note" style="margin:0">已滿級</span>') +
@@ -1775,7 +1942,7 @@ block-td input[type=file]{display:none}
     }
     renderStatus() {
       const g = this.game;
-      const remain = g.phase === 'wave' ? g.enemies.length + g.spawnList.length : 0;
+      const remain = g.phase === 'wave' ? g.enemies.length + g.spawnList.length + g.lurks.length : 0;
       const wtxt = g.wave === 0 ? '尚未開始' : g.wave <= 6 ? '第 ' + g.wave + ' / 6 波' : '無盡模式第 ' + g.wave + ' 波';
       const html = '<span>生命<b>' + g.lives + ' / ' + g.maxLives + '</b><span class="bt-life"><i style="width:' + Math.max(0, g.lives / g.maxLives * 100) + '%;background:' + (g.lives / g.maxLives > 0.5 ? COL.green : g.lives / g.maxLives > 0.25 ? COL.yellow : COL.red) + '"></i></span></span>' +
         '<span>金幣<b>' + g.gold + '</b></span><span>波次<b>' + wtxt + '</b></span>' +
@@ -1822,7 +1989,7 @@ block-td input[type=file]{display:none}
         uivShow(o);
       } else if (g.phase === 'endless?') {
         o.className = 'bt-over bt-good';
-        o.innerHTML = '<h3>挺過鑽地巨獸！</h3><p>六波全部守住，剩餘生命 ' + g.lives + ' / ' + g.maxLives + '，擊殺 ' + g.kills + '。</p><p>要以現在的地圖和資源進入無盡模式嗎？無盡模式每三波可以再選一張全局優勢，每六波鑽地巨獸會再出現一次。</p><div class="bt-row" style="justify-content:center"><button class="bt-btn bt-go" data-end="go">進入無盡模式</button><button class="bt-btn" data-end="stop">回編輯器</button></div>';
+        o.innerHTML = '<h3>挺過' + ENEMIES[g.lastBoss || 'boss'].name + '！</h3><p>六波全部守住，剩餘生命 ' + g.lives + ' / ' + g.maxLives + '，擊殺 ' + g.kills + '。</p><p>要以現在的地圖和資源進入無盡模式嗎？無盡模式每三波可以再選一張全局優勢，每六波會有一隻首領，五種輪流出場。</p><div class="bt-row" style="justify-content:center"><button class="bt-btn bt-go" data-end="go">進入無盡模式</button><button class="bt-btn" data-end="stop">回編輯器</button></div>';
         o.querySelector('[data-end="go"]').addEventListener('click', () => { g.enterEndless(); this.refreshPlay(); });
         o.querySelector('[data-end="stop"]').addEventListener('click', () => this.stopPlay());
         uivShow(o);
@@ -2011,6 +2178,18 @@ block-td input[type=file]{display:none}
       for (const tw of g.towers) this.drawTower(ctx, tw, cx(tw.k), cy(tw.k), cs, t);
       /* 特效：底層 */
       for (const f of g.fx) if (f.kind === 'hole' || f.kind === 'exit' || f.kind === 'frost') this.drawFx(ctx, f, cs, t);
+      /* 潛伏者倒數 */
+      for (const l of g.lurks) {
+        const x = cx(l.k), y = cy(l.k), n = Math.max(1, Math.ceil(l.t));
+        ctx.fillStyle = COL.bg; ctx.beginPath(); ctx.arc(x, y, cs * 0.45, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = COL.alt; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, cs * 0.45, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = COL.quiet; ctx.beginPath(); ctx.arc(x, y, cs * 0.45, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, l.t / LURK.wait)); ctx.stroke();
+        ctx.fillStyle = COL.vanilla; ctx.font = FONT(Math.max(12, Math.round(cs * 0.55)));
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(n), x, y + 1);
+        ctx.fillStyle = COL.quiet; ctx.font = FONT(11);
+        ctx.fillText('潛伏者', x, y - cs * 0.75);
+      }
       /* 敵人 */
       for (const e of g.enemies) if (!e.air) this.drawEnemy(ctx, e, cs, t);
       for (const e of g.enemies) if (e.air) this.drawEnemy(ctx, e, cs, t);
@@ -2074,6 +2253,11 @@ block-td input[type=file]{display:none}
       ctx.fillStyle = T.color;
       for (let i = 0; i < tw.lv; i++) ctx.fillRect(x - cs * 0.3 + i * cs * 0.22, y + cs * 0.32, cs * 0.15, cs * 0.1);
       if (tw.bless) { ctx.fillStyle = tw.bless === 'lv' ? COL.yellow : COL.key; ctx.beginPath(); ctx.arc(x - cs * 0.36, y - cs * 0.36, Math.max(2, cs * 0.08), 0, Math.PI * 2); ctx.fill(); }
+      if (tw.stun > 0) {
+        ctx.strokeStyle = COL.yellow; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(x, y, r * 1.1, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - r * 0.75, y - r * 0.75); ctx.lineTo(x + r * 0.75, y + r * 0.75); ctx.stroke();
+      }
       const filled = tw.slots.filter(Boolean);
       filled.forEach((s, i) => { ctx.fillStyle = RARITY_COL[s.r]; ctx.fillRect(x + cs * 0.3, y - cs * 0.42 + i * cs * 0.16, cs * 0.12, cs * 0.12); });
     }
@@ -2090,10 +2274,39 @@ block-td input[type=file]{display:none}
         case 'swarm': ctx.moveTo(x, y - r); ctx.lineTo(x + r, y + r * 0.8); ctx.lineTo(x - r, y + r * 0.8); ctx.closePath(); break;
         case 'ship': ctx.ellipse(x, y, r * 1.3, r * 0.8, 0, 0, Math.PI * 2); break;
         case 'breaker': case 'boss': for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8; if (i) ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); else ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); break;
+        case 'lurk': ctx.moveTo(x, y - r * 1.1); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r * 1.1); ctx.lineTo(x - r, y); ctx.closePath(); break;
+        case 'queen': for (let i = 0; i <= 60; i++) { const a = i / 60 * Math.PI * 2, q = r * (0.88 + 0.16 * Math.cos(a * 6 + t * 2)); if (i) ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); else ctx.moveTo(x + q, y); } ctx.closePath(); break;
+        case 'golem': ctx.moveTo(x - r * 0.6, y - r); ctx.lineTo(x + r * 0.6, y - r); ctx.lineTo(x + r, y - r * 0.2); ctx.lineTo(x + r * 0.8, y + r); ctx.lineTo(x - r * 0.8, y + r); ctx.lineTo(x - r, y - r * 0.2); ctx.closePath(); break;
+        case 'warden': for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; if (i) ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); else ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); break;
+        case 'dragon': { const f = Math.sin(t * 6) * r * 0.25; ctx.moveTo(x, y - r * 0.6); ctx.lineTo(x + r * 1.6, y - r * 0.7 + f); ctx.lineTo(x + r * 0.9, y + r * 0.35); ctx.lineTo(x + r * 0.3, y + r * 0.25); ctx.lineTo(x, y + r); ctx.lineTo(x - r * 0.3, y + r * 0.25); ctx.lineTo(x - r * 0.9, y + r * 0.35); ctx.lineTo(x - r * 1.6, y - r * 0.7 + f); ctx.closePath(); break; }
         default: ctx.arc(x, y, r, 0, Math.PI * 2);
       }
       ctx.fill(); ctx.stroke();
       ctx.fillStyle = COL.bg;
+      if (e.type === 'lurk' || e.type === 'dragon') { const ey = e.type === 'lurk' ? 0 : -r * 0.15; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(x + s * r * 0.3, y + ey, r * 0.15, 0, Math.PI * 2); ctx.fill(); } }
+      if (e.type === 'guard') { ctx.beginPath(); ctx.moveTo(x - r * 0.5, y - r * 0.5); ctx.lineTo(x + r * 0.5, y - r * 0.5); ctx.lineTo(x + r * 0.5, y + r * 0.1); ctx.lineTo(x, y + r * 0.65); ctx.lineTo(x - r * 0.5, y + r * 0.1); ctx.closePath(); ctx.fill(); }
+      if (e.type === 'drum') {
+        ctx.fillRect(x - r * 0.55, y - r * 0.35, r * 1.1, r * 0.2); ctx.fillRect(x - r * 0.55, y + r * 0.15, r * 1.1, r * 0.2);
+        ctx.strokeStyle = COL.playful; ctx.lineWidth = 1; ctx.setLineDash([3, 6]); ctx.beginPath(); ctx.arc(x, y, DRUM.radius * cs, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      }
+      if (e.type === 'queen') for (let i = 0; i < 3; i++) { const a = t + i * Math.PI * 2 / 3; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 0.35, y + Math.sin(a) * r * 0.35, r * 0.18, 0, Math.PI * 2); ctx.fill(); }
+      if (e.type === 'golem') { ctx.beginPath(); ctx.moveTo(x + r * 0.15, y - r * 0.7); ctx.lineTo(x - r * 0.35, y + r * 0.1); ctx.lineTo(x, y + r * 0.1); ctx.lineTo(x - r * 0.15, y + r * 0.75); ctx.lineTo(x + r * 0.4, y - r * 0.1); ctx.lineTo(x + r * 0.05, y - r * 0.1); ctx.closePath(); ctx.fill(); }
+      if (e.type === 'warden') { ctx.beginPath(); ctx.moveTo(x, y - r * 0.55); ctx.lineTo(x + r * 0.38, y); ctx.lineTo(x, y + r * 0.55); ctx.lineTo(x - r * 0.38, y); ctx.closePath(); ctx.fill(); }
+      if (e.sh > 0) {
+        /* 護盾圈：缺口越大，剩下的次數越少 */
+        const full = e.type === 'guard' ? GUARD_HITS : e.type === 'warden' ? SKILL.warden.self : SKILL.warden.ally;
+        ctx.strokeStyle = COL.key; ctx.lineWidth = isBoss(e.type) ? 5 : 3;
+        ctx.beginPath(); ctx.arc(x, y, r + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, e.sh / full)); ctx.stroke();
+      }
+      if (e.castT > 0) {
+        const S = SKILL[e.type], done = 1 - e.castT / e.castMax;
+        ctx.strokeStyle = COL.energetic; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(x, y, r + 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * done); ctx.stroke();
+        if (S.radius) {
+          ctx.strokeStyle = D.color; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+          ctx.beginPath(); ctx.arc(x, y, (S.rageRadius && e.rage ? S.rageRadius : S.radius) * cs, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        }
+      }
       if (e.type === 'heal') { ctx.fillRect(x - r * 0.15, y - r * 0.55, r * 0.3, r * 1.1); ctx.fillRect(x - r * 0.55, y - r * 0.15, r * 1.1, r * 0.3); }
       if (e.type === 'dig') { ctx.beginPath(); ctx.moveTo(x - r * 0.5, y - r * 0.3); ctx.lineTo(x + r * 0.5, y); ctx.lineTo(x - r * 0.5, y + r * 0.3); ctx.closePath(); ctx.fill(); }
       if (e.type === 'breaker' || e.type === 'boss') { ctx.fillRect(x - r * 0.45, y - r * 0.12, r * 0.9, r * 0.24); ctx.fillRect(x - r * 0.12, y - r * 0.45, r * 0.24, r * 0.9); }
@@ -2106,7 +2319,7 @@ block-td input[type=file]{display:none}
       if (e.hp < e.max) {
         const bw = Math.max(cs * 0.7, r * 2.2);
         ctx.fillStyle = COL.bg; ctx.fillRect(x - bw / 2, y - r - 8, bw, 5);
-        ctx.fillStyle = e.type === 'boss' || e.type === 'breaker' ? COL.urgent : COL.green;
+        ctx.fillStyle = isBoss(e.type) || e.type === 'breaker' ? COL.urgent : COL.green;
         ctx.fillRect(x - bw / 2, y - r - 8, bw * Math.max(0, e.hp / e.max), 5);
       }
       void t;
@@ -2126,6 +2339,7 @@ block-td input[type=file]{display:none}
           break;
         }
         case 'frost': ctx.strokeStyle = COL.blue; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, f.r * cs * k, 0, Math.PI * 2); ctx.stroke(); break;
+        case 'quake': case 'shield': ctx.strokeStyle = f.kind === 'quake' ? COL.yellow : COL.key; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, y, f.r * cs * k, 0, Math.PI * 2); ctx.stroke(); break;
         case 'hole': ctx.strokeStyle = COL.salmon; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.lineDashOffset = t * 30; ctx.beginPath(); ctx.arc(x, y, cs * (f.big ? 0.7 : 0.45), 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0; break;
         case 'exit': {
           const big = f.big ? 1.5 : 1;

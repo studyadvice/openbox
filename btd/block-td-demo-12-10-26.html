@@ -38,7 +38,49 @@
 <body>
 <div class="page">
   <h1>&lt;block-td&gt; 方塊塔防</h1>
-  <p class="lead-text">用俄羅斯方塊形狀的平台排迷宮，把砲塔蓋在平台上，擋住六波敵人與最後的鑽地巨獸。迷宮可以故意完全堵死，換來會掉零件的破牆者，這是整個遊戲的核心賭局。撐過六波後，帶著當時的地圖和資源進入無盡模式。</p>
+  <p class="lead-text">用俄羅斯方塊形狀的平台排迷宮，把砲塔蓋在平台上，擋住六波敵人與最後的首領。迷宮可以故意完全堵死，換來會掉零件的破牆者，這是整個遊戲的核心賭局。撐過六波後，帶著當時的地圖和資源進入無盡模式。</p>
+
+  <h2>更新：四種首領與三種小兵</h2>
+  <p class="lead-text">第六波的首領從一種增加到五種。預設依亂數種子決定，也可以在「地圖設定」的「第六波首領」指定。無盡模式每六波來一隻，五種輪流出場。首領也能直接排進任何一波。</p>
+  <h3>首領</h3>
+  <table class="attr">
+    <thead><tr><th>首領</th><th>特殊能力</th><th>血量減半後</th><th>對策</th></tr></thead>
+    <tbody>
+      <tr><td>蟲后</td><td>每 8 秒停下來產卵，生出 3 隻幼蟲。</td><td>一次生 5 隻</td><td>落雷區清幼蟲，其他砲塔專心打蟲后</td></tr>
+      <tr><td>雷霆巨像</td><td>每 10 秒蓄力放出震波，讓 3.2 格內的砲塔停擺 3 秒。蓄力時會用虛線圈出範圍。護甲是首領中最高的。</td><td>震波範圍擴大到 5 格</td><td>砲塔分散放，不要全擠在同一段路</td></tr>
+      <tr><td>晶盾守衛</td><td>每 13 秒展開晶盾，自己擋 30 次攻擊，附近的小兵各擋 5 次，最多維持 8 秒。</td><td>不變</td><td>晶盾只算命中次數，用機關槍快速磨掉</td></tr>
+      <tr><td>風暴飛龍</td><td>飛行，不理迷宮。每 6 秒在腳下空投 2 隻步兵。</td><td>血量每少三分之一就衝刺 2 秒</td><td>機關槍與落雷區；砲塔和冰霜區打不到</td></tr>
+    </tbody>
+  </table>
+  <p class="note">蟲后、雷霆巨像、晶盾守衛遇到堵死的迷宮時，和鑽地巨獸一樣會打穿平台。任何首領走到終點，都會扣掉一半的基地生命。</p>
+  <h3>小兵</h3>
+  <div class="grid3">
+    <div class="card-m"><h4 style="color:#8EA4DE">潛伏者</h4><p>不從入口進場。戰鬥中在隨機的空地倒數 3 秒，數完就現身往出口跑。出現的格子離每個出口都超過 10 格，倒數時打不到它。</p></div>
+    <div class="card-m"><h4 style="color:#4F8BFF">盾衛兵</h4><p>盾牌擋下前 8 次攻擊，不管傷害高低。機關槍很快就能打掉盾牌，砲塔的重擊反而浪費。</p></div>
+    <div class="card-m"><h4 style="color:#FFA987">戰鼓手</h4><p>讓 2.5 格內的敵人速度加快 35%，效果不疊加。虛線圈是鼓聲範圍，先打掉它最划算。</p></div>
+  </div>
+  <p class="note">已經存在瀏覽器裡的舊地圖會保留原本的波次。想讓新小兵出場，請按「依種子自動排波次」，或在波次裡自己加一組。</p>
+  <div class="cmp">
+    <div><div class="cmp-head old">修改前的地圖檔：第六波固定是鑽地巨獸</div><pre class="code">{
+  <span class="a">"name"</span>: <span class="s">"平原"</span>,
+  <span class="a">"dig"</span>: <span class="s">"m"</span>,
+  <span class="a">"waves"</span>: [
+    [{ <span class="a">"type"</span>: <span class="s">"inf"</span>, <span class="a">"n"</span>: 8, <span class="a">"gap"</span>: 1, <span class="a">"gate"</span>: -1, <span class="a">"at"</span>: 0 }]
+  ]
+}</pre></div>
+    <div><div class="cmp-head new">修改後的地圖檔：boss 指定首領，waves 可用新敵人</div><pre class="code">{
+  <span class="a">"name"</span>: <span class="s">"平原"</span>,
+  <span class="a">"dig"</span>: <span class="s">"m"</span>,
+  <span class="a">"boss"</span>: <span class="s">"queen"</span>,
+  <span class="a">"waves"</span>: [
+    [{ <span class="a">"type"</span>: <span class="s">"lurk"</span>, <span class="a">"n"</span>: 3, <span class="a">"gap"</span>: 5, <span class="a">"gate"</span>: -1, <span class="a">"at"</span>: 6 }]
+  ]
+}</pre></div>
+  </div>
+
+  <h3>試玩：第一波就遇到新首領</h3>
+  <p class="lead-text">從右側的地圖清單選一隻首領，再按「開始遊戲」。每張圖的第一波都有首領和三種新小兵，適合快速看能力，難度比一般關卡高。</p>
+  <block-td save-key="block-td-demo-boss"></block-td>
 
   <h2>更新：全局優勢「祝福平台」</h2>
   <p class="lead-text">新增一張砲塔類的全局優勢。選到之後，每塊平台都會隨機帶一個標示，三選一時就看得到，可以挑形狀、轉方向，把標示放到想要的位置。</p>
@@ -73,8 +115,8 @@
     <div class="card-m"><h4>二、建造階段</h4><p>每次從幾個方塊形狀挑一個放上地圖，可以旋轉，放下就不能拆。每波送幾塊，用完要花錢買。放下前會預覽敵人的新路線和長度。</p></div>
     <div class="card-m"><h4>三、戰鬥階段</h4><p>平台只能在波與波之間蓋；砲塔、升級、零件隨時都能操作。提早開波可以多拿金幣。</p></div>
     <div class="card-m"><h4>四、堵死的賭局</h4><p>開波時如果迷宮完全堵死，會額外派出破牆者，最多三隻，分頭找最少、最薄的牆打穿。打倒它會掉零件，越賭破牆者越強、掉寶越好。牆被打穿時，上面的砲塔和零件一起消失。</p></div>
-    <div class="card-m"><h4>五、第六波</h4><p>超級頭目鑽地巨獸登場。它會沿路線一段一段鑽地跳躍，出洞位置會提前三秒標示。走到終點會扣掉一半的基地生命。</p></div>
-    <div class="card-m"><h4>六、無盡模式</h4><p>撐過六波後可以繼續。敵人越來越強，每三波再選一張全局優勢，每六波鑽地巨獸再來一次。</p></div>
+    <div class="card-m"><h4>五、第六波</h4><p>首領登場，五種各有不同能力。例如鑽地巨獸會沿路線一段一段鑽地跳躍，出洞位置提前三秒標示。首領走到終點會扣掉一半的基地生命。</p></div>
+    <div class="card-m"><h4>六、無盡模式</h4><p>撐過六波後可以繼續。敵人越來越強，每三波再選一張全局優勢，每六波來一隻首領，五種輪流出場。</p></div>
   </div>
 
   <h2>砲塔</h2>
@@ -101,9 +143,13 @@
       <tr><td>分裂者</td><td>死掉時分裂成三隻小的。</td><td>落雷區</td></tr>
       <tr><td>治療兵</td><td>幫附近的敵人回血。</td><td>優先集火，可裝「獵醫」零件</td></tr>
       <tr><td>掘洞者</td><td>走到全程大約三分之一時挖洞兩秒，之後最先走到洞口的三隻敵人會一起鑽進去，沿路線往前跳至少八格出洞。</td><td>在它挖好前打掉，或在出洞處埋伏</td></tr>
+      <tr><td>盾衛兵</td><td>盾牌擋下前 8 次攻擊，不管傷害高低。</td><td>機關槍</td></tr>
+      <tr><td>戰鼓手</td><td>讓附近的敵人加速 35%。</td><td>優先集火</td></tr>
+      <tr><td>潛伏者</td><td>在離出口超過 10 格的隨機空地倒數 3 秒後現身。</td><td>砲塔不要只守入口，中段與出口也要有火力</td></tr>
       <tr><td>蜂群</td><td>飛行，不理迷宮，直線飛向出口。</td><td>機關槍、落雷區</td></tr>
       <tr><td>重甲飛艇</td><td>飛行、護甲高。</td><td>落雷區</td></tr>
       <tr><td>破牆者</td><td>只在堵死時出現，會打穿平台。</td><td>砲塔、詛咒區</td></tr>
+      <tr><td>首領</td><td>鑽地巨獸、蟲后、雷霆巨像、晶盾守衛、風暴飛龍，能力見本頁最上方的說明。</td><td>依首領而定</td></tr>
     </tbody>
   </table>
 
@@ -147,6 +193,31 @@
     </tbody>
   </table>
 </div>
+<script>
+/* 「首領試玩」用的四張地圖：只在第一次打開時建立，之後保留你自己的修改 */
+(() => {
+  const key = 'block-td-demo-boss';
+  try {
+    if (localStorage.getItem(key)) return;
+    const W = 36, H = 20, blank = Array.from({ length: H }, (_, y) =>
+      (y === 10 ? 'S' : '.') + '.'.repeat(W - 5) + (y >= 8 && y <= 12 ? 'xxx' : '...') + (y === 10 ? 'E' : y >= 8 && y <= 12 ? 'x' : '.'));
+    const names = { queen: '蟲后', golem: '雷霆巨像', warden: '晶盾守衛', dragon: '風暴飛龍' };
+    const g = (type, n, gap, at) => ({ type, n, gap, gate: -1, at });
+    const levels = Object.keys(names).map((b, i) => ({
+      id: 'boss-' + b, name: '試玩：' + names[b], seed: 1210 + i, rows: blank, lives: 30, gold: 800, free: 5, dig: 'm', boss: b,
+      waves: [
+        [g('guard', 3, 1.5, 0), g('drum', 1, 1, 1), g(b, 1, 1, 3), g('lurk', 3, 5, 5)],
+        [g('inf', 8, 0.8, 0), g('guard', 3, 1.5, 3)],
+        [g('run', 8, 0.5, 0), g('lurk', 3, 3, 5)],
+        [g('heavy', 5, 1.5, 0), g('drum', 2, 3, 1)],
+        [g('swarm', 10, 0.3, 0), g('lurk', 5, 2, 3)],
+        [g('inf', 8, 0.8, 0), g('guard', 3, 1.5, 5), g('lurk', 3, 5, 8)]
+      ]
+    }));
+    localStorage.setItem(key, JSON.stringify({ levels, current: 'boss-queen' }));
+  } catch (e) { /* 瀏覽器不允許存檔時，改用內建地圖 */ }
+})();
+</script>
 <script src="block-td.js"></script>
 </body>
 </html>
