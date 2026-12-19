@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui-combo 範例</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+<style>
+  :root {
+    --bg: #0C0D0C; --alt: #2D2D2D; --shell: #C6C7BD; --vanilla: #DBEDD8; --yellow: #E3D322; --blue: #5DBAE8;
+    --gray: #86877F; --line: #3B3C3A; --key: #51DBCF; --green: #71CD76; --violet: #B484E8;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { background: var(--bg); color: var(--shell); }
+  body { font-family: "微軟正黑體", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; font-size: 1rem; margin: 0; min-width: 1280px; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 32px 38px 80px 38px; }
+  h1 { color: var(--vanilla); font-size: 2rem; font-weight: 700; margin: 0 0 8px 0; }
+  .lead-note { color: var(--gray); margin: 0 0 28px 0; line-height: 1.7; }
+  .lead-note code, .demo .desc code { color: var(--yellow); background: var(--bg); }
+  .lead-note a { color: var(--key); }
+  .demo { border: 1px solid var(--line); border-radius: 10px; padding: 22px; margin: 0 0 28px 0; background: #121312; }
+  .demo h2 { font-size: 1.35rem; color: var(--blue); margin: 0 0 6px 0; }
+  .demo .desc { font-size: 0.95rem; margin: 0 0 16px 0; line-height: 1.7; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: 22px; align-items: start; }
+  .pair-label { font-size: 0.8rem; color: var(--gray); letter-spacing: 0.05em; margin: 0 0 8px 0; }
+  pre.code { margin: 0; padding: 16px; border-radius: 8px; background: #1A1B1A; color: var(--vanilla);
+             font-size: 0.82rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; max-height: 780px; overflow: auto; }
+  pre.code code { color: var(--vanilla); background: #1A1B1A; }
+  .stage { border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+  .btns { display: flex; gap: 8px; margin: 0 0 12px 0; }
+  .btns button { background: var(--bg); border: 1px solid var(--key); color: var(--key); border-radius: 6px; padding: 5px 16px; font-size: 0.9rem; cursor: pointer; font-family: inherit; }
+  .btns button:hover { background: var(--key); color: var(--bg); }
+  .swatches { display: grid; grid-template-columns: 70px 1fr; gap: 10px 16px; align-items: center; margin: 0 0 16px 0; }
+  .swatches .set { display: flex; flex-wrap: wrap; gap: 8px; }
+  .swatches .kind { color: var(--gray); font-size: 0.9rem; }
+  .swatches button { display: flex; align-items: center; gap: 5px; background: var(--bg); border: 1px solid var(--line); color: var(--shell); border-radius: 6px; padding: 5px 12px; font-size: 0.9rem; font-family: inherit; cursor: pointer; }
+  .swatches button:hover, .swatches button.on { border-color: var(--vanilla); color: var(--vanilla); }
+  .swatches button i { width: 13px; height: 13px; border-radius: 50%; }
+  .swatches button span { margin: 0 0 0 5px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>ui-combo：分類、列表、詳細內容組合面板</h1>
+  <p class="lead-note">左側選分類，右側選項目，底部橫條顯示詳細內容。一行文字就是一個項目，用 <code>|</code> 依序分隔名稱、說明、詳細內容。「全部」分類、數量、編號與圖示底色都自動產生。每個範例的「畫面」與「程式碼」由同一段原始碼產生。完整說明見 <a href="README.md">README</a>。</p>
+
+  <section class="demo" data-demo>
+    <h2>範例 1：口說題庫，一行一題</h2>
+    <p class="desc">每一行開頭可以寫 <code>bi-</code> 圖示名稱，空一格再接項目名稱。<code>side-note</code> 是左下角的提醒文字，<code>&lt;combo-group&gt;</code> 的 <code>note</code> 接在數量後面。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-combo theme="ember" heading="IELTS Speaking" icon="bi-chat-dots-fill" badge="第 3 週"
+          side-heading="主題分類" side-note="先看題目，再用自己的話回答，每題至少說三句。">
+  <combo-group name="Part 1" icon="bi-person-fill">
+    bi-house-fill Hometown | 家鄉與居住地 | What do you like most about your hometown?
+    bi-briefcase-fill Work or study | 工作與學業 | Do you work, or are you a student?
+    bi-sunrise-fill Daily routine | 日常作息 | What do you usually do in the morning?
+    bi-cup-hot-fill Food | 飲食習慣 | Do you prefer eating at home or eating out?
+  </combo-group>
+  <combo-group name="Part 2" icon="bi-mic-fill" note="每題準備 1 分鐘">
+    bi-watch A useful object | 描述物品 | Describe an object you use every day.
+    bi-tree-fill A quiet place | 描述地點 | Describe a quiet place you like to visit.
+    bi-people-fill A helpful person | 描述人物 | Describe someone who helped you recently.
+  </combo-group>
+  <combo-group name="Part 3" icon="bi-lightbulb-fill">
+    bi-cpu-fill Technology | 科技與社會 | How has technology changed the way people work?
+    bi-building-fill City life | 城市生活 | Why do so many people move to big cities?
+  </combo-group>
+</ui-combo>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 2：15 組內建配色</h2>
+    <p class="desc">點下方按鈕切換 <code>theme</code>。標題下方的橫線從第一色轉成第二色，再隱沒成灰色細線。這個範例沒有寫任何圖示，分類圖示會顯示名稱的第一個字。</p>
+    <div class="swatches" id="swatches"></div>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-combo id="ex-theme" theme="carnival" heading="Word Families" badge="Unit 5">
+  <combo-group name="Nature">
+    sustainable | 永續的 | We need a <b>sustainable</b> way to grow food.
+    habitat | 棲息地 | The forest is a <b>habitat</b> for rare birds.
+    pollution | 汙染 | Air <b>pollution</b> is worse in winter.
+  </combo-group>
+  <combo-group name="Work">
+    colleague | 同事 | My <b>colleague</b> covered my shift.
+    deadline | 截止期限 | We met the <b>deadline</b> with a day to spare.
+  </combo-group>
+  <combo-group name="Travel">
+    itinerary | 行程 | Our <b>itinerary</b> includes two museums.
+    destination | 目的地 | The island is a popular <b>destination</b>.
+  </combo-group>
+</ui-combo>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 3：詳細內容放 HTML</h2>
+    <p class="desc">需要清單、表格、圖片或其他元件時，改用 <code>&lt;combo-item&gt;</code>，標籤之間的內容就是詳細內容。<code>badge</code> 在列表右側加上小標籤。它可以和一行一項的寫法混用。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-combo theme="berry" heading="Essay Toolkit" icon="bi-pencil-fill">
+  <combo-group name="段落結構" icon="bi-list-nested">
+    <combo-item name="Topic sentence" note="主題句" icon="bi-1-circle-fill" badge="必學">
+      <p>第一句就說出這一段的重點。</p>
+      <ul>
+        <li>One clear benefit is <c-key>lower costs</c-key>.</li>
+        <li>The main reason is <c-key>a lack of time</c-key>.</li>
+      </ul>
+    </combo-item>
+    <combo-item name="Supporting detail" note="支持細節" icon="bi-2-circle-fill">
+      <table class="table table-dark table-bordered">
+        <tr><th>作用</th><th>開頭用語</th></tr>
+        <tr><td>舉例</td><td>For example,</td></tr>
+        <tr><td>說明結果</td><td>As a result,</td></tr>
+      </table>
+    </combo-item>
+  </combo-group>
+  <combo-group name="連接詞" icon="bi-link">
+    bi-arrow-left-right However | 轉折 | The plan is cheap. <c-yellow>However</c-yellow>, it takes years.
+    bi-plus-circle-fill Moreover | 補充 | The room is quiet. <c-yellow>Moreover</c-yellow>, it has good light.
+  </combo-group>
+</ui-combo>
+    </script>
+  </section>
+
+  <section class="demo" data-demo>
+    <h2>範例 4：沒有分類，自訂顏色</h2>
+    <p class="desc">不寫 <code>&lt;combo-group&gt;</code> 時，左側欄與分類大標都不出現，只留列表。<code>colors</code> 可以寫一到三個色名或色碼。說明與詳細內容都可以省略。</p>
+    <div class="pair">
+      <div><p class="pair-label">畫面</p><div class="stage"></div></div>
+      <div><p class="pair-label">程式碼</p><pre class="code"><code></code></pre></div>
+    </div>
+    <script type="text/plain" class="demo-src">
+<ui-combo colors="energetic #5DBAE8" heading="上課前檢查" badge="每週一">
+  打開投影機 | 提早五分鐘暖機
+  測試麥克風 | 音量調到後排聽得清楚 | 請坐在最後一排的同學舉手確認。
+  發下講義 | 每人一份，多印三份備用
+</ui-combo>
+    </script>
+  </section>
+</div>
+
+<script>
+/* 由同一段原始碼產生畫面與程式碼 */
+(() => {
+  const dedent = s => {
+    const lines = s.replace(/^\n+|\s+$/g, '').split('\n');
+    const ind = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^\s*/)[0].length));
+    return lines.map(l => l.slice(ind)).join('\n');
+  };
+  document.querySelectorAll('[data-demo]').forEach(sec => {
+    const src = dedent(sec.querySelector('script.demo-src').textContent);
+    sec.querySelector('pre.code code').textContent = src;
+    sec.querySelector('.stage').insertAdjacentHTML('beforeend', src);
+  });
+})();
+</script>
+<script src="ui-combo.js"></script>
+<script>
+/* 範例 2 的配色按鈕：切換 theme，並同步改右側的程式碼 */
+(() => {
+  const box = document.getElementById('swatches'), combo = document.getElementById('ex-theme');
+  const code = box.closest('.demo').querySelector('pre.code code');
+  const kinds = { 相近色: ['ember', 'lagoon', 'cobalt', 'orchid', 'moss', 'mono'], 雙色: ['dusk', 'citrus', 'berry', 'tide'], 三色: ['carnival', 'primary', 'garden', 'neon', 'festival'] };
+  Object.entries(kinds).forEach(([kind, names]) => {
+    box.insertAdjacentHTML('beforeend', `<div class="kind">${kind}</div><div class="set">${names.map(n =>
+      `<button type="button" data-theme="${n}">${UiCombo.themes[n].map(c => `<i style="background:${UiCombo.colors[c]}"></i>`).join('')}<span>${n}</span></button>`).join('')}</div>`);
+  });
+  const pick = n => {
+    combo.setAttribute('theme', n);
+    code.textContent = code.textContent.replace(/theme="[^"]*"/, `theme="${n}"`);
+    box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.theme === n));
+  };
+  box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.theme); });
+  pick('carnival');
+})();
+</script>
+</body>
+</html>

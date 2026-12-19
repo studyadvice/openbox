@@ -19,6 +19,7 @@
 | `btd` | block-td |
 | `charts` | ui-charts |
 | `cn` | ui-connect |
+| `combo` | ui-combo |
 | `dash` | ui-dashboard |
 | `drag` | ui-drag-ans |
 | `dv` | ui-drive |
