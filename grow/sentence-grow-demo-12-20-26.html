@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sentence-grow 範例</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#2D2D2D;color:#DBEDD8;font-family:'Noto Sans TC','Noto Sans CJK TC',sans-serif}
+.wrap{max-width:1800px;margin:0 auto;padding:50px 60px}
+h1{font-size:2.2rem;color:#FFFFFF;margin:0 0 10px}
+h2{font-size:1.5rem;color:#E3D322;margin:50px 0 16px}
+p.lead{color:#C6C7BD;font-size:1.1rem;margin:0 0 30px}
+pre{background:#0C0D0C;color:#DBEDD8;padding:26px 30px;border-radius:16px;overflow:auto;font-size:.95rem;line-height:1.6}
+</style></head><body><div class="wrap">
+<h1>sentence-grow 句子長大器</h1>
+<p class="lead">左邊是文法九宮格骨架，模擬滑鼠點擊一格，箭頭指向句子，句子同時長出對應顏色的語塊，語塊下方標出九宮格編碼。捲到元件出現在畫面上就會自動播放，按「重播」可以重來。</p>
+<h2>範例：Part 3 回答的一句話</h2>
+<sentence-grow autoplay adv-color="sage" headline="一句話，一格一格長大">
+  <grow-part>Young people</grow-part>
+  <grow-part cell="adj-2" step="1">living in big cities</grow-part>
+  <grow-part becomes="move back to" when="2">move back home</grow-part>
+  <grow-part cell="noun-3" step="2">where they grew up</grow-part>
+  <grow-part cell="adv-3" step="3">, because rents have doubled</grow-part>
+  <grow-part>.</grow-part>
+</sentence-grow>
+<h2>程式碼</h2>
+<pre>&lt;sentence-grow autoplay adv-color=&quot;sage&quot; headline=&quot;一句話，一格一格長大&quot;&gt;
+  &lt;grow-part&gt;Young people&lt;/grow-part&gt;
+  &lt;grow-part cell=&quot;adj-2&quot; step=&quot;1&quot;&gt;living in big cities&lt;/grow-part&gt;
+  &lt;grow-part becomes=&quot;move back to&quot; when=&quot;2&quot;&gt;move back home&lt;/grow-part&gt;
+  &lt;grow-part cell=&quot;noun-3&quot; step=&quot;2&quot;&gt;where they grew up&lt;/grow-part&gt;
+  &lt;grow-part cell=&quot;adv-3&quot; step=&quot;3&quot;&gt;, because rents have doubled&lt;/grow-part&gt;
+  &lt;grow-part&gt;.&lt;/grow-part&gt;
+&lt;/sentence-grow&gt;</pre>
+</div>
+<script src="sentence-grow.js"></script>
+</body></html>
