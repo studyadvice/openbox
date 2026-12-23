@@ -1450,7 +1450,7 @@ ui-fillin .uf-enter{animation:uf-enter .35s cubic-bezier(.2,.8,.3,1)}
     _paintBoard(q) {
       const graded = this._graded(q);
       const right = graded ? this._judge(q) : false;
-      const reveal = graded && !right && this.hasAttribute('show-answer-on-wrong');
+      const reveal = graded && !right;
       const picked = q.sel.length > 0;
       q.board.classList.toggle('has-pick', picked);
       q.board.classList.toggle('is-graded', graded);

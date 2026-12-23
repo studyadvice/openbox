@@ -1705,12 +1705,12 @@ UiBank.normalize('  look   after ');           // 'look after'
 | `no-number-dot` | 布林 | 題號後不加句點。 |
 | `hide-answer-table` | 布林 | 隱藏答案總表，只保留按鈕。 |
 | `normalize-width` | 布林 | 輸入題比對前先把全形英數與全形空白轉為半形。 |
-| `show-answer-on-wrong` | 布林 | 批改後，答錯或未作答時顯示正確答案（輸入題、`square`、`step`）。 |
+| `show-answer-on-wrong` | 布林 | 輸入題提交後，答錯或未作答的空格旁顯示正確答案。 |
 | `results-id` | 元素 id | 提交後把每題的結果寫進該元素，見下方「結果輸出」。 |
 
 ### 攤開作答：square 與 step
 
-挖空語法與選擇題相同，單選、複選、多個空格與題庫模式都能用。
+挖空語法與選擇題相同，單選、複選、多個空格與題庫模式都能用。批改後正確選項一律轉綠（沒選到的以虛線框標出），選錯的轉紅。
 
 | 模式 | 作答方式 |
 | --- | --- |
@@ -1740,7 +1740,7 @@ UiBank.normalize('  look   after ');           // 'look after'
   <main-box source="q5"></main-box>
 </ui-fillin>
 
-<ui-fillin mode="step" scene="line" show-answer-on-wrong auto-next="1200">
+<ui-fillin mode="step" scene="line" auto-next="1200">
   <main-box source="q6"></main-box>
 </ui-fillin>
 ```

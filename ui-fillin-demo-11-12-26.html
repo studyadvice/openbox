@@ -122,7 +122,7 @@ code{color:#FFA987;}
     </div>
     <div class="demo" data-demo>
       <h3>step：並排方塊加進度條</h3>
-      <p class="note">答錯時因為有 <code>show-answer-on-wrong</code>，正確選項會以虛線框標出。點進度條或句中的空格可以回看。</p>
+      <p class="note">批改後正確選項一律標出，沒選到的以虛線框顯示。點進度條或句中的空格可以回看。</p>
       <div class="grid2 wide"><div class="stage"></div><pre class="code-box"><code></code></pre></div>
       <script type="text/plain" class="demo-src">
 <div id="st1" hidden>
@@ -132,7 +132,7 @@ code{color:#FFA987;}
     <li>If I {*were|was|am} you, I would take the earlier flight.</li>
   </ol>
 </div>
-<ui-fillin mode="step" show-answer-on-wrong>
+<ui-fillin mode="step">
   <main-box source="st1"></main-box>
 </ui-fillin>
       </script>
@@ -156,7 +156,7 @@ code{color:#FFA987;}
   <p>The cost of living {*fell|fall|falled} in 2015.</p>
   <p>Customers {*receive|receives|received} free delivery.</p>
 </div>
-<ui-fillin mode="step" scene="line" show-answer-on-wrong auto-next="1200">
+<ui-fillin mode="step" scene="line" auto-next="1200">
   <main-box source="lnb"></main-box>
 </ui-fillin>
       </script>
@@ -180,7 +180,7 @@ code{color:#FFA987;}
   <p>Actions speak louder {*than|then} words.</p>
   <p>Every student {*must|musts|musting} bring a ticket.</p>
 </div>
-<ui-fillin mode="step" scene="slide" show-answer-on-wrong>
+<ui-fillin mode="step" scene="slide">
   <main-box source="slb"></main-box>
 </ui-fillin>
       </script>
@@ -204,7 +204,7 @@ code{color:#FFA987;}
   <p>Please {*arrive|arrives|arrived|arriving} early.</p>
   <p>The number of cyclists {*doubled|double|doubling} over the decade.</p>
 </div>
-<ui-fillin mode="step" scene="orbit" show-answer-on-wrong>
+<ui-fillin mode="step" scene="orbit">
   <main-box source="orb"></main-box>
 </ui-fillin>
       </script>
@@ -228,7 +228,7 @@ code{color:#FFA987;}
   <p>We look forward to {*seeing|see|saw} you.</p>
   <p>The hall is {*closed|close|closing} on Sundays.</p>
 </div>
-<ui-fillin mode="step" scene="ticket" show-answer-on-wrong>
+<ui-fillin mode="step" scene="ticket">
   <main-box source="tkb"></main-box>
 </ui-fillin>
       </script>
@@ -252,7 +252,7 @@ code{color:#FFA987;}
   <p>She suggested {*taking|to take|take} the bus.</p>
   <p>I wish I {*knew|know|will know} the answer.</p>
 </div>
-<ui-fillin mode="step" scene="proof" show-answer-on-wrong>
+<ui-fillin mode="step" scene="proof">
   <main-box source="pfb"></main-box>
 </ui-fillin>
       </script>
@@ -652,7 +652,7 @@ document.getElementById('ev-reset').onclick  = () => f.reset();
         <tr><td><code>hide-number</code>、<code>no-number-dot</code></td><td>布林</td><td>不顯示題號；題號後不加句點。</td></tr>
         <tr><td><code>hide-answer-table</code></td><td>布林</td><td>隱藏答案總表，只保留按鈕。</td></tr>
         <tr><td><code>normalize-width</code></td><td>布林</td><td>輸入題比對前把全形英數與全形空白轉為半形。</td></tr>
-        <tr><td><code>show-answer-on-wrong</code></td><td>布林</td><td>批改後，答錯或未作答時顯示正確答案（輸入題、square、step）。</td></tr>
+        <tr><td><code>show-answer-on-wrong</code></td><td>布林</td><td>輸入題提交後，答錯或未作答的空格旁顯示正確答案。square 與 step 一律標出正確選項，不需要這個屬性。</td></tr>
         <tr><td><code>results-id</code></td><td>元素 id</td><td>提交後把每題結果寫進該元素。</td></tr>
         <tr><td colspan="3"><h4>介面文字</h4></td></tr>
         <tr><td><code>label-correct</code>、<code>label-incorrect</code>、<code>label-unanswered</code></td><td>正確、錯誤、未作答</td><td>答案表中的狀態文字。</td></tr>
