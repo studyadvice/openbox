@@ -12,7 +12,7 @@
 | `practice-tracker.js` | `<practice-tracker>` `<pt-done-btn>` | 學習進度面板、片語收藏與定時彈出視窗。 | [`practice-tracker-demo-11-10-26.html`](practice-tracker-demo-11-10-26.html)、[使用手冊](practice-tracker-manual-10-24-26.html) |
 | `slider-show.js` | `<slider-show>` | 分段投影片，內建補充說明、防劇透遮罩與填空小測驗。 | [`slider-show-demo-11-10-26.html`](slider-show-demo-11-10-26.html) |
 | `ui-bank.js` | `<q-bank>` `<q-item>` `<q-prompt>` `<q-answer>` `<q-wrong>` `<q-explain>` `<extra-info>` | 共用題庫：題目寫一次，ui-fillin 與 ui-match 都能抽題；可寫在頁面上或讀 JSON 檔。 | [`ui-bank-demo-11-27-26.html`](ui-bank-demo-11-27-26.html) |
-| `ui-fillin.js` | `<ui-fillin>` `<main-box>` `<ans-box>` | 選擇題與輸入題的挖空練習，可從 ui-bank 題庫抽題。 | [`ui-fillin-demo-11-12-26.html`](ui-fillin-demo-11-12-26.html) |
+| `ui-fillin.js` | `<ui-fillin>` `<main-box>` `<ans-box>` | 選擇題與輸入題的挖空練習，選項可下拉、攤開或逐題作答，可從 ui-bank 題庫抽題。 | [`ui-fillin-demo-11-12-26.html`](ui-fillin-demo-11-12-26.html) |
 | `ui-match.js` | `<ui-match>` | 配合題：左欄題目、右欄選項，下拉選代號，同一代號只能選給一題。 | [`ui-match-demo-11-27-26.html`](ui-match-demo-11-27-26.html) |
 | `ui-inputs.js` | `<ui-otp>` `<ui-blank>` | 驗證碼輸入與產生、單行填充題，以及 `mode="cli"` 的 CLI 對話播放器。 | [`ui-inputs-demo-11-20-26.html`](ui-inputs-demo-11-20-26.html) |
 | `ui-plus.js` | `<read-pulse>` `<chalk-mark>` `<col-pair>` `<ui-btn>` `<dual-hr>` `<dual-vr>` `<ui-arc-menu>` `<ui-arc-item>` | 閱讀輔助標記、展開按鈕、雙色分隔線與弧形菜單。 | [`ui-plus-demo-11-21-26.html`](ui-plus-demo-11-21-26.html) |
@@ -1697,7 +1697,7 @@ UiBank.normalize('  look   after ');           // 'look after'
 
 | 屬性 | 值 | 說明 |
 | --- | --- | --- |
-| `mode` | `choice`、`text` | 選擇題或輸入題。預設 `choice`。 |
+| `mode` | `choice`、`text`、`square`、`step` | 下拉選擇、直接輸入、選項攤開、逐題作答。預設 `choice`。 |
 | `option-style` | `alpha`、`digit`、`cjk` | 選單中的選項代號：A/B/C、1/2/3、甲/乙/丙。預設 `alpha`。選項順序不會打亂。 |
 | `random` | 布林 | 來源中每個 `<ul>` 或 `<ol>` 的項目隨機排序，題號依新順序編排。 |
 | `reshuffle-on-reset` | 布林 | 搭配 `random`，按「重做」時重新洗牌。 |
@@ -1705,8 +1705,45 @@ UiBank.normalize('  look   after ');           // 'look after'
 | `no-number-dot` | 布林 | 題號後不加句點。 |
 | `hide-answer-table` | 布林 | 隱藏答案總表，只保留按鈕。 |
 | `normalize-width` | 布林 | 輸入題比對前先把全形英數與全形空白轉為半形。 |
-| `show-answer-on-wrong` | 布林 | 輸入題提交後，答錯或未作答的空格旁顯示正確答案。 |
+| `show-answer-on-wrong` | 布林 | 批改後，答錯或未作答時顯示正確答案（輸入題、`square`、`step`）。 |
 | `results-id` | 元素 id | 提交後把每題的結果寫進該元素，見下方「結果輸出」。 |
+
+### 攤開作答：square 與 step
+
+挖空語法與選擇題相同，單選、複選、多個空格與題庫模式都能用。
+
+| 模式 | 作答方式 |
+| --- | --- |
+| `square` | 每個空格的選項直接並排在題目下方，按「提交答案」一起批改 |
+| `step` | 一次一題，單選點了就批改，複選按「確定」批改，答完最後一題自動結算 |
+
+| 屬性 | 值 | 說明 |
+| --- | --- | --- |
+| `scene` | `line`、`slide`、`orbit`、`ticket`、`proof` | 場景外觀，不寫時是並排方塊 |
+| `theme` | 色名、`#hex`，或用逗號分隔多個 | 選項顏色，多個顏色依選項順序循環。不寫時自動配色，紅與綠保留給答錯、答對 |
+| `auto-next` | 毫秒 | `step` 批改後自動換題，只寫屬性名稱時為 1200。不寫時按「下一題」換題 |
+| `label-check`、`label-prev`、`label-next` | 文字 | 預設為確定、上一題、下一題 |
+| `label-step` | 文字 | 題號顯示，預設「第 {no} 題，共 {total} 題」 |
+| `label-score` | 文字 | 結算訊息，預設「作答完成，答對 {score} 題，共 {total} 題。」 |
+| `label-answer` | 文字 | 標示正確選項，預設「正確答案」 |
+
+| `scene` | 名稱 | 外觀 |
+| --- | --- | --- |
+| `line` | 路線 | 選項從車站分岔出去，`step` 每題一站，列車隨作答前進 |
+| `slide` | 滑軌 | 色塊滑到選中的選項上 |
+| `orbit` | 軌道 | 選項環繞中心，外圈兼當進度環 |
+| `ticket` | 票券 | 選中的票抽起來，批改後撕下票根 |
+| `proof` | 校樣 | 圈選的字寫進句中，批改時畫線、蓋章 |
+
+```html
+<ui-fillin mode="square" theme="yellow,pink">
+  <main-box source="q5"></main-box>
+</ui-fillin>
+
+<ui-fillin mode="step" scene="line" show-answer-on-wrong auto-next="1200">
+  <main-box source="q6"></main-box>
+</ui-fillin>
+```
 
 ### 屬性：文字標籤
 

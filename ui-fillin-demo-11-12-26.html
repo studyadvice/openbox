@@ -22,7 +22,8 @@ code{color:#FFA987;}
 .demo{margin:0 0 28px 0;}
 .demo h3{font-size:1.1rem;color:#B484E8;margin:0 0 6px 0;}
 .demo .note{color:#86877F;font-size:0.9rem;margin:0 0 12px 0;line-height:1.7;}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:23px;align-items:start;}
+.grid2.wide{grid-template-columns:minmax(0,2fr) minmax(0,1fr);}
 .stage{border:1px solid #2D2D2D;border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0;}
 .side{display:flex;flex-direction:column;gap:12px;min-width:0;}
 .code-box{border:1px solid #2D2D2D;border-radius:8px;padding:16px;margin:0;background:#0C0D0C;max-height:480px;overflow:auto;}
@@ -64,7 +65,8 @@ code{color:#FFA987;}
   <h1>&lt;ui-fillin&gt; 挖空練習</h1>
   <p class="sub">把一段文字中用大括號標記的位置換成空格，學生從下拉選單選答案，或直接輸入。文末附答案總表與「提交」「重做」按鈕，提交後逐格標示對錯。本頁合併了先前的兩個示範檔（11-12-26），每個範例左邊是實際元件，右邊是同一段原始碼。</p>
   <nav class="toc">
-    <a href="#bank">題庫模式與空白整理（新）</a>
+    <a href="#open">攤開作答與場景（新）</a>
+    <a href="#bank">題庫模式與空白整理</a>
     <a href="#gate">0. 全對才往下</a>
     <a href="#choice">1. 選擇題</a>
     <a href="#multi">2. 複選題</a>
@@ -80,6 +82,182 @@ code{color:#FFA987;}
     <a href="#history">12. 舊示範檔對照</a>
   </nav>
   <div id="log"></div>
+
+  <section class="part" id="open">
+    <h2>新增：攤開作答（square、step）與五種場景</h2>
+    <p class="lead"><code>mode="square"</code> 把每個空格的選項直接並排在題目下方，按提交才批改。<code>mode="step"</code> 一次只出一題，單選點了就批改，複選按「確定」批改，答完最後一題自動結算。<code>scene</code> 決定外觀：<code>line</code> 路線、<code>slide</code> 滑軌、<code>orbit</code> 軌道、<code>ticket</code> 票券、<code>proof</code> 校樣，不寫就是並排方塊。<code>theme</code> 指定色塊顏色，不寫則自動配色。挖空語法與原本的選擇題相同，題庫模式也能用。</p>
+    <div class="demo" data-demo>
+      <h3>並排方塊：自動配色</h3>
+      <p class="note">單選、複選與多個空格混用。紅色與綠色只用來表示答錯、答對，不會出現在自動配色裡。</p>
+      <div class="grid2 wide"><div class="stage"></div><pre class="code-box"><code></code></pre></div>
+      <script type="text/plain" class="demo-src">
+<div id="sq1" hidden>
+  <p>The line graph {*illustrates|illustrate|illustrating|illustrated} how many tourists visited the city.</p>
+  <p>Choose all the contrast words: {*however|*whereas|therefore|*although}.</p>
+</div>
+<ui-fillin mode="square">
+  <main-box source="sq1"></main-box>
+</ui-fillin>
+      </script>
+    </div>
+    <div class="demo" data-demo>
+      <h3>theme：單一色名或多色循環</h3>
+      <p class="note">只寫一個色名時全部同色；用逗號分隔多個色名時，依選項順序循環。</p>
+      <div class="grid2 wide"><div class="stage"></div><pre class="code-box"><code></code></pre></div>
+      <script type="text/plain" class="demo-src">
+<div id="sq2" hidden>
+  <p>She has lived here {*for|since|during} ten years.</p>
+</div>
+<ui-fillin mode="square" theme="yellow">
+  <main-box source="sq2"></main-box>
+</ui-fillin>
+
+<div id="sq3" hidden>
+  <p>Long options wrap inside their blocks: the report {*was published by an independent research institute last spring|publishing by an independent research institute|has been publish|is publish}.</p>
+</div>
+<ui-fillin mode="square" theme="dreamy,salmon,quiet" option-style="digit">
+  <main-box source="sq3"></main-box>
+</ui-fillin>
+      </script>
+    </div>
+    <div class="demo" data-demo>
+      <h3>step：並排方塊加進度條</h3>
+      <p class="note">答錯時因為有 <code>show-answer-on-wrong</code>，正確選項會以虛線框標出。點進度條或句中的空格可以回看。</p>
+      <div class="grid2 wide"><div class="stage"></div><pre class="code-box"><code></code></pre></div>
+      <script type="text/plain" class="demo-src">
+<div id="st1" hidden>
+  <ol>
+    <li>The meeting {*starts|start|starting} at nine.</li>
+    <li>Pick the linking words for addition: {*moreover|*in addition|nevertheless}</li>
+    <li>If I {*were|was|am} you, I would take the earlier flight.</li>
+  </ol>
+</div>
+<ui-fillin mode="step" show-answer-on-wrong>
+  <main-box source="st1"></main-box>
+</ui-fillin>
+      </script>
+    </div>
+    <div class="demo" data-demo>
+      <h3>scene="line" 路線</h3>
+      <p class="note">選項從目前這一站分岔出去。step 模式每題一站，批改完列車開往下一站；加上 <code>auto-next</code> 會自動換到下一題。</p>
+      <div class="grid2 wide"><div class="stage"></div><pre class="code-box"><code></code></pre></div>
+      <script type="text/plain" class="demo-src">
+<!-- square：全部攤開，最後一起提交 -->
+<div id="lna" hidden>
+  <p>I have lived here {*for|since|during|from} ten years.</p>
+</div>
+<ui-fillin mode="square" scene="line">
+  <main-box source="lna"></main-box>
+</ui-fillin>
+
+<!-- step：一次一題，作答當下批改 -->
+<div id="lnb" hidden>
+  <p>The figures {*rose|rise|rised|rising} steadily.</p>
+  <p>The cost of living {*fell|fall|falled} in 2015.</p>
+  <p>Customers {*receive|receives|received} free delivery.</p>
+</div>
+<ui-fillin mode="step" scene="line" show-answer-on-wrong auto-next="1200">
+  <main-box source="lnb"></main-box>
+</ui-fillin>
+      </script>
+    </div>
+    <div class="demo" data-demo>
+      <h3>scene="slide" 滑軌</h3>
+      <p class="note">色塊滑到選中的選項上，很適合二選一或三選一。</p>
+      <div class="grid2 wide"><div class="stage"></div><pre class="code-box"><code></code></pre></div>
+      <script type="text/plain" class="demo-src">
+<!-- square：全部攤開，最後一起提交 -->
+<div id="sla" hidden>
+  <p>We {*have|has} finished the report, and the team {*is|are|be} ready.</p>
+</div>
+<ui-fillin mode="square" scene="slide">
+  <main-box source="sla"></main-box>
+</ui-fillin>
+
+<!-- step：一次一題，作答當下批改 -->
+<div id="slb" hidden>
+  <p>Practice {*makes|make} perfect.</p>
+  <p>Actions speak louder {*than|then} words.</p>
+  <p>Every student {*must|musts|musting} bring a ticket.</p>
+</div>
+<ui-fillin mode="step" scene="slide" show-answer-on-wrong>
+  <main-box source="slb"></main-box>
+</ui-fillin>
+      </script>
+    </div>
+    <div class="demo" data-demo>
+      <h3>scene="orbit" 軌道</h3>
+      <p class="note">選項環繞中心，外圈每一段代表一個空格，兼當進度環。step 模式點外圈的段落可以換題。寬度不足時選項自動改排在圓環下方。</p>
+      <div class="grid2 wide"><div class="stage"></div><pre class="code-box"><code></code></pre></div>
+      <script type="text/plain" class="demo-src">
+<!-- square：全部攤開，最後一起提交 -->
+<div id="ora" hidden>
+  <p>Choose the contrast words: {*however|*whereas|therefore|*although}.</p>
+</div>
+<ui-fillin mode="square" scene="orbit">
+  <main-box source="ora"></main-box>
+</ui-fillin>
+
+<!-- step：一次一題，作答當下批改 -->
+<div id="orb" hidden>
+  <p>Car use {*fell|fall|fallen} slightly.</p>
+  <p>Please {*arrive|arrives|arrived|arriving} early.</p>
+  <p>The number of cyclists {*doubled|double|doubling} over the decade.</p>
+</div>
+<ui-fillin mode="step" scene="orbit" show-answer-on-wrong>
+  <main-box source="orb"></main-box>
+</ui-fillin>
+      </script>
+    </div>
+    <div class="demo" data-demo>
+      <h3>scene="ticket" 票券</h3>
+      <p class="note">選中的票抽起來，批改後撕下票根。step 模式上方的票夾收集每一題的結果。</p>
+      <div class="grid2 wide"><div class="stage"></div><pre class="code-box"><code></code></pre></div>
+      <script type="text/plain" class="demo-src">
+<!-- square：全部攤開，最後一起提交 -->
+<div id="tka" hidden>
+  <p>Please bring a {*valid|validly|validate|validity} ticket.</p>
+</div>
+<ui-fillin mode="square" scene="ticket">
+  <main-box source="tka"></main-box>
+</ui-fillin>
+
+<!-- step：一次一題，作答當下批改 -->
+<div id="tkb" hidden>
+  <p>The train {*leaves|leave|leaving} at noon.</p>
+  <p>We look forward to {*seeing|see|saw} you.</p>
+  <p>The hall is {*closed|close|closing} on Sundays.</p>
+</div>
+<ui-fillin mode="step" scene="ticket" show-answer-on-wrong>
+  <main-box source="tkb"></main-box>
+</ui-fillin>
+      </script>
+    </div>
+    <div class="demo" data-demo>
+      <h3>scene="proof" 校樣</h3>
+      <p class="note">像老編輯改稿：圈選的字寫進句子裡，批改時答錯畫線、答對加雙底線並蓋章。step 模式一題一頁。</p>
+      <div class="grid2 wide"><div class="stage"></div><pre class="code-box"><code></code></pre></div>
+      <script type="text/plain" class="demo-src">
+<!-- square：全部攤開，最後一起提交 -->
+<div id="pfa" hidden>
+  <p>Every one of the students {*has|have|having} a locker.</p>
+</div>
+<ui-fillin mode="square" scene="proof">
+  <main-box source="pfa"></main-box>
+</ui-fillin>
+
+<!-- step：一次一題，作答當下批改 -->
+<div id="pfb" hidden>
+  <p>Neither of the answers {*is|are|be} correct.</p>
+  <p>She suggested {*taking|to take|take} the bus.</p>
+  <p>I wish I {*knew|know|will know} the answer.</p>
+</div>
+<ui-fillin mode="step" scene="proof" show-answer-on-wrong>
+  <main-box source="pfb"></main-box>
+</ui-fillin>
+      </script>
+    </div>
+  </section>
 
   <section class="part" id="bank">
     <h2>新增：題庫模式與空白整理</h2>
@@ -465,18 +643,24 @@ document.getElementById('ev-reset').onclick  = () => f.reset();
         <tr><td><code>{答案一|答案二}</code></td><td>輸入題</td><td><code>mode="text"</code> 時使用，符合任一個即算對。</td></tr>
         <tr><td><code>\| \{ \} \*</code></td><td>跳脫</td><td>讓選項能出現這些符號。</td></tr>
         <tr><td colspan="3"><h4>題目與行為</h4></td></tr>
-        <tr><td><code>mode</code></td><td><code>choice</code>、<code>text</code>（choice）</td><td>選擇題或輸入題。</td></tr>
+        <tr><td><code>mode</code></td><td><code>choice</code>、<code>text</code>、<code>square</code>、<code>step</code>（choice）</td><td>下拉選擇、直接輸入、選項攤開、逐題作答。</td></tr>
+        <tr><td><code>scene</code></td><td><code>line</code>、<code>slide</code>、<code>orbit</code>、<code>ticket</code>、<code>proof</code>（並排方塊）</td><td>square 與 step 的外觀。</td></tr>
+        <tr><td><code>theme</code></td><td>色名或逗號分隔的色名（自動配色）</td><td>square 與 step 的選項顏色。</td></tr>
+        <tr><td><code>auto-next</code></td><td>毫秒（不自動換題，空值為 1200）</td><td>step 批改後自動換到下一題。</td></tr>
         <tr><td><code>option-style</code></td><td><code>alpha</code>、<code>digit</code>、<code>cjk</code>（alpha）</td><td>選項代號 A/B/C、1/2/3、甲/乙/丙。</td></tr>
         <tr><td><code>random</code>、<code>reshuffle-on-reset</code></td><td>布林</td><td>清單項目隨機排序；重做時重新洗牌。</td></tr>
         <tr><td><code>hide-number</code>、<code>no-number-dot</code></td><td>布林</td><td>不顯示題號；題號後不加句點。</td></tr>
         <tr><td><code>hide-answer-table</code></td><td>布林</td><td>隱藏答案總表，只保留按鈕。</td></tr>
         <tr><td><code>normalize-width</code></td><td>布林</td><td>輸入題比對前把全形英數與全形空白轉為半形。</td></tr>
-        <tr><td><code>show-answer-on-wrong</code></td><td>布林</td><td>輸入題提交後，答錯或未作答的空格旁顯示正確答案。</td></tr>
+        <tr><td><code>show-answer-on-wrong</code></td><td>布林</td><td>批改後，答錯或未作答時顯示正確答案（輸入題、square、step）。</td></tr>
         <tr><td><code>results-id</code></td><td>元素 id</td><td>提交後把每題結果寫進該元素。</td></tr>
         <tr><td colspan="3"><h4>介面文字</h4></td></tr>
         <tr><td><code>label-correct</code>、<code>label-incorrect</code>、<code>label-unanswered</code></td><td>正確、錯誤、未作答</td><td>答案表中的狀態文字。</td></tr>
         <tr><td><code>label-submit</code>、<code>label-reset</code></td><td>提交答案、重做</td><td>按鈕文字。</td></tr>
         <tr><td><code>label-submitted</code></td><td>已批改，請查看每題的對錯。</td><td>提交後的提示。</td></tr>
+        <tr><td><code>label-check</code>、<code>label-prev</code>、<code>label-next</code></td><td>確定、上一題、下一題</td><td>step 的按鈕文字。</td></tr>
+        <tr><td><code>label-step</code>、<code>label-score</code></td><td>內建訊息</td><td>step 的題號與結算文字，可用 <code>{no}</code>、<code>{score}</code>、<code>{total}</code>。</td></tr>
+        <tr><td><code>label-answer</code></td><td>正確答案</td><td>square 與 step 標示正確選項。</td></tr>
         <tr><td><code>label-multi-hint</code></td><td>可複選</td><td>複選題選單上方的提示。</td></tr>
         <tr><td><code>label-correct-answer-prefix</code></td><td>正確答案：</td><td>輸入題顯示正確答案的前綴。</td></tr>
         <tr><td><code>label-no-source</code>、<code>label-no-blanks</code></td><td>內建訊息</td><td>錯誤提示文字。</td></tr>
