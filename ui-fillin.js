@@ -226,6 +226,23 @@ ui-fillin .uf-dial{fill:none;stroke:var(--uf-c-gray);stroke-width:5;stroke-dasha
 ui-fillin .uf-pointer{fill:none;stroke:var(--uf-p);stroke-width:5;stroke-linecap:round;stroke-dasharray:100;animation:uf-draw .3s ease-out}
 ui-fillin .uf-pin{fill:var(--uf-p)}
 
+/* scene="orbit-sm"：小軌道，沿用軌道的外觀，整體縮小，空間夠時多個空格左右並排 */
+ui-fillin[data-uf-scene="orbit-sm"] .uf-boards{flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:10px 23px;margin:6px 0 10px}
+ui-fillin[data-uf-scene="orbit-sm"] .uf-nav{max-width:25rem}
+ui-fillin .uf-sm{flex:0 1 25rem;max-width:25rem;font-size:calc(var(--uf-font-size) * 0.85)}
+ui-fillin .uf-sm .uf-bhead{min-height:23px;margin:0 0 3px;gap:8px}
+ui-fillin .uf-sm .uf-bno{min-width:23px;height:23px;padding:0 6px;font-size:0.8rem}
+ui-fillin .uf-sm .uf-field{min-height:0}
+ui-fillin .uf-sm .uf-choice{flex-direction:row;flex-wrap:wrap;gap:0 5px;min-height:2.3rem;padding:3px 10px;border-width:2px;border-radius:19px;line-height:1.3}
+ui-fillin .uf-sm .uf-choice .uf-key,ui-fillin .uf-sm .uf-choice .uf-flag{font-size:0.8rem}
+ui-fillin .uf-sm .uf-field.is-tall{grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:6px;padding:108px 0 0}
+ui-fillin .uf-sm .uf-core{width:63px;height:63px;margin:-32px 0 0 -32px;padding:5px}
+ui-fillin .uf-sm .uf-core span{-webkit-line-clamp:2;font-size:0.9rem}
+ui-fillin .uf-sm .uf-ring{stroke-width:6}
+ui-fillin .uf-sm .uf-ring.is-current{stroke-width:10}
+ui-fillin .uf-sm .uf-dial{stroke-width:3}
+ui-fillin .uf-sm .uf-pointer{stroke-width:3}
+
 /* scene="ticket"：票券 */
 ui-fillin .uf-sc-ticket .uf-field{grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),15rem));justify-content:center;gap:16px;padding:15px 0 16px}
 ui-fillin .uf-sc-ticket .uf-choice{justify-content:space-between;gap:0;min-height:12rem;padding:0;border:0;border-radius:12px;background:var(--uf-c-bg-alternative);color:var(--uf-c-vanilla);transition:transform .25s cubic-bezier(.3,1.35,.6,1),background-color .2s,color .2s}
@@ -350,7 +367,7 @@ ui-fillin .uf-enter{animation:uf-enter .35s cubic-bezier(.2,.8,.3,1)}
   const CJK_SEQ = '甲乙丙丁戊己庚辛壬癸';
   // square、step 模式的自動配色：紅與綠保留給答錯、答對
   const AUTO_THEME = ['blue', 'yellow', 'pink', 'violet', 'key', 'playful', 'brave', 'salmon'];
-  const SCENES = ['line', 'slide', 'orbit', 'ticket', 'proof'];
+  const SCENES = ['line', 'slide', 'orbit', 'orbit-sm', 'ticket', 'proof'];
   const AUTO_NEXT_MS = 1200;
   const BLOCK_SEL = 'li,p,h1,h2,h3,h4,h5,h6,dd,dt,div,blockquote,figcaption,section,article,table,ul,ol';
   const TRAIN_SVG = '<rect x="3" y="3" width="53" height="21" rx="9" fill="#DBEDD8"/><path d="M39 3h8q9 0 9 12v3h-17z" fill="#5DBAE8"/>' +
@@ -1359,7 +1376,8 @@ ui-fillin .uf-enter{animation:uf-enter .35s cubic-bezier(.2,.8,.3,1)}
     }
 
     _makeBoard(q, k, scene, palette) {
-      const board = el('div', 'uf-board uf-sc-' + scene);
+      const orbit = scene === 'orbit' || scene === 'orbit-sm';
+      const board = el('div', 'uf-board uf-sc-' + (orbit ? 'orbit' : scene) + (scene === 'orbit-sm' ? ' uf-sm' : ''));
       board.dataset.k = k;
       board.style.setProperty('--uf-m', palette[0]);
       const head = el('div', 'uf-bhead');
@@ -1374,7 +1392,7 @@ ui-fillin .uf-enter{animation:uf-enter .35s cubic-bezier(.2,.8,.3,1)}
       field.style.setProperty('--uf-n', q.options.length);
       const style = this.getAttribute('option-style') || 'alpha';
 
-      if (scene === 'line' || scene === 'orbit') q.art = svgEl('svg', { class: 'uf-art' }, field);
+      if (scene === 'line' || orbit) q.art = svgEl('svg', { class: 'uf-art' }, field);
       if (scene === 'line') {
         q.rail = svgEl('path', { class: 'uf-rail-main' }, q.art);
         q.ties = svgEl('path', { class: 'uf-ties' }, q.art);
@@ -1383,8 +1401,8 @@ ui-fillin .uf-enter{animation:uf-enter .35s cubic-bezier(.2,.8,.3,1)}
         q.nodeNo = svgEl('text', { class: 'uf-node-no' }, q.art);
         q.nodeNo.textContent = this.hasAttribute('hide-number') ? '' : q.no;
       }
-      if (scene === 'orbit') {
-        q.dial = svgEl('circle', { class: 'uf-dial', r: 87 }, q.art);
+      if (orbit) {
+        q.dial = svgEl('circle', { class: 'uf-dial', r: scene === 'orbit-sm' ? 50 : 87 }, q.art);
         q.rings = this._qs.map((x, n) => svgEl('path', { class: 'uf-ring', 'data-step': n }, q.art));
         q.pointers = svgEl('g', {}, q.art);
         q.core = el('div', 'uf-core');
@@ -1558,39 +1576,44 @@ ui-fillin .uf-enter{animation:uf-enter .35s cubic-bezier(.2,.8,.3,1)}
     _layOrbit(q) {
       const f = q.field;
       const n = q.options.length;
-      const R = 72;
+      // 軌道與小軌道只差在尺寸
+      const sm = q.board.classList.contains('uf-sm');
+      const z = sm
+        ? { R: 39, bwMax: 130, frac: 0.33, reach: 39, gap: 10, pad: 6, tallW: 290, maxN: 6, tallCy: 55, pin: 5 }
+        : { R: 72, bwMax: 230, frac: 0.28, reach: 130, gap: 19, pad: 9, tallW: 520, maxN: 8, tallCy: 95, pin: 6 };
+      const R = z.R;
       const W = f.clientWidth;
       const rad = (deg) => deg * Math.PI / 180;
-      let tall = W < 520 || n > 8;
+      let tall = W < z.tallW || n > z.maxN;
       let spots = null;
       let cy = 0;
       const cx = W / 2;
       if (!tall) {
         f.classList.remove('is-tall');
-        const bw = Math.min(230, Math.floor(W * 0.28));
+        const bw = Math.min(z.bwMax, Math.floor(W * z.frac));
         q.choices.forEach((b) => { b.style.width = bw + 'px'; });
         const h = Math.max(...q.choices.map((b) => b.offsetHeight));
         const angles = n === 2 ? [180, 0] : n === 3 ? [-90, 30, 150] : n === 4 ? [-150, -30, 30, 150]
           : q.options.map((o, i) => -90 + i * 360 / n);
-        const rx = Math.min((W - bw) / 2 - 6, R + bw / 2 + 130);
-        let ry = R + h / 2 + 19;
+        const rx = Math.min((W - bw) / 2 - 6, R + bw / 2 + z.reach);
+        let ry = R + h / 2 + z.gap;
         const clash = (list) => list.some((a, i) => {
           const dx = Math.max(0, Math.abs(a.x) - bw / 2);
           const dy = Math.max(0, Math.abs(a.y) - h / 2);
-          if (Math.hypot(dx, dy) < R + 19) return true;
-          return list.some((c, j) => j > i && Math.abs(a.x - c.x) < bw + 9 && Math.abs(a.y - c.y) < h + 9);
+          if (Math.hypot(dx, dy) < R + z.gap) return true;
+          return list.some((c, j) => j > i && Math.abs(a.x - c.x) < bw + z.pad && Math.abs(a.y - c.y) < h + z.pad);
         });
         for (let t = 0; t < 13; t++) {
           spots = angles.map((a) => ({ x: rx * Math.cos(rad(a)), y: ry * Math.sin(rad(a)) }));
           if (!clash(spots)) break;
-          ry += 19;
+          ry += z.gap;
           if (t === 12) tall = true;
         }
         if (!tall) {
-          const top = Math.min(-R - 19, ...spots.map((p) => p.y - h / 2));
-          const bottom = Math.max(R + 19, ...spots.map((p) => p.y + h / 2));
-          cy = 9 - top;
-          f.style.height = Math.ceil(bottom - top + 18) + 'px';
+          const top = Math.min(-R - z.gap, ...spots.map((p) => p.y - h / 2));
+          const bottom = Math.max(R + z.gap, ...spots.map((p) => p.y + h / 2));
+          cy = z.pad - top;
+          f.style.height = Math.ceil(bottom - top + z.pad * 2) + 'px';
           q.choices.forEach((b, i) => {
             b.style.left = Math.round(cx + spots[i].x - bw / 2) + 'px';
             b.style.top = Math.round(cy + spots[i].y - b.offsetHeight / 2) + 'px';
@@ -1601,12 +1624,15 @@ ui-fillin .uf-enter{animation:uf-enter .35s cubic-bezier(.2,.8,.3,1)}
         f.classList.add('is-tall');
         f.style.height = '';
         q.choices.forEach((b) => { b.style.width = b.style.left = b.style.top = ''; });
-        cy = 95;
+        cy = z.tallCy;
       }
       q.core.style.left = cx + 'px';
       q.core.style.top = cy + 'px';
       const span = q.core.firstChild;
-      span.textContent = q.sel.length ? this._selText(q) : '？';
+      // 小軌道的圓心放不下長字，改顯示選項代號（句中空格仍顯示完整文字）
+      let shown = q.sel.length ? this._selText(q) : '？';
+      if (sm && q.sel.length && shown.length > 8) shown = q.sel.map((i) => optionKey(this.getAttribute('option-style') || 'alpha', i)).join(' ');
+      span.textContent = shown;
       span.style.color = q.sel.length ? (this._graded(q) ? (this._judge(q) ? 'var(--uf-ok)' : 'var(--uf-bad)') : q.choices[q.sel[0]].style.getPropertyValue('--uf-c')) : '';
       q.dial.setAttribute('cx', cx);
       q.dial.setAttribute('cy', cy);
@@ -1637,8 +1663,8 @@ ui-fillin .uf-enter{animation:uf-enter .35s cubic-bezier(.2,.8,.3,1)}
         const ex = cx + px * (1 - edge);
         const ey = cy + py * (1 - edge);
         const color = this._graded(q) ? (q.options[i].ok ? 'var(--uf-ok)' : 'var(--uf-bad)') : b.style.getPropertyValue('--uf-c');
-        const line = svgEl('path', { class: 'uf-pointer', pathLength: 100, d: `M${cx + px / len * (R + 9)} ${cy + py / len * (R + 9)}L${ex} ${ey}` }, q.pointers);
-        const pin = svgEl('circle', { class: 'uf-pin', r: 6, cx: ex, cy: ey }, q.pointers);
+        const line = svgEl('path', { class: 'uf-pointer', pathLength: 100, d: `M${cx + px / len * (R + z.pad)} ${cy + py / len * (R + z.pad)}L${ex} ${ey}` }, q.pointers);
+        const pin = svgEl('circle', { class: 'uf-pin', r: z.pin, cx: ex, cy: ey }, q.pointers);
         line.style.setProperty('--uf-p', color);
         pin.style.setProperty('--uf-p', color);
       });
@@ -1694,7 +1720,7 @@ ui-fillin .uf-enter{animation:uf-enter .35s cubic-bezier(.2,.8,.3,1)}
       if (!this._stepMode || !this._qs.length) return;
 
       // 軌道場景的進度就是外圈，不另外放進度列
-      if (scene !== 'orbit') {
+      if (scene !== 'orbit' && scene !== 'orbit-sm') {
         const bar = el('div', 'uf-progress uf-pg-' + scene);
         this._dots = [];
         this._rails = [];

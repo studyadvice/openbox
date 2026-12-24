@@ -1719,7 +1719,7 @@ UiBank.normalize('  look   after ');           // 'look after'
 
 | 屬性 | 值 | 說明 |
 | --- | --- | --- |
-| `scene` | `line`、`slide`、`orbit`、`ticket`、`proof` | 場景外觀，不寫時是並排方塊 |
+| `scene` | `line`、`slide`、`orbit`、`orbit-sm`、`ticket`、`proof` | 場景外觀，不寫時是並排方塊 |
 | `theme` | 色名、`#hex`，或用逗號分隔多個 | 選項顏色，多個顏色依選項順序循環。不寫時自動配色，紅與綠保留給答錯、答對 |
 | `auto-next` | 毫秒 | `step` 批改後自動換題，只寫屬性名稱時為 1200。不寫時按「下一題」換題 |
 | `label-check`、`label-prev`、`label-next` | 文字 | 預設為確定、上一題、下一題 |
@@ -1732,6 +1732,7 @@ UiBank.normalize('  look   after ');           // 'look after'
 | `line` | 路線 | 選項從車站分岔出去，`step` 每題一站，列車隨作答前進 |
 | `slide` | 滑軌 | 色塊滑到選中的選項上 |
 | `orbit` | 軌道 | 選項環繞中心，外圈兼當進度環 |
+| `orbit-sm` | 小軌道 | 縮小版軌道，每組最寬 25rem，`square` 模式的多個空格可左右並排 |
 | `ticket` | 票券 | 選中的票抽起來，批改後撕下票根 |
 | `proof` | 校樣 | 圈選的字寫進句中，批改時畫線、蓋章 |
 
