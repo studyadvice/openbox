@@ -292,6 +292,41 @@ ui-fillin .uf-sc-proof .uf-choice.is-answer .uf-loop{stroke-dasharray:3 2;animat
 ui-fillin .uf-sc-proof .uf-choice.is-on .uf-flag,ui-fillin .uf-sc-proof .uf-choice.is-answer .uf-flag{color:var(--uf-c)}
 ui-fillin .uf-sc-proof.is-graded .uf-choice:not(.is-on):not(.is-answer){--uf-c:var(--uf-c-gray) !important;color:var(--uf-c-gray)}
 
+/* scene="radio"：調頻。圖形裡不放圓點與數字 */
+ui-fillin .uf-sc-radio .uf-field{grid-template-columns:repeat(var(--uf-n),minmax(0,1fr));gap:8px;align-items:center;min-height:9rem;padding:33px 16px 39px;border-radius:12px;background:var(--uf-c-bg-alternative);
+  cursor:ew-resize;touch-action:pan-y;user-select:none}
+ui-fillin .uf-sc-radio .uf-field.is-tall{grid-template-columns:minmax(0,1fr);padding:16px 16px 16px 39px;cursor:ns-resize;touch-action:pan-x}
+ui-fillin .uf-sc-radio .uf-field.is-multi,ui-fillin .uf-sc-radio.is-graded .uf-field{cursor:default}
+ui-fillin .uf-sc-radio .uf-choice{justify-self:center;max-width:100%;min-height:3rem;padding:8px 16px;border-color:transparent;border-radius:9px;background:transparent;color:var(--uf-c-vanilla);transition:background-color .2s,color .2s}
+ui-fillin .uf-sc-radio .uf-choice:not(:disabled):hover{color:var(--uf-c)}
+ui-fillin .uf-sc-radio .uf-choice.is-on,ui-fillin .uf-sc-radio .uf-choice.is-on:not(:disabled):hover{border-color:var(--uf-c);background:var(--uf-c);color:var(--uf-bg)}
+ui-fillin .uf-sc-radio .uf-choice.is-answer{border-color:var(--uf-ok);color:var(--uf-ok)}
+ui-fillin .uf-sc-radio.is-graded .uf-choice:not(.is-on):not(.is-answer){color:var(--uf-c-gray)}
+ui-fillin .uf-scale{fill:none;stroke:var(--uf-c-gray);stroke-width:2}
+ui-fillin .uf-scale.is-major{stroke:var(--uf-c-shell);stroke-width:3}
+ui-fillin .uf-needle{color:var(--uf-p,var(--uf-c-urgent));transition:transform .5s cubic-bezier(.3,1.2,.6,1)}
+ui-fillin .uf-needle.is-drag{transition:none}
+ui-fillin .uf-needle line{stroke:currentColor;stroke-width:5}
+ui-fillin .uf-needle polygon{fill:currentColor;stroke:currentColor;stroke-width:3;stroke-linejoin:round}
+ui-fillin .uf-deck{display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px;margin:12px 0 0;padding:0 6px}
+ui-fillin .uf-signal{display:flex;align-items:flex-end;gap:5px;height:39px}
+ui-fillin .uf-signal i{width:9px;border-radius:2px;background:var(--uf-c-bg-alternative);transition:background-color .3s}
+ui-fillin .uf-signal i.is-lit{background:var(--uf-ok)}
+ui-fillin .uf-signal span{align-self:flex-end;margin-left:6px;color:var(--uf-c-gray);font-size:0.8rem;line-height:1}
+ui-fillin .uf-knob{display:block;width:79px;height:79px}
+ui-fillin .uf-knob .uf-knob-face{fill:var(--uf-c-bg-alternative);stroke:var(--uf-c-shell);stroke-width:2}
+ui-fillin .uf-knob .uf-knob-grip{fill:none;stroke:var(--uf-c-shell);stroke-width:2}
+ui-fillin .uf-knob .uf-knob-cap{fill:var(--uf-bg)}
+ui-fillin .uf-knob .uf-knob-hand{stroke:var(--uf-c-yellow);stroke-width:5;stroke-linecap:round;transform-origin:39px 39px;transition:transform .5s cubic-bezier(.3,1.2,.6,1)}
+ui-fillin .uf-presets{display:flex;flex-wrap:wrap;gap:9px;margin-left:auto;padding:0 0 5px}
+ui-fillin .uf-preset{appearance:none;box-sizing:border-box;width:36px;height:52px;margin:0;padding:0;border:3px solid var(--uf-c-bg-alternative);border-radius:8px;background:var(--uf-c-bg-alternative);box-shadow:0 5px 0 var(--uf-c-gray);cursor:pointer}
+ui-fillin .uf-preset::after{content:"";display:block;width:16px;height:3px;margin:0 auto;border-radius:2px;background:var(--uf-c-gray)}
+ui-fillin .uf-preset.is-ok{border-color:var(--uf-ok);background:var(--uf-ok)}
+ui-fillin .uf-preset.is-bad{border-color:var(--uf-bad);background:var(--uf-bad)}
+ui-fillin .uf-preset.is-ok::after,ui-fillin .uf-preset.is-bad::after{background:var(--uf-bg)}
+ui-fillin .uf-preset.is-current{border-color:var(--uf-c-vanilla);transform:translateY(5px);box-shadow:none}
+ui-fillin[data-uf-scene="radio"] .uf-nav .uf-count{visibility:hidden}
+
 /* step 模式：進度與換題 */
 ui-fillin .uf-progress{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;font-family:var(--uf-sans)}
 ui-fillin .uf-progress button{appearance:none;box-sizing:border-box;margin:0;cursor:pointer;font:700 0.8rem/1.2 var(--uf-sans)}
@@ -367,7 +402,7 @@ ui-fillin .uf-enter{animation:uf-enter .35s cubic-bezier(.2,.8,.3,1)}
   const CJK_SEQ = '甲乙丙丁戊己庚辛壬癸';
   // square、step 模式的自動配色：紅與綠保留給答錯、答對
   const AUTO_THEME = ['blue', 'yellow', 'pink', 'violet', 'key', 'playful', 'brave', 'salmon'];
-  const SCENES = ['line', 'slide', 'orbit', 'orbit-sm', 'ticket', 'proof'];
+  const SCENES = ['line', 'slide', 'orbit', 'orbit-sm', 'ticket', 'proof', 'radio'];
   const AUTO_NEXT_MS = 1200;
   const BLOCK_SEL = 'li,p,h1,h2,h3,h4,h5,h6,dd,dt,div,blockquote,figcaption,section,article,table,ul,ol';
   const TRAIN_SVG = '<rect x="3" y="3" width="53" height="21" rx="9" fill="#DBEDD8"/><path d="M39 3h8q9 0 9 12v3h-17z" fill="#5DBAE8"/>' +
@@ -1381,7 +1416,7 @@ ui-fillin .uf-enter{animation:uf-enter .35s cubic-bezier(.2,.8,.3,1)}
       board.dataset.k = k;
       board.style.setProperty('--uf-m', palette[0]);
       const head = el('div', 'uf-bhead');
-      if (!this.hasAttribute('hide-number')) {
+      if (!this.hasAttribute('hide-number') && scene !== 'radio') {
         head.appendChild(el('span', 'uf-bno', scene === 'proof' ? String(q.no).padStart(2, '0') : String(q.no)));
       }
       head.appendChild(el('span', 'uf-bhint', q.multi ? this._lab('label-multi-hint') : ''));
@@ -1392,7 +1427,7 @@ ui-fillin .uf-enter{animation:uf-enter .35s cubic-bezier(.2,.8,.3,1)}
       field.style.setProperty('--uf-n', q.options.length);
       const style = this.getAttribute('option-style') || 'alpha';
 
-      if (scene === 'line' || orbit) q.art = svgEl('svg', { class: 'uf-art' }, field);
+      if (scene === 'line' || scene === 'radio' || orbit) q.art = svgEl('svg', { class: 'uf-art' }, field);
       if (scene === 'line') {
         q.rail = svgEl('path', { class: 'uf-rail-main' }, q.art);
         q.ties = svgEl('path', { class: 'uf-ties' }, q.art);
@@ -1408,6 +1443,17 @@ ui-fillin .uf-enter{animation:uf-enter .35s cubic-bezier(.2,.8,.3,1)}
         q.core = el('div', 'uf-core');
         q.core.appendChild(el('span'));
         field.appendChild(q.core);
+      }
+      if (scene === 'radio') {
+        q.ticks = svgEl('path', { class: 'uf-scale' }, q.art);
+        q.majors = svgEl('path', { class: 'uf-scale is-major' }, q.art);
+        q.needles = (q.multi ? q.options : [null]).map(() => {
+          const g = svgEl('g', { class: 'uf-needle' }, q.art);
+          svgEl('line', {}, g);
+          svgEl('polygon', {}, g);
+          return g;
+        });
+        this._bindTuner(q, field);
       }
       if (scene === 'slide') {
         q.thumb = el('span', 'uf-thumb');
@@ -1430,6 +1476,8 @@ ui-fillin .uf-enter{animation:uf-enter .35s cubic-bezier(.2,.8,.3,1)}
           const stub = el('span', 'uf-stub');
           stub.appendChild(this._barcode(o.text));
           b.append(serial, body, stub);
+        } else if (scene === 'radio') {
+          b.append(text, flag);
         } else {
           b.append(el('span', 'uf-key', key), text, flag);
           if (scene === 'proof') {
@@ -1446,6 +1494,7 @@ ui-fillin .uf-enter{animation:uf-enter .35s cubic-bezier(.2,.8,.3,1)}
       });
 
       board.append(head, field);
+      if (scene === 'radio') board.appendChild(this._makeDeck(q));
       q.board = board;
       q.field = field;
     }
@@ -1508,6 +1557,7 @@ ui-fillin .uf-enter{animation:uf-enter .35s cubic-bezier(.2,.8,.3,1)}
       if (scene.contains('uf-sc-line')) this._layLine(q);
       else if (scene.contains('uf-sc-slide')) this._laySlide(q);
       else if (scene.contains('uf-sc-orbit')) this._layOrbit(q);
+      else if (scene.contains('uf-sc-radio')) this._layRadio(q);
     }
 
     _state(q) {
@@ -1670,7 +1720,156 @@ ui-fillin .uf-enter{animation:uf-enter .35s cubic-bezier(.2,.8,.3,1)}
       });
     }
 
+    // 調頻的下半部：訊號格、旋鈕，step 模式另有預設鍵記錄對錯
+    _makeDeck(q) {
+      const deck = el('div', 'uf-deck');
+      const signal = el('div', 'uf-signal');
+      q.bars = Array.from({ length: 5 }, (x, i) => {
+        const bar = el('i');
+        bar.style.height = (12 + i * 6) + 'px';
+        signal.appendChild(bar);
+        return bar;
+      });
+      signal.appendChild(el('span', null, '訊號'));
+      const knob = svgEl('svg', { class: 'uf-knob', viewBox: '0 0 79 79' });
+      svgEl('circle', { class: 'uf-knob-face', cx: 39, cy: 39, r: 36 }, knob);
+      let grip = '';
+      for (let a = 0; a < 360; a += 15) {
+        const x = Math.cos(a * Math.PI / 180);
+        const y = Math.sin(a * Math.PI / 180);
+        grip += `M${39 + x * 29} ${39 + y * 29}L${39 + x * 33} ${39 + y * 33}`;
+      }
+      svgEl('path', { class: 'uf-knob-grip', d: grip }, knob);
+      svgEl('circle', { class: 'uf-knob-cap', cx: 39, cy: 39, r: 22 }, knob);
+      q.hand = svgEl('line', { class: 'uf-knob-hand', x1: 39, y1: 35, x2: 39, y2: 21 }, knob);
+      deck.append(signal, knob);
+      q.presets = [];
+      if (this._stepMode) {
+        const keys = el('div', 'uf-presets');
+        q.presets = this._qs.map((x, n) => {
+          const b = el('button', 'uf-preset');
+          b.type = 'button';
+          b.dataset.step = n;
+          keys.appendChild(b);
+          return b;
+        });
+        deck.appendChild(keys);
+      }
+      return deck;
+    }
+
+    // 調頻：單選題可以拖指針，放開時對準最近的電台
+    _bindTuner(q, field) {
+      const point = (e) => {
+        const r = field.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      };
+      field.addEventListener('pointerdown', (e) => {
+        if (q.multi || this._graded(q) || e.button > 0) return;
+        q.drag = { x: e.clientX, y: e.clientY, on: false };
+      });
+      field.addEventListener('pointermove', (e) => {
+        const d = q.drag;
+        if (!d) return;
+        if (!(e.buttons & 1)) { q.drag = null; return; }
+        if (!d.on) {
+          if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 9) return;
+          d.on = true;
+          if (field.setPointerCapture) field.setPointerCapture(e.pointerId);
+          q.needles[0].classList.add('is-drag');
+        }
+        const p = point(e);
+        const tall = field.classList.contains('is-tall');
+        const at = Math.max(9, Math.min((tall ? field.offsetHeight : field.clientWidth) - 9, tall ? p.y : p.x));
+        q.needles[0].style.transform = tall ? `translate(0px,${at}px)` : `translate(${at}px,0px)`;
+      });
+      const end = (e, commit) => {
+        const d = q.drag;
+        q.drag = null;
+        if (!d || !d.on) return;
+        q.needles[0].classList.remove('is-drag');
+        if (commit) {
+          // 放開後緊接著的 click 不再重複作答
+          q.swallow = true;
+          setTimeout(() => { q.swallow = false; }, 0);
+          this._choose(q, this._nearest(q, point(e)));
+        }
+        this._queue();
+      };
+      field.addEventListener('pointerup', (e) => end(e, true));
+      field.addEventListener('pointercancel', (e) => end(e, false));
+    }
+
+    _nearest(q, p) {
+      const tall = q.field.classList.contains('is-tall');
+      const gap = (b) => Math.abs(tall ? b.offsetTop + b.offsetHeight / 2 - p.y : b.offsetLeft + b.offsetWidth / 2 - p.x);
+      return q.choices.reduce((best, b, i) => (gap(b) < gap(q.choices[best]) ? i : best), 0);
+    }
+
+    _layRadio(q) {
+      const f = q.field;
+      const tall = f.clientWidth / q.options.length < 110;
+      f.classList.toggle('is-tall', tall);
+      const W = f.clientWidth;
+      const H = f.offsetHeight;
+      let minor = '';
+      let major = '';
+      for (let p = 13, i = 0; p < (tall ? H : W) - 9; p += 13, i++) {
+        const big = i % 5 === 0;
+        const len = big ? 19 : 9;
+        const path = tall ? `M6 ${p}h${len}` : `M${p} ${H - 9}v-${len}`;
+        if (big) major += path;
+        else minor += path;
+      }
+      q.ticks.setAttribute('d', minor);
+      q.majors.setAttribute('d', major);
+      const middle = (b) => (tall ? b.offsetTop + b.offsetHeight / 2 : b.offsetLeft + b.offsetWidth / 2);
+      const graded = this._graded(q);
+      q.needles.forEach((g, k) => {
+        const i = q.multi ? k : q.sel[0];
+        const on = q.sel.length ? (!q.multi || q.sel.includes(k)) : k === 0;
+        g.style.display = on ? '' : 'none';
+        // 還沒作答時指針停在刻度起點
+        const at = q.sel.length && on ? middle(q.choices[i]) : 16;
+        if (!q.drag || !q.drag.on) g.style.transform = tall ? `translate(0px,${at}px)` : `translate(${at}px,0px)`;
+        const line = g.firstChild;
+        const ends = tall ? { x1: 13, y1: 0, x2: W - 6, y2: 0 } : { x1: 0, y1: 13, x2: 0, y2: H - 6 };
+        Object.keys(ends).forEach((key) => line.setAttribute(key, ends[key]));
+        g.lastChild.setAttribute('points', tall ? '3,-15 3,15 23,0' : '-15,3 15,3 0,23');
+        if (graded && q.sel.length && on) g.style.setProperty('--uf-p', q.options[i].ok ? 'var(--uf-ok)' : 'var(--uf-bad)');
+        else g.style.removeProperty('--uf-p');
+      });
+      const ratio = q.sel.length ? middle(q.choices[q.sel[0]]) / (tall ? H : W) : 0;
+      q.hand.style.transform = `rotate(${-115 + 230 * ratio}deg)`;
+      // 訊號格隨答對數增強
+      const right = this._qs.filter((x) => this._graded(x) && this._judge(x)).length;
+      const lit = right ? Math.max(1, Math.round(right / this._qs.length * q.bars.length)) : 0;
+      q.bars.forEach((bar, i) => bar.classList.toggle('is-lit', i < lit));
+      q.presets.forEach((b, i) => {
+        const x = this._qs[i];
+        b.className = 'uf-preset ' + (this._graded(x) ? this._state(x) : '') + (x === q ? ' is-current' : '');
+      });
+    }
+
     _boardClick(e) {
+      const preset = e.target.closest('.uf-preset');
+      if (preset) {
+        this._go(+preset.dataset.step, true);
+        return;
+      }
+      const dial = e.target.closest('.uf-sc-radio .uf-field');
+      if (dial) {
+        const q = this._qs[+dial.closest('.uf-board').dataset.k];
+        if (q.swallow) return;
+        // 點刻度盤空白處也能對台
+        if (!e.target.closest('.uf-choice')) {
+          if (!q.multi) {
+            const r = dial.getBoundingClientRect();
+            this._choose(q, this._nearest(q, { x: e.clientX - r.left, y: e.clientY - r.top }));
+          }
+          return;
+        }
+      }
       const choice = e.target.closest('.uf-choice');
       if (choice) {
         this._choose(this._qs[+choice.closest('.uf-board').dataset.k], +choice.dataset.i);
@@ -1719,8 +1918,8 @@ ui-fillin .uf-enter{animation:uf-enter .35s cubic-bezier(.2,.8,.3,1)}
       this._progress = this._nav = null;
       if (!this._stepMode || !this._qs.length) return;
 
-      // 軌道場景的進度就是外圈，不另外放進度列
-      if (scene !== 'orbit' && scene !== 'orbit-sm') {
+      // 軌道與調頻的進度畫在場景裡
+      if (!['orbit', 'orbit-sm', 'radio'].includes(scene)) {
         const bar = el('div', 'uf-progress uf-pg-' + scene);
         this._dots = [];
         this._rails = [];

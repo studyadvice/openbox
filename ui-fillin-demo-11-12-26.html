@@ -65,7 +65,8 @@ code{color:#FFA987;}
   <h1>&lt;ui-fillin&gt; 挖空練習</h1>
   <p class="sub">把一段文字中用大括號標記的位置換成空格，學生從下拉選單選答案，或直接輸入。文末附答案總表與「提交」「重做」按鈕，提交後逐格標示對錯。本頁合併了先前的兩個示範檔（11-12-26），每個範例左邊是實際元件，右邊是同一段原始碼。</p>
   <nav class="toc">
-    <a href="#orbit-sm">小軌道（新）</a>
+    <a href="#radio">調頻（新）</a>
+    <a href="#orbit-sm">小軌道</a>
     <a href="#open">攤開作答與場景</a>
     <a href="#bank">題庫模式與空白整理</a>
     <a href="#gate">0. 全對才往下</a>
@@ -84,8 +85,44 @@ code{color:#FFA987;}
   </nav>
   <div id="log"></div>
 
+  <section class="part" id="radio">
+    <h2>新增：scene="radio" 調頻</h2>
+    <p class="lead">選項是刻度盤上的電台。點台名或刻度盤就能對台，單選題也可以拖指針，放開時對準最近的電台。旋鈕跟著指針轉動，訊號格隨答對數增強。<code>step</code> 模式用預設鍵換題，鍵色表示對錯。刻度盤上不顯示題號與選項代號。</p>
+    <div class="demo" data-demo>
+      <h3>square：拖指針或點台名</h3>
+      <p class="note">單選與複選混用。複選題每個選中的電台各有一支指針。</p>
+      <div class="grid2 wide"><div class="stage"></div><pre class="code-box"><code></code></pre></div>
+      <script type="text/plain" class="demo-src">
+<div id="rd1" hidden>
+  <p>I have lived here {*for|since|during|from} ten years.</p>
+  <p>Choose all the contrast words: {*however|*whereas|therefore|*although}.</p>
+</div>
+<ui-fillin mode="square" scene="radio">
+  <main-box source="rd1"></main-box>
+</ui-fillin>
+      </script>
+    </div>
+    <div class="demo" data-demo>
+      <h3>step：預設鍵記對錯</h3>
+      <p class="note">單選題對台後立即批改，預設鍵轉綠或轉紅，點鍵可以回看。</p>
+      <div class="grid2 wide"><div class="stage"></div><pre class="code-box"><code></code></pre></div>
+      <script type="text/plain" class="demo-src">
+<div id="rd2" hidden>
+  <ol>
+    <li>Car use {*fell|fall|fallen} slightly.</li>
+    <li>Practice {*makes|make} perfect.</li>
+    <li>She suggested {*taking|to take|take} the bus.</li>
+  </ol>
+</div>
+<ui-fillin mode="step" scene="radio">
+  <main-box source="rd2"></main-box>
+</ui-fillin>
+      </script>
+    </div>
+  </section>
+
   <section class="part" id="orbit-sm">
-    <h2>新增：scene="orbit-sm" 小軌道</h2>
+    <h2>scene="orbit-sm" 小軌道</h2>
     <p class="lead">外觀與 <code>orbit</code> 相同，圓環、選項與高度都縮小，每組最寬 <code>25rem</code>。<code>square</code> 模式下，同一段的多個空格在寬度足夠時左右並排。選項文字較長時，圓心改顯示代號，句中空格仍顯示完整文字。</p>
     <div class="demo" data-demo>
       <h3>square：多個空格並排</h3>
@@ -681,7 +718,7 @@ document.getElementById('ev-reset').onclick  = () => f.reset();
         <tr><td><code>\| \{ \} \*</code></td><td>跳脫</td><td>讓選項能出現這些符號。</td></tr>
         <tr><td colspan="3"><h4>題目與行為</h4></td></tr>
         <tr><td><code>mode</code></td><td><code>choice</code>、<code>text</code>、<code>square</code>、<code>step</code>（choice）</td><td>下拉選擇、直接輸入、選項攤開、逐題作答。</td></tr>
-        <tr><td><code>scene</code></td><td><code>line</code>、<code>slide</code>、<code>orbit</code>、<code>orbit-sm</code>、<code>ticket</code>、<code>proof</code>（並排方塊）</td><td>square 與 step 的外觀。</td></tr>
+        <tr><td><code>scene</code></td><td><code>line</code>、<code>slide</code>、<code>orbit</code>、<code>orbit-sm</code>、<code>ticket</code>、<code>proof</code>、<code>radio</code>（並排方塊）</td><td>square 與 step 的外觀。</td></tr>
         <tr><td><code>theme</code></td><td>色名或逗號分隔的色名（自動配色）</td><td>square 與 step 的選項顏色。</td></tr>
         <tr><td><code>auto-next</code></td><td>毫秒（不自動換題，空值為 1200）</td><td>step 批改後自動換到下一題。</td></tr>
         <tr><td><code>option-style</code></td><td><code>alpha</code>、<code>digit</code>、<code>cjk</code>（alpha）</td><td>選項代號 A/B/C、1/2/3、甲/乙/丙。</td></tr>

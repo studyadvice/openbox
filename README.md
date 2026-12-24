@@ -1719,7 +1719,7 @@ UiBank.normalize('  look   after ');           // 'look after'
 
 | 屬性 | 值 | 說明 |
 | --- | --- | --- |
-| `scene` | `line`、`slide`、`orbit`、`orbit-sm`、`ticket`、`proof` | 場景外觀，不寫時是並排方塊 |
+| `scene` | `line`、`slide`、`orbit`、`orbit-sm`、`ticket`、`proof`、`radio` | 場景外觀，不寫時是並排方塊 |
 | `theme` | 色名、`#hex`，或用逗號分隔多個 | 選項顏色，多個顏色依選項順序循環。不寫時自動配色，紅與綠保留給答錯、答對 |
 | `auto-next` | 毫秒 | `step` 批改後自動換題，只寫屬性名稱時為 1200。不寫時按「下一題」換題 |
 | `label-check`、`label-prev`、`label-next` | 文字 | 預設為確定、上一題、下一題 |
@@ -1735,6 +1735,7 @@ UiBank.normalize('  look   after ');           // 'look after'
 | `orbit-sm` | 小軌道 | 縮小版軌道，每組最寬 25rem，`square` 模式的多個空格可左右並排 |
 | `ticket` | 票券 | 選中的票抽起來，批改後撕下票根 |
 | `proof` | 校樣 | 圈選的字寫進句中，批改時畫線、蓋章 |
+| `radio` | 調頻 | 點台名或拖指針對台，旋鈕跟著轉，訊號格隨答對數增強，`step` 模式用預設鍵記對錯 |
 
 ```html
 <ui-fillin mode="square" theme="yellow,pink">
