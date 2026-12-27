@@ -50,7 +50,17 @@ A 完成後跳去下一頁，不需要 `target`：
 <link-when source="#s1" event="done" do="goto" href="lesson-2.html" delay="800"></link-when>
 ```
 
-處理順序：A 觸發 → `delay` → `countdown` → A 退場（`exit`）→ `exit-delay` → B 移位（`in-place`）→ B 進場（`enter`）→ 對 B 執行 `do`。
+A 淡出後、B 開始前，用整頁圓圈倒數 3 秒（背景淡化，不可取消，沒有音效）：
+
+```html
+<link-when source="#s1" event="done" target="#p1" do="play"
+           exit="fade" exit-speed="500"
+           page-countdown="3" page-countdown-size="260"></link-when>
+```
+
+`countdown` 只蓋住 A，`page-countdown` 蓋住整頁，兩個可以同時使用。
+
+處理順序：A 觸發 → `delay` → `countdown` → A 退場（`exit`）→ `exit-delay` → `page-countdown` → B 移位（`in-place`）→ B 進場（`enter`）→ 對 B 執行 `do`。
 
 ## 屬性
 
@@ -81,6 +91,15 @@ A 完成後跳去下一頁，不需要 `target`：
 | `countdown-bg` | `background` | 圓圈內的底色。 |
 | `countdown-cover` | `background` | 蓋住 A 的覆蓋層底色。 |
 | `countdown-font-size` | 圓圈的一半 | 數字字級（rem），預設依圓圈大小自動計算。 |
+| `page-countdown` | 不設（只寫屬性為 `3`） | 整頁圓圈數字倒數的秒數。背景淡化，過程不可取消，沒有音效。數完才進行下一步。 |
+| `page-countdown-at` | `after-exit` | 倒數的時機：`before-exit`（A 退場前）、`after-exit`（A 退場與 `exit-delay` 結束後、B 開始前）、`after-enter`（B 顯示後、執行 `do` 前）。`do="goto"` 沒有 B，`after-enter` 視為 `after-exit`。 |
+| `page-countdown-size` | `260` | 圓圈直徑（px），最大不超過視窗較短邊減 32。 |
+| `page-countdown-dim` | `0.85` | 背景淡化程度，`0` 到 `1`。數字越大，底下的頁面越淡，`1` 為完全蓋住。 |
+| `page-countdown-cover` | `background` | 背景淡化用的顏色，色票名稱或色碼。 |
+| `page-countdown-color` | `key` | 圓圈外框與數字的顏色，色票名稱或色碼。 |
+| `page-countdown-bg` | `background` | 圓圈內的底色。 |
+| `page-countdown-width` | `10` | 圓圈外框粗細（px）。 |
+| `page-countdown-font-size` | 圓圈的一半 | 數字字級（rem），預設依圓圈大小自動計算。 |
 | `once` | `true`（`do="feed"` 為 `false`） | 只觸發一次；`false` 則每次都觸發。 |
 | `item` | 不設 | 只用於 `do="feed"`：JSON，補充或覆蓋 `add()` 的欄位，例如 `{"likes":12}`、`{"from":"teacher"}`。 |
 | `feed-as` | `html` | 只用於 `do="feed"`：`html` 用轉好的 HTML、`text` 用純文字、`markdown` 用原始 Markdown 文字。 |
@@ -149,7 +168,7 @@ A 完成後跳去下一頁，不需要 `target`：
 | 名稱 | 說明 |
 | --- | --- |
 | `link-when:start`、`link-when:done` | 串接開始與結束，`detail` 為 `{ source, target }`，會冒泡。 |
-| `link-when:countdown` | 倒數每顯示一個數字就觸發，`detail` 為 `{ value, source }`，會冒泡。 |
+| `link-when:countdown` | 倒數每顯示一個數字就觸發，`detail` 為 `{ value, source }`，會冒泡。整頁倒數的 `detail` 另有 `page: true`。 |
 | `el.fire()` | 手動觸發，與事件發生時相同。 |
 | `window.LinkWhen.doneEvents`、`window.LinkWhen.doneDetail` | 上表的對照資料；`doneDetail` 是 `event="done"` 自動附加的 `detail` 條件（目前只有 `route-map`）。 |
 

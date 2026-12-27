@@ -22,6 +22,8 @@
   table.attr td{padding:7px 12px;border-bottom:1px solid #2D2D2D;vertical-align:top;color:#DBEDD8;}
   table.attr td:first-child{color:#51DBCF;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;}
   table.attr td:nth-child(2){color:#E3D322;white-space:nowrap;}
+  h3{font-size:1rem;color:#FFC88A;margin:0 0 10px 0;}
+  .lw11-box{min-height:160px;padding:28px;background:#2D2D2D;border-radius:12px;display:flex;align-items:center;justify-content:center;}
   .done-box{padding:12px 16px;border:1px solid #71CD76;border-radius:8px;color:#DBEDD8;margin:16px 0 0 0;}
   #log{position:fixed;right:24px;bottom:24px;width:360px;z-index:50;}
   .alert-lw{background:#2D2D2D;color:#DBEDD8;border:1px solid #51DBCF;font-size:0.9rem;padding:8px 12px;margin:8px 0 0 0;}
@@ -31,6 +33,67 @@
 <div class="wrap">
   <h1><code>&lt;link-when&gt;</code> 元件串接</h1>
   <p class="sub">A 播完時對 B 執行動作，中間可以讓 A 淡出、收合或刪除，並讓 B 移到 A 的位置。本身不顯示任何畫面，不需要寫 JavaScript。不支援 ui-table 與 info-region。</p>
+
+  <!-- 範例 11 -->
+  <section>
+    <h2>範例 11：整頁圓圈倒數（page-countdown）</h2>
+    <p class="desc">A 退場後、B 開始前，整頁淡化並在中央顯示圓圈數字倒數。過程不可取消，沒有音效。<code>page-countdown</code> 設定秒數，只寫屬性就是 3 秒；<code>page-countdown-size</code> 設定圓圈直徑（px）；<code>page-countdown-dim</code> 設定背景淡化程度。原有的 <code>countdown</code> 只蓋住 A，兩者可以同時使用。</p>
+    <h3>預設時機：A 淡出（exit-speed）結束後、B 開始前</h3>
+    <div class="two" style="margin:0 0 28px 0">
+      <div style="min-height:180px">
+        <div id="lw11-a1" class="lw11-box"><button class="btn btn-outline-info">按我，淡出後倒數 3 秒</button></div>
+        <ui-steps id="lw11-b1" hidden numbered line accent="green" current="1" play-interval="800">
+          <step-item label="讀題"></step-item>
+          <step-item label="作答"></step-item>
+          <step-item label="檢查"></step-item>
+        </ui-steps>
+      </div>
+<pre>&lt;link-when source="#a" event="click" target="#b" do="play"
+           exit="fade" exit-speed="500"
+           page-countdown&gt;&lt;/link-when&gt;</pre>
+    </div>
+    <link-when source="#lw11-a1" event="click" target="#lw11-b1" do="play"
+           exit="fade" exit-speed="500"
+           page-countdown></link-when>
+    <h3>自訂秒數、直徑、顏色與淡化程度</h3>
+    <div class="two" style="margin:0 0 28px 0">
+      <div style="min-height:180px">
+        <div id="lw11-a2" class="lw11-box"><button class="btn btn-outline-info">按我，倒數 5 秒</button></div>
+        <ui-steps id="lw11-b2" hidden numbered line accent="green" current="1" play-interval="800">
+          <step-item label="讀題"></step-item>
+          <step-item label="作答"></step-item>
+          <step-item label="檢查"></step-item>
+        </ui-steps>
+      </div>
+<pre>&lt;link-when source="#a" event="click" target="#b" do="play"
+           exit="fade" exit-speed="500"
+           page-countdown="5" page-countdown-size="360"
+           page-countdown-color="yellow" page-countdown-width="16"
+           page-countdown-dim="0.7"&gt;&lt;/link-when&gt;</pre>
+    </div>
+    <link-when source="#lw11-a2" event="click" target="#lw11-b2" do="play"
+           exit="fade" exit-speed="500"
+           page-countdown="5" page-countdown-size="360"
+           page-countdown-color="yellow" page-countdown-width="16"
+           page-countdown-dim="0.7"></link-when>
+    <h3>改變時機：B 先顯示，數完才開始播放</h3>
+    <div class="two" style="margin:0 0 28px 0">
+      <div style="min-height:180px">
+        <div id="lw11-a3" class="lw11-box"><button class="btn btn-outline-info">按我，B 先出現再倒數</button></div>
+        <ui-steps id="lw11-b3" hidden numbered line accent="green" current="1" play-interval="800">
+          <step-item label="讀題"></step-item>
+          <step-item label="作答"></step-item>
+          <step-item label="檢查"></step-item>
+        </ui-steps>
+      </div>
+<pre>&lt;link-when source="#a" event="click" target="#b" do="play"
+           exit="fade" exit-speed="500"
+           page-countdown="3" page-countdown-at="after-enter"&gt;&lt;/link-when&gt;</pre>
+    </div>
+    <link-when source="#lw11-a3" event="click" target="#lw11-b3" do="play"
+           exit="fade" exit-speed="500"
+           page-countdown="3" page-countdown-at="after-enter"></link-when>
+  </section>
 
   <!-- 範例 10 -->
   <section>
@@ -372,9 +435,18 @@
       <tr><td>countdown-bg</td><td>background</td><td>圓圈內的底色。</td></tr>
       <tr><td>countdown-cover</td><td>background</td><td>蓋住 A 的覆蓋層底色。</td></tr>
       <tr><td>countdown-font-size</td><td>圓圈的一半</td><td>數字字級（rem），預設依圓圈大小自動計算。</td></tr>
+      <tr><td>page-countdown</td><td>不設（只寫屬性為 3）</td><td>整頁圓圈數字倒數的秒數。背景淡化，過程不可取消，沒有音效。數完才進行下一步。</td></tr>
+      <tr><td>page-countdown-at</td><td>after-exit</td><td>倒數的時機：before-exit（A 退場前）、after-exit（A 退場與 exit-delay 結束後、B 開始前）、after-enter（B 顯示後、執行 do 前）。do="goto" 沒有 B，after-enter 視為 after-exit。</td></tr>
+      <tr><td>page-countdown-size</td><td>260</td><td>圓圈直徑（px），最大不超過視窗較短邊減 32。</td></tr>
+      <tr><td>page-countdown-dim</td><td>0.85</td><td>背景淡化程度，0 到 1。數字越大，底下的頁面越淡，1 為完全蓋住。</td></tr>
+      <tr><td>page-countdown-cover</td><td>background</td><td>背景淡化用的顏色，色票名稱或色碼。</td></tr>
+      <tr><td>page-countdown-color</td><td>key</td><td>圓圈外框與數字的顏色，色票名稱或色碼。</td></tr>
+      <tr><td>page-countdown-bg</td><td>background</td><td>圓圈內的底色。</td></tr>
+      <tr><td>page-countdown-width</td><td>10</td><td>圓圈外框粗細（px）。</td></tr>
+      <tr><td>page-countdown-font-size</td><td>圓圈的一半</td><td>數字字級（rem），預設依圓圈大小自動計算。</td></tr>
       <tr><td>once</td><td>true</td><td>只觸發一次；false 則每次 A 發出事件都觸發。</td></tr>
     </table>
-    <p class="desc" style="margin-top:12px">順序：A 觸發 → delay → countdown → A 退場 → exit-delay → B 移位（in-place）→ B 進場 → 對 B 執行 do。過程中在 link-when 上發出 link-when:start 與 link-when:done 事件；也可以用 JavaScript 呼叫 el.fire() 手動觸發。</p>
+    <p class="desc" style="margin-top:12px">順序：A 觸發 → delay → countdown → A 退場 → exit-delay → page-countdown → B 移位（in-place）→ B 進場 → 對 B 執行 do。過程中在 link-when 上發出 link-when:start 與 link-when:done 事件；也可以用 JavaScript 呼叫 el.fire() 手動觸發。</p>
 
     <h2 style="margin-top:28px">event="done" 對照</h2>
     <table class="attr">

@@ -11,6 +11,10 @@
  *   事件 detail.data 是選擇器時（ui-stream 的 badge 點擊），複製它指向的 template 或元素填進 B。
  * do="goto"：搭配 href 跳頁，不需要 target；delay、countdown、exit 照常先跑完才跳。
  *   <link-when source="#a" event="done" do="goto" href="lesson-2.html" delay="800"></link-when>
+ * page-countdown="3"：整頁圓圈數字倒數，背景淡化，過程不可取消、沒有音效。寫了屬性沒給值就是 3 秒。
+ *   預設在 A 退場（exit-speed）與 exit-delay 之後、B 開始之前；用 page-countdown-at 改時機：
+ *   before-exit（A 退場前）、after-exit（預設）、after-enter（B 顯示後、執行 do 之前）
+ *   圓圈直徑 page-countdown-size（px），背景淡化程度 page-countdown-dim（0 到 1，1 為完全蓋住）
  * 本身不顯示任何畫面。不支援 ui-table 與 info-region。
  * ========================================================================= */
 (function () {
@@ -121,7 +125,14 @@
   if (!document.getElementById(STYLE_ID) && document.head) {
     const st = document.createElement('style');
     st.id = STYLE_ID;
-    st.textContent = 'link-when{display:none !important}';
+    st.textContent = 'link-when{display:none !important}' +
+      'dialog.lw-page{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;' +
+      'background:transparent;overflow:hidden;outline:none;cursor:default;user-select:none}' +
+      'dialog.lw-page[open]{display:flex;align-items:center;justify-content:center}' +
+      'dialog.lw-page::backdrop{display:none}' +
+      '.lw-page-dim{position:absolute;inset:0}' +
+      '.lw-page-ring{position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:50%;' +
+      'border-style:solid;font-weight:800;line-height:1;font-family:"Segoe UI","Noto Sans TC",system-ui,sans-serif;font-variant-numeric:tabular-nums}';
     document.head.appendChild(st);
   }
 
@@ -211,6 +222,75 @@
       await wait(o.interval);
     }
     return cd;
+  }
+
+  /* ---------- 整頁倒數 ---------- */
+  /* 秒數：沒寫屬性或 "false" 不啟用；沒給值或不是數字用 3；小數進位成整數 */
+  function pageSeconds(v) {
+    if (v === null || v.trim().toLowerCase() === 'false') return 0;
+    return Math.max(0, Math.ceil(num(v, 3)));
+  }
+
+  /* 用 dialog 放在最上層，全螢幕時也看得到，底下的頁面同時不能點選。
+     倒數期間擋下鍵盤與捲動，不能取消；瀏覽器自己的快速鍵（重新整理、切換分頁等）不受影響 */
+  async function pageCountdown(host, a, n, o) {
+    const el = document.createElement('dialog');
+    el.className = 'lw-page';
+    el.setAttribute('closedby', 'none');
+    const dim = document.createElement('div');
+    dim.className = 'lw-page-dim';
+    dim.style.background = o.cover;
+    dim.style.opacity = o.dim;
+    const ring = document.createElement('div');
+    ring.className = 'lw-page-ring';
+    ring.style.borderWidth = o.width + 'px';
+    ring.style.borderColor = ring.style.color = o.color;
+    ring.style.background = o.bg;
+    el.append(dim, ring);
+
+    const fit = () => {
+      const size = Math.max(50, Math.min(o.size, Math.min(window.innerWidth, window.innerHeight) - 32));
+      ring.style.width = ring.style.height = size + 'px';
+      ring.style.fontSize = o.fontSize ? o.fontSize + 'rem' : size * 0.5 + 'px';
+    };
+    let active = true;
+    const onKey = (e) => {
+      e.stopImmediatePropagation();
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && !/^F\d+$/.test(e.key)) e.preventDefault();
+    };
+    const onMove = (e) => { if (!e.ctrlKey) e.preventDefault(); };
+    const keys = ['keydown', 'keypress', 'keyup'];
+    const moves = ['wheel', 'touchmove'];
+    el.addEventListener('cancel', (e) => e.preventDefault());
+    el.addEventListener('close', () => { if (active && el.isConnected) el.showModal(); });
+    keys.forEach((t) => window.addEventListener(t, onKey, true));
+    moves.forEach((t) => window.addEventListener(t, onMove, { capture: true, passive: false }));
+    window.addEventListener('resize', fit);
+    const page = {
+      remove() {
+        if (!active) return;
+        active = false;
+        keys.forEach((t) => window.removeEventListener(t, onKey, true));
+        moves.forEach((t) => window.removeEventListener(t, onMove, { capture: true }));
+        window.removeEventListener('resize', fit);
+        if (el.open) el.close();
+        el.remove();
+      }
+    };
+    host._page = page;
+    fit();
+    document.body.appendChild(el);
+    el.showModal();
+    animate(el, [{ opacity: 0 }, { opacity: 1 }], 250);
+    for (let i = n; i >= 1 && active; i--) {
+      ring.textContent = String(i);
+      ring.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 350, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      host.dispatchEvent(new CustomEvent('link-when:countdown', { bubbles: true, detail: { value: i, source: a, page: true } }));
+      await wait(1000);
+    }
+    if (active) await animate(el, [{ opacity: 1 }, { opacity: 0 }], 250, { fill: 'forwards' });
+    page.remove();
+    if (host._page === page) host._page = null;
   }
 
   /* ---------- A 退場 ---------- */
@@ -388,6 +468,7 @@
     disconnectedCallback() {
       this._unbind();
       if (this._cover) { this._cover.remove(); this._cover = null; }
+      if (this._page) { this._page.remove(); this._page = null; }
     }
 
     _find(attr) {
@@ -478,6 +559,27 @@
         : this.hasAttribute('in-place') && this.getAttribute('in-place') !== 'false';
       const cdN = parseInt(this.getAttribute('countdown'), 10);
 
+      /* 整頁倒數的時機；goto 沒有 B，after-enter 視為 after-exit */
+      const pageN = pageSeconds(this.getAttribute('page-countdown'));
+      let pageAt = (this.getAttribute('page-countdown-at') || 'after-exit').trim().toLowerCase();
+      if (['before-exit', 'after-exit', 'after-enter'].indexOf(pageAt) === -1) {
+        console.warn(`[link-when] page-countdown-at="${pageAt}" 只支援 before-exit、after-exit、after-enter，已改用 after-exit。`);
+        pageAt = 'after-exit';
+      }
+      if (pageAt === 'after-enter' && action === 'goto' && !call) pageAt = 'after-exit';
+      const pageCount = async (at) => {
+        if (!pageN || at !== pageAt) return;
+        await pageCountdown(this, a, pageN, {
+          size: num(this.getAttribute('page-countdown-size'), 260),
+          width: num(this.getAttribute('page-countdown-width'), 10),
+          color: color(this.getAttribute('page-countdown-color'), PALETTE.key),
+          bg: color(this.getAttribute('page-countdown-bg'), PALETTE.background),
+          cover: color(this.getAttribute('page-countdown-cover'), PALETTE.background),
+          dim: Math.min(1, Math.max(0, num(this.getAttribute('page-countdown-dim'), 0.85))),
+          fontSize: num(this.getAttribute('page-countdown-font-size'), 0)
+        });
+      };
+
       /* 記住 A 的位置，A 被刪除後 B 仍能放回原處 */
       const anchorParent = a && a.parentNode;
       const anchorNext = a && a.nextSibling;
@@ -499,6 +601,8 @@
         });
       }
 
+      await pageCount('before-exit');
+
       const place = () => {
         if (inPlace && anchorParent) {
           if (a && a.isConnected && a.parentNode === anchorParent) anchorParent.insertBefore(b, a);
@@ -509,6 +613,7 @@
 
       if (swap && a && a.isConnected) {
         await swapOut(a, b, cover, swap, swapMs / 2);
+        await pageCount('after-exit');
         /* 同一格內換手：B 先就位，再刪除 A 與覆蓋層，最後 B 登場 */
         if (b) place();
         a.remove();
@@ -519,6 +624,7 @@
         if (a) await exitSource(a, exit, exitMs, cover);
         this._cover = null;
         await wait(num(this.getAttribute('exit-delay'), 0));
+        await pageCount('after-exit');
       }
 
       /* do="goto"：不需要 target，A 退場完就依 href 跳頁（跳頁放在 link-when:done 之後，事件才送得出去） */
@@ -528,6 +634,7 @@
       } else if (b) {
         if (!swap) place();
         if (!swap && action !== 'hide') await showTarget(b, enter, enterMs);
+        await pageCount('after-enter');
         if (call) runCall(b, call, this.getAttribute('call-arg'));
         else await runAction(b, action, { lw: this, detail });
       } else {
